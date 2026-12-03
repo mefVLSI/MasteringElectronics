@@ -1,0 +1,2740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ResistLab — Aprende a Leer y Usar Resistencias Eléctricas</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía que lab_interact_osc_1.html) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado (compartido con index.html) antes del renderizado
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      /* TEMA CLARO (Misma paleta base de lab_interact_osc_1.html / index.html) */
+      --navy: #102c39;
+      --navy-panel: #1d4652;
+      --teal: #087d79;
+      --teal-dark: #075e5c;
+      --mint: #e5f5f0;
+      --mint-bright: #82e3d2;
+      --cream: #f7f8f3;
+      --white: #ffffff;
+      --line: #c9d9d8;
+      --text: #17323b;
+      --muted: #465f67;
+      --orange: #b85717;
+      --pale: #fff2df;
+
+      /* Variables auxiliares de superficies, textos y componentes */
+      --top-bg: #102c39;
+      --top-border: #234958;
+      --hero-bg: #102c39;
+      --hero-panel: #1d4652;
+      --hero-panel-border: #44717a;
+      --heading-color: #102c39;
+      --link-color: #075f64;
+      --btn-text: #075b59;
+      --tag-text: #075f5d;
+      --tag-border: #b5dfd5;
+      --tag-amber-border: #f0cfa4;
+      --math-box-bg: #edf6f3;
+      --slider-track: #d5e4e2;
+      --input-border: #718f91;
+      --callout-warn-text: #5c2d0c;
+      --callout-danger-bg: #fdeceb;
+      --callout-danger-border: #b42318;
+      --callout-danger-text: #7a1c15;
+      --card-shadow: 0 5px 24px #153b3b08;
+      --table-stripe: #f1f8f6;
+    }
+
+    /* TEMA OSCURO (Misma paleta oscura de lab_interact_osc_1.html) */
+    html[data-theme="dark"] {
+      --navy: #e6f4f1;
+      --navy-panel: #10222b;
+      --teal: #17b89c;
+      --teal-dark: #119881;
+      --mint: #16343d;
+      --mint-bright: #82e3d2;
+      --cream: #0a1419;
+      --white: #102129;
+      --line: #213c47;
+      --text: #d7e7e6;
+      --muted: #8faab0;
+      --orange: #f4a261;
+      --pale: #2c2115;
+
+      --top-bg: #070f13;
+      --top-border: #1b323c;
+      --hero-bg: #081217;
+      --hero-panel: #10222b;
+      --hero-panel-border: #254654;
+      --heading-color: #eef8f6;
+      --link-color: #6ee7d4;
+      --btn-text: #7beadd;
+      --tag-text: #82e3d2;
+      --tag-border: #265459;
+      --tag-amber-border: #5c3d22;
+      --math-box-bg: #0d1d24;
+      --slider-track: #1f3c47;
+      --input-border: #2c515f;
+      --callout-warn-text: #ffd6a5;
+      --callout-danger-bg: #2f1415;
+      --callout-danger-border: #f87171;
+      --callout-danger-text: #fecaca;
+      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --table-stripe: #132832;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body,
+    button,
+    input,
+    select {
+      font-family: "DM Sans", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button,
+    input,
+    select {
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--link-color);
+    }
+
+    :focus-visible {
+      outline: 3px solid #e17622;
+      outline-offset: 3px;
+    }
+
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--white);
+      color: var(--heading-color);
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      z-index: 100;
+    }
+
+    .skip:focus {
+      left: 8px;
+    }
+
+    /* ==================== BARRA SUPERIOR FIJA ==================== */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background: var(--top-bg);
+      color: #ffffff;
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--top-border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #1d4652;
+      border: 1px solid #44717a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mint-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font: 700 20px/1.15 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .brand span {
+      color: var(--mint-bright);
+    }
+
+    .bilingual-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #85d9cc;
+      color: #d8fff4;
+      background: rgba(29, 70, 82, 0.7);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: #cee7e4;
+    }
+
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #d8fff4;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid #85d9cc;
+      background: rgba(29, 70, 82, 0.8);
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--teal);
+      border-color: #82e3d2;
+      color: #06181c;
+    }
+
+    .theme-toggle-btn svg {
+      flex-shrink: 0;
+    }
+
+    .mobile-score-badge {
+      display: none;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--pale);
+      color: var(--orange);
+      border: 1px solid var(--tag-amber-border);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #44717a;
+      background: #1d4652;
+      color: #ffffff;
+    }
+
+    .mobile-menu-btn:hover {
+      background: var(--teal);
+    }
+
+    /* Pestañas de navegación de ResistLab */
+    .tab-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid #44717a;
+      background: rgba(29, 70, 82, 0.55);
+      color: #d3e6e5;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: #1d4652;
+      color: #ffffff;
+      border-color: #85d9cc;
+    }
+
+    .nav-tab.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--mint-bright);
+    }
+
+    html[data-theme="dark"] .nav-tab.active {
+      color: #05181c;
+    }
+
+    .nav-tab-num {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11.5px;
+      opacity: 0.85;
+    }
+
+    /* ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== */
+    .layout-wrapper {
+      flex: 1;
+      display: flex;
+      width: 100%;
+    }
+
+    main {
+      flex: 1;
+      min-width: 0;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 26px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 44px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: "Space Grotesk", sans-serif;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.4vw, 52px);
+      margin: 12px 0 16px;
+      color: #ffffff;
+    }
+
+    h2 {
+      font-size: clamp(25px, 3.2vw, 36px);
+      margin: 4px 0 6px;
+      color: var(--heading-color);
+    }
+
+    h3 {
+      font-size: 20px;
+      margin: 0 0 8px;
+      color: var(--heading-color);
+    }
+
+    .num {
+      color: var(--teal);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      display: block;
+    }
+
+    .muted-sub {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.72em;
+    }
+
+    .section-view {
+      animation: fadeSlideIn 0.3s ease-out;
+    }
+
+    .section-view.hidden {
+      display: none;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .space-y-lg > * + * {
+      margin-top: 34px;
+    }
+
+    .space-y-md > * + * {
+      margin-top: 20px;
+    }
+
+    /* ==================== HERO DE SECCIÓN 1 ==================== */
+    .hero-box {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border: 1px solid var(--top-border);
+      border-radius: 24px;
+      padding: 36px 34px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #85d9cc;
+      color: #d8fff4;
+      border-radius: 30px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint-bright);
+    }
+
+    .hero-box h1 span {
+      color: var(--mint-bright);
+    }
+
+    .hero-box p {
+      color: #d3e6e5;
+      font-size: 16.5px;
+      margin: 0 0 20px;
+    }
+
+    .hero-box p strong {
+      color: #ffffff;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-analogies {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .analogy-card {
+      background: var(--hero-panel);
+      border: 1px solid var(--hero-panel-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .analogy-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(16, 44, 57, 0.75);
+      border: 1px solid #85d9cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .analogy-card h3 {
+      color: #ffffff;
+      font-size: 15.5px;
+      margin: 0 0 4px;
+    }
+
+    .analogy-card p {
+      color: #cee7e4;
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* ==================== TARJETAS, BOTONES Y PANELES ==================== */
+    .card,
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn {
+      border: 1px solid var(--teal);
+      background: var(--white);
+      color: var(--btn-text);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover,
+    .btn.active {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .btn:hover,
+    html[data-theme="dark"] .btn.active {
+      color: #05181c;
+    }
+
+    .btn.primary {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .btn.primary {
+      color: #05181c;
+    }
+
+    .btn.primary:hover {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+    }
+
+    .btn.dark {
+      background: #102c39;
+      border-color: #2c5563;
+      color: #ffffff;
+    }
+
+    .btn.dark:hover {
+      background: #1d4652;
+      border-color: #82e3d2;
+      color: #ffffff;
+    }
+
+    .btn.small {
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    .callout {
+      background: var(--mint);
+      border-left: 5px solid var(--teal);
+      padding: 14px 18px;
+      border-radius: 0 12px 12px 0;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .callout.warning {
+      background: var(--pale);
+      border-left-color: var(--orange);
+      color: var(--callout-warn-text);
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header-row p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ==================== EJEMPLOS PRÁCTICOS DE UTILIDAD ==================== */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .app-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--mint);
+      border: 1px solid var(--tag-border);
+      color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      color: var(--teal);
+    }
+
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .symbol-diagram-box {
+      background: #0b222b;
+      border: 1px solid #35606e;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== DECODIFICADOR INTERACTIVO DE RESISTENCIAS ==================== */
+    .decoder-layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .resistor-stage-card {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border: 1px solid #2c5563;
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .stage-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .band-mode-switch {
+      display: inline-flex;
+      background: rgba(10, 25, 33, 0.75);
+      border: 1px solid #44717a;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #cee7e4;
+      font-weight: 700;
+      font-size: 12.5px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .mode-btn.active {
+      color: #05181c;
+    }
+
+    .resistor-svg-wrap {
+      background: #091d26;
+      border: 2px solid #44717a;
+      border-radius: 16px;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #resistor-svg {
+      width: 100%;
+      max-width: 580px;
+      height: auto;
+      display: block;
+    }
+
+    .band-legend-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #cee7e4;
+    }
+
+    .band-chip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(29, 70, 82, 0.8);
+      border: 1px solid #44717a;
+      font-weight: 600;
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Resultados calculados */
+    .math-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .math-box {
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .math-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .math-formula {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .math-result {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-top: 4px;
+    }
+
+    .math-result.orange {
+      color: var(--orange);
+    }
+
+    /* Selectores desplegables de bandas */
+    .band-select-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .band-control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .band-control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--heading-color);
+    }
+
+    .band-role-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .select-with-swatch {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .color-preview-box {
+      width: 34px;
+      height: 38px;
+      border-radius: 9px;
+      border: 2px solid var(--input-border);
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .lab-select {
+      width: 100%;
+      background: var(--cream);
+      border: 1px solid var(--input-border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--heading-color);
+    }
+
+    /* ==================== TABLA DE CÓDIGO DE COLORES (4 Y 5 BANDAS) ==================== */
+    .table-mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+
+    .color-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+      background: var(--white);
+    }
+
+    .color-table th {
+      background: #102c39;
+      color: #ffffff;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      padding: 12px 14px;
+      white-space: nowrap;
+      border-bottom: 2px solid #234958;
+    }
+
+    .color-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .color-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    .color-table tbody tr:hover {
+      background: var(--mint);
+    }
+
+    .color-cell-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--heading-color);
+    }
+
+    .table-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid rgba(0, 0, 0, 0.35);
+      flex-shrink: 0;
+    }
+
+    .na-dash {
+      color: var(--muted);
+      opacity: 0.6;
+    }
+
+    /* ==================== EJEMPLOS DE LECTURA RESUELTOS ==================== */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .example-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wave-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 30px;
+      background: var(--mint);
+      color: var(--tag-text);
+      border: 1px solid var(--tag-border);
+    }
+
+    .wave-tag.amber {
+      background: var(--pale);
+      color: var(--orange);
+      border-color: var(--tag-amber-border);
+    }
+
+    .mini-resistor-box {
+      background: #0b222b;
+      border: 1px solid #35606e;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .step-breakdown {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    .step-breakdown li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==================== EJERCICIOS PRÁCTICOS / QUIZ (SECCIÓN 4) ==================== */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .score-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 15px;
+      border-radius: 10px;
+      background: var(--pale);
+      color: var(--orange);
+      border: 1px solid var(--tag-amber-border);
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .quiz-item-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quiz-q-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--heading-color);
+      margin: 0;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--cream);
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--teal);
+      background: var(--mint);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--mint);
+      border-color: var(--teal);
+      color: var(--tag-text);
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--callout-danger-bg);
+      border-color: var(--callout-danger-border);
+      color: var(--callout-danger-text);
+    }
+
+    .quiz-opt-btn.dimmed {
+      opacity: 0.6;
+    }
+
+    .quiz-feedback {
+      font-size: 12.5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .section-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 10px;
+    }
+
+    /* ==================== BARRA INFERIOR PARA VOLVER A INDEX.HTML ==================== */
+    .back-home-bar {
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .back-home-bar p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* ==================== PANEL LATERAL DERECHO (MISMO ESTILO QUE LAB_INTERACT_OSC_1.HTML) ==================== */
+    .side-panel {
+      width: 290px;
+      flex-shrink: 0;
+      background: var(--white);
+      border-left: 1px solid var(--line);
+      position: sticky;
+      top: 71px;
+      height: calc(100vh - 71px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .side-panel-inner {
+      padding: 20px 16px;
+    }
+
+    .side-mobile-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+      color: var(--heading-color);
+    }
+
+    .side-group {
+      margin-bottom: 22px;
+    }
+
+    .side-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 8px;
+    }
+
+    .side-group-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--teal);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .side-group-head .side-group-title {
+      margin-bottom: 0;
+    }
+
+    .side-page-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-page-link {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--cream);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .side-page-link:hover {
+      background: var(--mint);
+      border-color: var(--teal);
+    }
+
+    .side-page-link.current {
+      background: var(--mint);
+      border-color: var(--teal);
+    }
+
+    .side-num {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      background: #102c39;
+      color: var(--mint-bright);
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .side-page-link.current .side-num {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .side-page-link.current .side-num {
+      color: #05181c;
+    }
+
+    .side-page-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .side-page-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--heading-color);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-page-file {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 1px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-arrow {
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .side-sec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .side-sec-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .side-sec-link:hover,
+    .side-sec-link.active-sec {
+      background: var(--mint);
+      color: var(--heading-color);
+      font-weight: 700;
+    }
+
+    .side-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .side-dot.amber {
+      background: var(--orange);
+    }
+
+    .side-dot.navy {
+      background: var(--heading-color);
+    }
+
+    .side-panel-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--cream);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .side-panel-footer a {
+      text-decoration: none;
+      color: var(--link-color);
+    }
+
+    .side-panel-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 20, 26, 0.65);
+      z-index: 40;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* ==================== RESPONSIVO ==================== */
+    @media (max-width: 1024px) {
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .side-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        height: 100vh;
+        z-index: 60;
+        transform: translateX(100%);
+        transition: transform 0.25s ease-out;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .side-panel.open {
+        transform: translateX(0);
+      }
+
+      .side-mobile-head {
+        display: flex;
+      }
+
+      .decoder-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .apps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .mobile-score-badge {
+        display: inline-block;
+      }
+
+      .hero-box,
+      .apps-grid,
+      .concepts-grid,
+      .examples-grid,
+      .quiz-grid,
+      .math-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-box {
+        padding: 26px 20px;
+      }
+
+      main {
+        padding: 20px 18px 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al laboratorio</a>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Ícono SVG de resistencia eléctrica -->
+          <svg width="26" height="26" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="1" y1="12" x2="6" y2="12" />
+            <polyline points="6,12 8,6 11,18 14,6 17,18 20,6 22,12" />
+            <line x1="22" y1="12" x2="27" y2="12" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand">Resist<span>Lab</span></span>
+            <span class="bilingual-pill">Bilingüe ES / EN</span>
+          </div>
+          <p class="brand-sub">Guía Interactiva de Resistencias y Código de Colores (Resistor Color Code)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/6</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('conceptos')" id="tab-conceptos" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Conceptos y Utilidad</span>
+        </button>
+        <button type="button" onclick="switchSection('decodificador')" id="tab-decodificador" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Decodificador Interactivo</span>
+        </button>
+        <button type="button" onclick="switchSection('tabla')" id="tab-tabla" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Tabla de Colores (4 y 5 Bandas)</span>
+        </button>
+        <button type="button" onclick="switchSection('ejemplos')" id="tab-ejemplos" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Ejemplos y Ejercicios</span>
+        </button>
+      </nav>
+
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle-btn"
+        onclick="toggleTheme()"
+        aria-label="Cambiar entre tema claro y tema oscuro"
+        title="Cambiar tema de color"
+      >
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        onclick="toggleSidebar()"
+        aria-label="Abrir panel de navegación del sitio"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo oscuro para menú móvil -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== -->
+  <div class="layout-wrapper">
+
+    <main id="main">
+      <div>
+
+        <!-- =======================================================================
+             SECCIÓN 1: CONCEPTOS BÁSICOS Y UTILIDAD PRÁCTICA
+        ======================================================================== -->
+        <section id="section-conceptos" class="section-view space-y-lg">
+          <!-- Hero -->
+          <div class="hero-box">
+            <div>
+              <span class="pill">
+                <span class="pill-dot"></span>
+                Fundamentos de Electrónica • Componente Pasivo Esencial
+              </span>
+              <h1>
+                Domina el arte de controlar la <span>corriente eléctrica</span>
+              </h1>
+              <p>
+                La <strong>resistencia eléctrica (Resistor)</strong> es el componente más utilizado en cualquier placa electrónica. Aprende qué es, por qué protege tus circuitos y cómo descifrar su valor exacto en <strong>Ohmios (Ω)</strong> leyendo sus bandas de colores de <strong>4 y 5 franjas</strong>.
+              </p>
+              <div class="hero-actions">
+                <button type="button" onclick="switchSection('decodificador')" class="btn primary">
+                  <span>Probar Decodificador Interactivo</span>
+                  <span>→</span>
+                </button>
+                <button type="button" onclick="switchSection('tabla')" class="btn">
+                  Ver Tabla de Colores
+                </button>
+              </div>
+            </div>
+
+            <!-- Analogías rápidas -->
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon">🚰</div>
+                <div>
+                  <h3>Como una válvula en una tubería de agua</h3>
+                  <p>
+                    Si el voltaje es la presión del agua y la corriente es el caudal, la <strong>resistencia</strong> estrecha el paso para regular cuánta electricidad fluye sin dañar los componentes delicados.
+                  </p>
+                </div>
+              </div>
+
+              <div class="analogy-card">
+                <div class="analogy-icon">🎨</div>
+                <div>
+                  <h3>Un código universal pintado en bandas</h3>
+                  <p>
+                    Como el cuerpo de una resistencia mide apenas unos milímetros, los fabricantes pintan <strong>anillos de colores</strong> estandarizados (IEC 60062) que se leen desde cualquier ángulo.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conceptos Fundamentales y Simbología -->
+          <div id="bloque-fundamentos">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Bases Teóricas</span>
+                <h2>
+                  ¿Qué es una Resistencia y Cómo Funciona? <span class="muted-sub">(Basic Concepts)</span>
+                </h2>
+              </div>
+              <p>
+                Unidad de medida: <strong>Ohmio (Ω)</strong> • Relación fundamental: <strong>Ley de Ohm</strong>
+              </p>
+            </div>
+
+            <div class="concepts-grid">
+              <div class="card">
+                <h3>1. Oposición al paso de electrones y Ley de Ohm</h3>
+                <p style="margin:0 0 12px;font-size:14.5px">
+                  Todo material ofrece cierta oposición al flujo de cargas eléctricas. Una resistencia es un componente diseñado con un valor preciso de oposición medido en <strong>Ohmios (Ω)</strong>, <strong>Kiloohmios (kΩ = 1,000 Ω)</strong> o <strong>Megaohmios (MΩ = 1,000,000 Ω)</strong>.
+                </p>
+                <div class="callout">
+                  <strong>Ley de Ohm:</strong> <code>V = I × R</code> &nbsp;|&nbsp; <code>I = V / R</code> &nbsp;|&nbsp; <code>R = V / I</code><br />
+                  A mayor resistencia (R) para un mismo voltaje (V), menor será la corriente (I) que circula por el circuito.
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>2. Simbología en esquemas y Tolerancia</h3>
+                <p style="margin:0 0 8px;font-size:14.5px">
+                  No tiene polaridad (puedes conectarla en cualquier sentido). Además, ningún componente fabricado en serie es 100% exacto: la <strong>tolerancia (%)</strong> indica el margen de variación permitido respecto a su valor nominal.
+                </p>
+                <div class="symbol-diagram-box">
+                  <div style="text-align:center">
+                    <svg width="140" height="44" viewBox="0 0 140 44">
+                      <line x1="10" y1="22" x2="35" y2="22" stroke="#82e3d2" stroke-width="2.5"/>
+                      <polyline points="35,22 42,10 54,34 66,10 78,34 90,10 98,22" fill="none" stroke="#82e3d2" stroke-width="2.5" stroke-linejoin="round"/>
+                      <line x1="98" y1="22" x2="130" y2="22" stroke="#82e3d2" stroke-width="2.5"/>
+                    </svg>
+                    <div style="font-size:11.5px;color:#d8fff4;font-weight:700">Estándar ANSI / EE. UU.</div>
+                  </div>
+                  <div style="text-align:center">
+                    <svg width="140" height="44" viewBox="0 0 140 44">
+                      <line x1="10" y1="22" x2="38" y2="22" stroke="#ffd29d" stroke-width="2.5"/>
+                      <rect x="38" y="12" width="64" height="20" fill="none" stroke="#ffd29d" stroke-width="2.5"/>
+                      <line x1="102" y1="22" x2="130" y2="22" stroke="#ffd29d" stroke-width="2.5"/>
+                    </svg>
+                    <div style="font-size:11.5px;color:#ffd29d;font-weight:700">Estándar IEC / Europeo</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Utilidad y Ejemplos Prácticos -->
+          <div id="bloque-utilidad">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Aplicaciones en el Mundo Real</span>
+                <h2>
+                  ¿Para qué Sirven las Resistencias? <span class="muted-sub">(Practical Examples)</span>
+                </h2>
+              </div>
+              <p>
+                6 funciones indispensables en cualquier proyecto con Arduino, audio, sensores o fuentes
+              </p>
+            </div>
+
+            <div class="apps-grid">
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">💡</div>
+                  <h3 style="margin-top:12px">1. Proteger un diodo LED</h3>
+                  <p style="margin:0;font-size:14px">
+                    Si conectas un LED directamente a una batería de 9 V o a un pin de 5 V de Arduino, se quemará al instante por exceso de corriente. Una resistencia en serie limita la corriente a unos seguros 15–20 mA.
+                  </p>
+                </div>
+                <span class="formula-pill">Ejemplo: R = (5 V − 2 V) / 0.015 A = 200 Ω → usar 220 Ω</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">⚖️</div>
+                  <h3 style="margin-top:12px">2. Divisor de Voltaje (Voltage Divider)</h3>
+                  <p style="margin:0;font-size:14px">
+                    Dos resistencias en serie permiten reducir un voltaje alto (ej. 12 V de una batería de auto) a un nivel seguro (ej. 3.3 V) para que un microcontrolador pueda leerlo sin dañarse.
+                  </p>
+                </div>
+                <span class="formula-pill">Ejemplo: Vout = Vin × [R2 / (R1 + R2)]</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">🔘</div>
+                  <h3 style="margin-top:12px">3. Pull-Up y Pull-Down en botones</h3>
+                  <p style="margin:0;font-size:14px">
+                    Cuando un pulsador está abierto, el pin de entrada digital queda "flotando" y capta ruido eléctrico. Una resistencia de 10 kΩ fija un estado lógico estable (0 V o 5 V) hasta que presionas el botón.
+                  </p>
+                </div>
+                <span class="formula-pill">Ejemplo típico: 10 kΩ (Marrón - Negro - Naranja)</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">⏱️</div>
+                  <h3 style="margin-top:12px">4. Temporizadores y Filtros RC</h3>
+                  <p style="margin:0;font-size:14px">
+                    Combinada con un condensador (capacitor), la resistencia controla qué tan rápido se carga o descarga, creando retardos de tiempo (como en el integrado 555) o filtrando ruidos de audio.
+                  </p>
+                </div>
+                <span class="formula-pill">Constante de tiempo: τ = R × C</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">🌡️</div>
+                  <h3 style="margin-top:12px">5. Lectura de Sensores Resistivos</h3>
+                  <p style="margin:0;font-size:14px">
+                    Sensores como fotorresistencias (LDR) o termistores (NTC) cambian su resistencia con la luz o temperatura. Se acompañan de una resistencia fija para convertir ese cambio en voltaje medible.
+                  </p>
+                </div>
+                <span class="formula-pill">Ejemplo: Puente con LDR + resistencia fija de 10 kΩ</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">🔋</div>
+                  <h3 style="margin-top:12px">6. Descarga Segura y Polarización</h3>
+                  <p style="margin:0;font-size:14px">
+                    En fuentes de poder descargan condensadores de alto voltaje al apagar el equipo (resistencias bleeder) y establecen el punto de trabajo correcto en transistores y amplificadores.
+                  </p>
+                </div>
+                <span class="formula-pill">Ejemplo: Resistencias de base en transistores (1 kΩ – 4.7 kΩ)</span>
+              </article>
+            </div>
+          </div>
+
+          <div class="section-nav-footer" style="justify-content:flex-end">
+            <button type="button" onclick="switchSection('decodificador')" class="btn primary">
+              <span>Siguiente: Probar Decodificador de Colores</span>
+              <span>→</span>
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 2: DECODIFICADOR INTERACTIVO DE RESISTENCIAS (4 Y 5 BANDAS)
+        ======================================================================== -->
+        <section id="section-decodificador" class="section-view hidden space-y-md">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Laboratorio Interactivo en Tiempo Real</span>
+              <h2>
+                Decodificador Visual de Resistencias <span class="muted-sub">(Color Code Simulator)</span>
+              </h2>
+              <p>
+                Selecciona el modo de <strong>4 o 5 bandas</strong>, elige los colores en las listas desplegables y observa cómo cambia la resistencia y su valor calculado.
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12.5px;font-weight:700;color:var(--muted)">Valores Comunes:</span>
+              <button type="button" onclick="applyResistorPreset(4, ['red','red','brown','gold'])" class="btn small">
+                220 Ω (LED)
+              </button>
+              <button type="button" onclick="applyResistorPreset(4, ['brown','black','red','gold'])" class="btn small">
+                1 kΩ
+              </button>
+              <button type="button" onclick="applyResistorPreset(4, ['brown','black','orange','gold'])" class="btn small">
+                10 kΩ (Pull-up)
+              </button>
+              <button type="button" onclick="applyResistorPreset(5, ['yellow','violet','black','brown','brown'])" class="btn small">
+                4.7 kΩ (5 bandas)
+              </button>
+            </div>
+          </div>
+
+          <div class="decoder-layout">
+            <!-- COLUMNA IZQUIERDA: DIBUJO DE LA RESISTENCIA + RESULTADOS -->
+            <div class="space-y-md">
+              <div class="resistor-stage-card">
+                <div class="stage-top-bar">
+                  <div class="band-mode-switch" role="group" aria-label="Número de bandas de la resistencia">
+                    <button type="button" id="mode-4-btn" class="mode-btn active" onclick="setBandCount(4)">
+                      4 Bandas (Estándar)
+                    </button>
+                    <button type="button" id="mode-5-btn" class="mode-btn" onclick="setBandCount(5)">
+                      5 Bandas (Precisión)
+                    </button>
+                  </div>
+
+                  <span id="stage-readout-badge" style="color:var(--mint-bright)">
+                    Modo: 4 Bandas • Lectura de izquierda a derecha →
+                  </span>
+                </div>
+
+                <!-- Dibujo SVG dinámico de la resistencia -->
+                <div class="resistor-svg-wrap">
+                  <svg id="resistor-svg" viewBox="0 0 600 210" role="img" aria-label="Dibujo interactivo de una resistencia eléctrica con bandas de colores">
+                    <defs>
+                      <!-- Degradado metálico de los terminales -->
+                      <linearGradient id="leadGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#8b9da3" />
+                        <stop offset="45%" stop-color="#e3ecef" />
+                        <stop offset="100%" stop-color="#69797f" />
+                      </linearGradient>
+
+                      <!-- Degradado cerámico del cuerpo (4 bandas - beige clásico) -->
+                      <linearGradient id="bodyBeige" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#c9a574" />
+                        <stop offset="28%" stop-color="#f5dfb9" />
+                        <stop offset="72%" stop-color="#dfc08e" />
+                        <stop offset="100%" stop-color="#9e7b4f" />
+                      </linearGradient>
+
+                      <!-- Degradado cerámico del cuerpo (5 bandas - azul precisión) -->
+                      <linearGradient id="bodyBlue" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#2c6f91" />
+                        <stop offset="28%" stop-color="#6ab8de" />
+                        <stop offset="72%" stop-color="#3c8db5" />
+                        <stop offset="100%" stop-color="#1b4d66" />
+                      </linearGradient>
+
+                      <!-- Degradados especiales para Dorado y Plateado -->
+                      <linearGradient id="bandGold" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#9c7514" />
+                        <stop offset="35%" stop-color="#ffe17d" />
+                        <stop offset="70%" stop-color="#d4af37" />
+                        <stop offset="100%" stop-color="#7d5c0b" />
+                      </linearGradient>
+
+                      <linearGradient id="bandSilver" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#7d8387" />
+                        <stop offset="35%" stop-color="#f2f5f7" />
+                        <stop offset="70%" stop-color="#bfc5c9" />
+                        <stop offset="100%" stop-color="#5b6063" />
+                      </linearGradient>
+                    </defs>
+
+                    <!-- Terminales metálicos (patitas) -->
+                    <rect x="20" y="97" width="115" height="16" rx="4" fill="url(#leadGrad)" />
+                    <rect x="465" y="97" width="115" height="16" rx="4" fill="url(#leadGrad)" />
+
+                    <!-- Cuerpo cerámico con forma clásica de hueso redondeado -->
+                    <path
+                      id="resistor-body-shape"
+                      d="M 135 66
+                         C 135 50, 178 50, 192 64
+                         L 408 64
+                         C 422 50, 465 50, 465 66
+                         L 465 144
+                         C 465 160, 422 160, 408 146
+                         L 192 146
+                         C 178 160, 135 160, 135 144 Z"
+                      fill="url(#bodyBeige)"
+                      stroke="#3b2f1e"
+                      stroke-width="2"
+                    />
+
+                    <!-- Bandas de colores dinámicas -->
+                    <g id="svg-bands-layer"></g>
+
+                    <!-- Indicadores superiores de lectura -->
+                    <g id="svg-labels-layer" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" text-anchor="middle"></g>
+                  </svg>
+
+                  <div id="band-legend-strip" class="band-legend-strip">
+                    <!-- Resumen visual de bandas seleccionadas -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Cajas de Resultado Numérico -->
+              <div class="card">
+                <h3 style="margin-bottom:4px">
+                  Valor Calculado de la Resistencia <span class="muted-sub">(Calculated Value)</span>
+                </h3>
+                <p id="calc-step-explanation" style="margin:0 0 14px;font-size:13.5px;color:var(--muted)">
+                  Cifras significativas + Multiplicador + Tolerancia
+                </p>
+
+                <div class="math-grid">
+                  <div class="math-box">
+                    <div class="math-label">1. Valor Nominal</div>
+                    <div class="math-formula" id="res-exact-ohms">1,000 Ω</div>
+                    <div class="math-result" id="res-formatted-value">1 kΩ</div>
+                  </div>
+
+                  <div class="math-box">
+                    <div class="math-label">2. Tolerancia</div>
+                    <div class="math-formula" id="res-tol-ohms">± 50 Ω</div>
+                    <div class="math-result orange" id="res-tolerance-pct">±5%</div>
+                  </div>
+
+                  <div class="math-box">
+                    <div class="math-label">3. Rango Real Permitido</div>
+                    <div class="math-formula">Mínimo – Máximo</div>
+                    <div class="math-result" style="font-size:16px;margin-top:7px" id="res-range-values">
+                      950 Ω – 1.05 kΩ
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: LISTAS DESPLEGABLES DE COLORES -->
+            <div class="card">
+              <h3 style="margin-bottom:4px">Selecciona los Colores de Cada Banda</h3>
+              <p style="margin:0 0 16px;font-size:13px;color:var(--muted)">
+                La banda de tolerancia siempre está ligeramente más separada hacia el extremo derecho.
+              </p>
+
+              <div id="band-selectors-container" class="band-select-group">
+                <!-- Generado dinámicamente según modo 4 o 5 bandas -->
+              </div>
+
+              <div class="callout" style="margin-top:18px">
+                <strong>Tip de orientación:</strong> Si ves una banda <strong>Dorada</strong> o <strong>Plateada</strong> en un extremo, colócala siempre a tu <strong>derecha</strong> antes de comenzar a leer desde la izquierda.
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('conceptos')" class="btn">
+              ← Anterior: Conceptos y Utilidad
+            </button>
+            <button type="button" onclick="switchSection('tabla')" class="btn primary">
+              Siguiente: Tabla de Colores →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 3: TABLA DE LECTURA DE VALORES (4 Y 5 BANDAS)
+        ======================================================================== -->
+        <section id="section-tabla" class="section-view hidden space-y-md">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Estándar Internacional IEC 60062</span>
+              <h2>
+                Tabla del Código de Colores <span class="muted-sub">(4-Band & 5-Band Reference)</span>
+              </h2>
+              <p>
+                Consulta el valor numérico de cada color según su posición en resistencias de <strong>4 bandas</strong> y <strong>5 bandas</strong>.
+              </p>
+            </div>
+
+            <div class="table-mode-tabs">
+              <button type="button" id="tbl-btn-both" class="btn small active" onclick="filterColorTable('both')">
+                Vista Completa (4 y 5 Bandas)
+              </button>
+              <button type="button" id="tbl-btn-4" class="btn small" onclick="filterColorTable('4')">
+                Solo 4 Bandas
+              </button>
+              <button type="button" id="tbl-btn-5" class="btn small" onclick="filterColorTable('5')">
+                Solo 5 Bandas
+              </button>
+            </div>
+          </div>
+
+          <!-- Regla de lectura comparativa -->
+          <div class="concepts-grid">
+            <div class="callout">
+              <strong>Cómo leer 4 Bandas (Uso General):</strong><br />
+              • <strong>1ª Banda:</strong> Primer dígito (decenas)<br />
+              • <strong>2ª Banda:</strong> Segundo dígito (unidades)<br />
+              • <strong>3ª Banda:</strong> Multiplicador (cantidad de ceros)<br />
+              • <strong>4ª Banda:</strong> Tolerancia (% de precisión)
+            </div>
+            <div class="callout warning">
+              <strong>Cómo leer 5 Bandas (Alta Precisión):</strong><br />
+              • <strong>1ª, 2ª y 3ª Banda:</strong> Tres dígitos significativos<br />
+              • <strong>4ª Banda:</strong> Multiplicador (factor de potencia de 10)<br />
+              • <strong>5ª Banda:</strong> Tolerancia (típicamente ±1% Marrón o ±2% Rojo)
+            </div>
+          </div>
+
+          <!-- Tabla HTML de colores -->
+          <div class="table-responsive">
+            <table class="color-table" id="color-code-table">
+              <thead>
+                <tr>
+                  <th>Color (ES / EN)</th>
+                  <th class="col-b1">1ª Banda<br /><span style="font-weight:400;font-size:11.5px">(1er Dígito)</span></th>
+                  <th class="col-b2">2ª Banda<br /><span style="font-weight:400;font-size:11.5px">(2do Dígito)</span></th>
+                  <th class="col-b3-5">3ª Banda (Solo 5B)<br /><span style="font-weight:400;font-size:11.5px">(3er Dígito)</span></th>
+                  <th class="col-mult">Multiplicador<br /><span style="font-weight:400;font-size:11.5px">(3ª en 4B / 4ª en 5B)</span></th>
+                  <th class="col-tol">Tolerancia<br /><span style="font-weight:400;font-size:11.5px">(4ª en 4B / 5ª en 5B)</span></th>
+                </tr>
+              </thead>
+              <tbody id="color-table-body">
+                <!-- Renderizado dinámico por JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('decodificador')" class="btn">
+              ← Anterior: Decodificador
+            </button>
+            <button type="button" onclick="switchSection('ejemplos')" class="btn primary">
+              Siguiente: Ejemplos y Ejercicios →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 4: EJEMPLOS DE LECTURA Y EJERCICIOS PARA EL ESTUDIANTE
+        ======================================================================== -->
+        <section id="section-ejemplos" class="section-view hidden space-y-lg">
+          <!-- Parte A: Ejemplos Resueltos Paso a Paso -->
+          <div>
+            <div class="section-header-row">
+              <div>
+                <span class="num">Guía Paso a Paso</span>
+                <h2>
+                  Ejemplos de Lectura Resueltos <span class="muted-sub">(Worked Examples)</span>
+                </h2>
+              </div>
+              <p>
+                Analiza estos 4 casos reales y cárgalos en el decodificador con un clic
+              </p>
+            </div>
+
+            <div id="solved-examples-grid" class="examples-grid">
+              <!-- Renderizado dinámico por JS -->
+            </div>
+          </div>
+
+          <!-- Parte B: Ejercicios Interactivos de Comprobación -->
+          <div id="bloque-ejercicios">
+            <div class="quiz-topbar" style="margin-bottom:18px">
+              <div>
+                <span class="num">Comprueba tu Aprendizaje</span>
+                <h2>
+                  Ejercicios Prácticos de Lectura <span class="muted-sub">(Student Practice)</span>
+                </h2>
+                <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                  Observa las bandas de cada resistencia o analiza el enunciado y elige el valor correcto.
+                </p>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <div class="score-pill" id="desktop-score-badge">
+                  Puntuación: 0 / 6
+                </div>
+                <button type="button" onclick="resetQuiz()" class="btn small">
+                  Reiniciar Ejercicios
+                </button>
+              </div>
+            </div>
+
+            <div id="quiz-container" class="quiz-grid">
+              <!-- Renderizado dinámico por JS -->
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('tabla')" class="btn">
+              ← Anterior: Tabla de Colores
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =======================================================================
+           BOTÓN INFERIOR PARA VOLVER A INDEX.HTML
+      ======================================================================== -->
+      <div class="back-home-bar">
+        <p>
+          ¿Deseas explorar otro módulo de <strong>Aprendizaje electrónico interactivo</strong>?
+        </p>
+        <a href="../index.html" class="btn dark">
+          <span>←</span>
+          <span>Volver a la Página Principal (index.html)</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO (MISMO ESTILO Y ESTRUCTURA) ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio">
+      <div class="side-panel-inner">
+        <!-- Encabezado móvil -->
+        <div class="side-mobile-head">
+          <span>Navegación</span>
+          <button type="button" onclick="toggleSidebar()" aria-label="Cerrar navegación" style="background:none;border:0;font-size:18px;color:var(--heading-color)">✕</button>
+        </div>
+
+        <!-- Bloque 1: Páginas del sitio -->
+        <div class="side-group">
+          <span class="side-group-title">Páginas del sitio</span>
+
+          <nav class="side-page-list">
+            <a href="../index.html" class="side-page-link">
+              <span class="side-num">H</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Página de inicio</p>
+                <p class="side-page-file">index.html</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="lab_multi_1.html" class="side-page-link">
+              <span class="side-num">01</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El multímetro - Medición de señales</p>
+                <p class="side-page-file">lab_multi_1.html</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="lab_interact_osc_1.html" class="side-page-link">
+              <span class="side-num">02</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El osciloscopio - Visualizar señales</p>
+                <p class="side-page-file">lab_interact_osc_1.html</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="lab_resist_1.html" class="side-page-link current" aria-current="page">
+              <span class="side-num">03</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Resistencias y código de colores</p>
+                <p class="side-page-file">lab_resist_1.html</p>
+              </div>
+              <span class="side-arrow">●</span>
+            </a>
+
+            <a href="SCR_1.html" class="side-page-link">
+              <span class="side-num">04</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El tiristor SCR - Control de potencia</p>
+                <p class="side-page-file">SCR_1.html</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="basic_psd_1.html" class="side-page-link">
+              <span class="side-num">05</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Procesamiento digital de señales</p>
+                <p class="side-page-file">basic_psd_1.html</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Bloque 2: Secciones internas de lab_resist_1.html -->
+        <div class="side-group">
+          <div class="side-group-head">
+            <span class="side-group-title">Secciones de ResistLab</span>
+          </div>
+
+          <nav class="side-sec-list">
+            <a href="#bloque-fundamentos" onclick="navigateToResistSection('conceptos', 'bloque-fundamentos')" class="side-sec-link active-sec" id="side-sec-conceptos">
+              <span class="side-dot"></span>
+              <span>Conceptos básicos y Ley de Ohm</span>
+            </a>
+            <a href="#bloque-utilidad" onclick="navigateToResistSection('conceptos', 'bloque-utilidad')" class="side-sec-link" id="side-sec-utilidad">
+              <span class="side-dot"></span>
+              <span>Utilidad y ejemplos prácticos</span>
+            </a>
+            <a href="#section-decodificador" onclick="navigateToResistSection('decodificador')" class="side-sec-link" id="side-sec-decodificador">
+              <span class="side-dot amber"></span>
+              <span>Decodificador interactivo de colores</span>
+            </a>
+            <a href="#section-tabla" onclick="navigateToResistSection('tabla')" class="side-sec-link" id="side-sec-tabla">
+              <span class="side-dot"></span>
+              <span>Tabla de colores (4 y 5 bandas)</span>
+            </a>
+            <a href="#section-ejemplos" onclick="navigateToResistSection('ejemplos')" class="side-sec-link" id="side-sec-ejemplos">
+              <span class="side-dot"></span>
+              <span>Ejemplos de lectura resueltos</span>
+            </a>
+            <a href="#bloque-ejercicios" onclick="navigateToResistSection('ejemplos', 'bloque-ejercicios')" class="side-sec-link" id="side-sec-ejercicios">
+              <span class="side-dot navy"></span>
+              <span>Ejercicios de comprobación</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Pie del Panel Lateral -->
+      <div class="side-panel-footer">
+        <a href="../index.html">← Volver a Inicio</a>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    // 0. CONTROL DEL SELECTOR DE TEMA CLARO / TEMA OSCURO (SINCRONIZADO CON INDEX.HTML)
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+
+      if (nextTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      try {
+        localStorage.setItem('site-theme', nextTheme);
+      } catch (e) {}
+
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    // 1. CONTROL DEL PANEL LATERAL DERECHO EN MÓVIL
+    function toggleSidebar() {
+      const sidebar = document.getElementById('side-panel');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('open');
+      backdrop.classList.toggle('open');
+    }
+
+    // 2. NAVEGACIÓN ENTRE PESTAÑAS Y SECCIONES DE RESISTLAB
+    function switchSection(sectionId, targetAnchorId) {
+      const sections = ['conceptos', 'decodificador', 'tabla', 'ejemplos'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      // Actualizar estado visual en el panel derecho
+      document.querySelectorAll('.side-sec-link').forEach(link => link.classList.remove('active-sec'));
+      const activeSideLink = document.getElementById('side-sec-' + sectionId);
+      if (activeSideLink) activeSideLink.classList.add('active-sec');
+
+      if (targetAnchorId) {
+        setTimeout(() => {
+          const anchor = document.getElementById(targetAnchorId);
+          if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function navigateToResistSection(tabId, anchorId) {
+      switchSection(tabId, anchorId);
+      if (anchorId === 'bloque-utilidad') {
+        document.querySelectorAll('.side-sec-link').forEach(l => l.classList.remove('active-sec'));
+        document.getElementById('side-sec-utilidad').classList.add('active-sec');
+      } else if (anchorId === 'bloque-ejercicios') {
+        document.querySelectorAll('.side-sec-link').forEach(l => l.classList.remove('active-sec'));
+        document.getElementById('side-sec-ejercicios').classList.add('active-sec');
+      }
+      // Cerrar panel móvil si está abierto
+      const sidebar = document.getElementById('side-panel');
+      if (sidebar.classList.contains('open')) {
+        toggleSidebar();
+      }
+    }
+
+    // 3. BASE DE DATOS DE COLORES IEC 60062
+    const COLOR_DATA = {
+      black:  { name: 'Negro',    en: 'Black',  hex: '#1c1d1f', svgFill: '#1c1d1f', textCol: '#ffffff', digit: 0, mult: 1,         multLabel: '× 1 Ω (10⁰)',         tol: null,  tolLabel: '—' },
+      brown:  { name: 'Marrón',   en: 'Brown',  hex: '#6e3b1e', svgFill: '#6e3b1e', textCol: '#ffffff', digit: 1, mult: 10,        multLabel: '× 10 Ω (10¹)',        tol: 1,     tolLabel: '±1%' },
+      red:    { name: 'Rojo',     en: 'Red',    hex: '#c92a2a', svgFill: '#c92a2a', textCol: '#ffffff', digit: 2, mult: 100,       multLabel: '× 100 Ω (10²)',       tol: 2,     tolLabel: '±2%' },
+      orange: { name: 'Naranja',  en: 'Orange', hex: '#e8590c', svgFill: '#e8590c', textCol: '#ffffff', digit: 3, mult: 1000,      multLabel: '× 1 kΩ (10³)',        tol: null,  tolLabel: '—' },
+      yellow: { name: 'Amarillo', en: 'Yellow', hex: '#f5c518', svgFill: '#f5c518', textCol: '#111111', digit: 4, mult: 10000,     multLabel: '× 10 kΩ (10⁴)',       tol: null,  tolLabel: '—' },
+      green:  { name: 'Verde',    en: 'Green',  hex: '#2b8a3e', svgFill: '#2b8a3e', textCol: '#ffffff', digit: 5, mult: 100000,    multLabel: '× 100 kΩ (10⁵)',      tol: 0.5,   tolLabel: '±0.5%' },
+      blue:   { name: 'Azul',     en: 'Blue',   hex: '#1971c2', svgFill: '#1971c2', textCol: '#ffffff', digit: 6, mult: 1000000,   multLabel: '× 1 MΩ (10⁶)',        tol: 0.25,  tolLabel: '±0.25%' },
+      violet: { name: 'Violeta',  en: 'Violet', hex: '#7048e8', svgFill: '#7048e8', textCol: '#ffffff', digit: 7, mult: 10000000,  multLabel: '× 10 MΩ (10⁷)',       tol: 0.1,   tolLabel: '±0.1%' },
+      grey:   { name: 'Gris',     en: 'Grey',   hex: '#868e96', svgFill: '#868e96', textCol: '#ffffff', digit: 8, mult: 100000000, multLabel: '× 100 MΩ (10⁸)',      tol: 0.05,  tolLabel: '±0.05%' },
+      white:  { name: 'Blanco',   en: 'White',  hex: '#f8f9fa', svgFill: '#f8f9fa', textCol: '#111111', digit: 9, mult: 1000000000,multLabel: '× 1 GΩ (10⁹)',        tol: null,  tolLabel: '—' },
+      gold:   { name: 'Dorado',   en: 'Gold',   hex: '#d4af37', svgFill: 'url(#bandGold)',   textCol: '#111111', digit: null, mult: 0.1,  multLabel: '× 0.1 Ω (10⁻¹)',      tol: 5,     tolLabel: '±5%' },
+      silver: { name: 'Plateado', en: 'Silver', hex: '#c0c5c9', svgFill: 'url(#bandSilver)', textCol: '#111111', digit: null, mult: 0.01, multLabel: '× 0.01 Ω (10⁻²)',     tol: 10,    tolLabel: '±10%' }
+    };
+
+    const COLOR_ORDER = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white', 'gold', 'silver'];
+    const DIGIT_COLORS_FIRST = ['brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
+    const DIGIT_COLORS_ALL = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
+    const MULTIPLIER_COLORS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white', 'gold', 'silver'];
+    const TOLERANCE_COLORS = ['brown', 'red', 'green', 'blue', 'violet', 'grey', 'gold', 'silver'];
+
+    // Formatear unidades en Ω, kΩ, MΩ, GΩ
+    function formatOhms(ohms) {
+      if (ohms >= 1e9) return `${parseFloat((ohms / 1e9).toFixed(3))} GΩ`;
+      if (ohms >= 1e6) return `${parseFloat((ohms / 1e6).toFixed(3))} MΩ`;
+      if (ohms >= 1e3) return `${parseFloat((ohms / 1e3).toFixed(3))} kΩ`;
+      return `${parseFloat(ohms.toFixed(3))} Ω`;
+    }
+
+    // 4. ESTADO Y LÓGICA DEL DECODIFICADOR INTERACTIVO
+    const decoderState = {
+      bandCount: 4,
+      bands4: ['brown', 'black', 'red', 'gold'],
+      bands5: ['yellow', 'violet', 'black', 'brown', 'brown']
+    };
+
+    function setBandCount(count) {
+      decoderState.bandCount = count;
+      document.getElementById('mode-4-btn').classList.toggle('active', count === 4);
+      document.getElementById('mode-5-btn').classList.toggle('active', count === 5);
+
+      const bodyShape = document.getElementById('resistor-body-shape');
+      if (bodyShape) {
+        bodyShape.setAttribute('fill', count === 4 ? 'url(#bodyBeige)' : 'url(#bodyBlue)');
+      }
+      document.getElementById('stage-readout-badge').textContent =
+        `Modo: ${count} Bandas • Lectura de izquierda a derecha →`;
+
+      renderBandSelectors();
+      updateResistorDisplay();
+    }
+
+    function applyResistorPreset(count, colors) {
+      if (count === 4) {
+        decoderState.bands4 = [...colors];
+      } else {
+        decoderState.bands5 = [...colors];
+      }
+      setBandCount(count);
+    }
+
+    function renderBandSelectors() {
+      const container = document.getElementById('band-selectors-container');
+      const is4 = decoderState.bandCount === 4;
+      const currentBands = is4 ? decoderState.bands4 : decoderState.bands5;
+
+      const configs = is4
+        ? [
+            { idx: 0, label: '1ª Banda', role: '1er Dígito significativo', allowed: DIGIT_COLORS_FIRST, type: 'digit' },
+            { idx: 1, label: '2ª Banda', role: '2do Dígito significativo', allowed: DIGIT_COLORS_ALL, type: 'digit' },
+            { idx: 2, label: '3ª Banda', role: 'Multiplicador (ceros)', allowed: MULTIPLIER_COLORS, type: 'mult' },
+            { idx: 3, label: '4ª Banda (Separada)', role: 'Tolerancia (%)', allowed: TOLERANCE_COLORS, type: 'tol' }
+          ]
+        : [
+            { idx: 0, label: '1ª Banda', role: '1er Dígito significativo', allowed: DIGIT_COLORS_FIRST, type: 'digit' },
+            { idx: 1, label: '2ª Banda', role: '2do Dígito significativo', allowed: DIGIT_COLORS_ALL, type: 'digit' },
+            { idx: 2, label: '3ª Banda', role: '3er Dígito significativo', allowed: DIGIT_COLORS_ALL, type: 'digit' },
+            { idx: 3, label: '4ª Banda', role: 'Multiplicador (ceros)', allowed: MULTIPLIER_COLORS, type: 'mult' },
+            { idx: 4, label: '5ª Banda (Separada)', role: 'Tolerancia (%)', allowed: TOLERANCE_COLORS, type: 'tol' }
+          ];
+
+      container.innerHTML = configs.map(cfg => {
+        const selectedKey = currentBands[cfg.idx];
+        const selectedInfo = COLOR_DATA[selectedKey];
+        const optionsHtml = cfg.allowed.map(cKey => {
+          const c = COLOR_DATA[cKey];
+          let suffix = '';
+          if (cfg.type === 'digit') suffix = `(${c.digit})`;
+          else if (cfg.type === 'mult') suffix = `(${c.multLabel})`;
+          else if (cfg.type === 'tol') suffix = `(${c.tolLabel})`;
+
+          return `<option value="${cKey}" ${cKey === selectedKey ? 'selected' : ''}>${c.name} / ${c.en} ${suffix}</option>`;
+        }).join('');
+
+        return `
+          <div class="band-control-row">
+            <div class="band-control-label">
+              <span>${cfg.label}</span>
+              <span class="band-role-hint">${cfg.role}</span>
+            </div>
+            <div class="select-with-swatch">
+              <div id="swatch-box-${cfg.idx}" class="color-preview-box" style="background:${selectedInfo.hex}"></div>
+              <select
+                id="band-select-${cfg.idx}"
+                class="lab-select"
+                aria-label="${cfg.label}: ${cfg.role}"
+                onchange="onBandColorChange(${cfg.idx}, this.value)"
+              >
+                ${optionsHtml}
+              </select>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onBandColorChange(idx, colorKey) {
+      if (decoderState.bandCount === 4) {
+        decoderState.bands4[idx] = colorKey;
+      } else {
+        decoderState.bands5[idx] = colorKey;
+      }
+      const swatch = document.getElementById(`swatch-box-${idx}`);
+      if (swatch) swatch.style.background = COLOR_DATA[colorKey].hex;
+      updateResistorDisplay();
+    }
+
+    function updateResistorDisplay() {
+      const is4 = decoderState.bandCount === 4;
+      const bands = is4 ? decoderState.bands4 : decoderState.bands5;
+
+      // Posiciones X y alturas en el dibujo SVG
+      const positions = is4
+        ? [
+            { x: 162, y: 54, w: 20, h: 102, shortLabel: 'B1' },
+            { x: 222, y: 64, w: 20, h: 82,  shortLabel: 'B2' },
+            { x: 282, y: 64, w: 20, h: 82,  shortLabel: 'Mult' },
+            { x: 416, y: 54, w: 20, h: 102, shortLabel: 'Tol' }
+          ]
+        : [
+            { x: 160, y: 54, w: 18, h: 102, shortLabel: 'B1' },
+            { x: 212, y: 64, w: 18, h: 82,  shortLabel: 'B2' },
+            { x: 264, y: 64, w: 18, h: 82,  shortLabel: 'B3' },
+            { x: 316, y: 64, w: 18, h: 82,  shortLabel: 'Mult' },
+            { x: 420, y: 54, w: 18, h: 102, shortLabel: 'Tol' }
+          ];
+
+      const bandsLayer = document.getElementById('svg-bands-layer');
+      const labelsLayer = document.getElementById('svg-labels-layer');
+      const legendStrip = document.getElementById('band-legend-strip');
+
+      let rectsHtml = '';
+      let textsHtml = '';
+      let chipsHtml = '';
+
+      bands.forEach((cKey, i) => {
+        const c = COLOR_DATA[cKey];
+        const pos = positions[i];
+        const centerX = pos.x + pos.w / 2;
+
+        rectsHtml += `
+          <rect
+            x="${pos.x}"
+            y="${pos.y}"
+            width="${pos.w}"
+            height="${pos.h}"
+            rx="2"
+            fill="${c.svgFill}"
+            stroke="rgba(0,0,0,0.35)"
+            stroke-width="1"
+          />
+        `;
+
+        textsHtml += `
+          <line x1="${centerX}" y1="36" x2="${centerX}" y2="${pos.y - 3}" stroke="#82e3d2" stroke-opacity="0.55" stroke-dasharray="2 2" />
+          <text x="${centerX}" y="29" fill="${i === bands.length - 1 ? '#ffd29d' : '#d8fff4'}">${pos.shortLabel}</text>
+        `;
+
+        chipsHtml += `
+          <span class="band-chip-pill">
+            <span class="swatch-dot" style="background:${c.hex}"></span>
+            <span>${pos.shortLabel}: ${c.name}</span>
+          </span>
+        `;
+      });
+
+      bandsLayer.innerHTML = rectsHtml;
+      labelsLayer.innerHTML = textsHtml;
+      legendStrip.innerHTML = chipsHtml;
+
+      // Cálculo matemático del valor en Ohmios y tolerancia
+      let sigDigits = 0;
+      let multObj = null;
+      let tolObj = null;
+      let formulaDesc = '';
+
+      if (is4) {
+        const d1 = COLOR_DATA[bands[0]].digit;
+        const d2 = COLOR_DATA[bands[1]].digit;
+        multObj = COLOR_DATA[bands[2]];
+        tolObj = COLOR_DATA[bands[3]];
+        sigDigits = d1 * 10 + d2;
+        formulaDesc = `Cifras (${d1}${d2}) × Multiplicador (${multObj.multLabel}) = ${formatOhms(sigDigits * multObj.mult)} con tolerancia ${tolObj.tolLabel}`;
+      } else {
+        const d1 = COLOR_DATA[bands[0]].digit;
+        const d2 = COLOR_DATA[bands[1]].digit;
+        const d3 = COLOR_DATA[bands[2]].digit;
+        multObj = COLOR_DATA[bands[3]];
+        tolObj = COLOR_DATA[bands[4]];
+        sigDigits = d1 * 100 + d2 * 10 + d3;
+        formulaDesc = `Cifras (${d1}${d2}${d3}) × Multiplicador (${multObj.multLabel}) = ${formatOhms(sigDigits * multObj.mult)} con tolerancia ${tolObj.tolLabel}`;
+      }
+
+      const totalOhms = sigDigits * multObj.mult;
+      const tolPct = tolObj.tol;
+      const tolDelta = totalOhms * (tolPct / 100);
+      const minOhms = totalOhms - tolDelta;
+      const maxOhms = totalOhms + tolDelta;
+
+      document.getElementById('calc-step-explanation').textContent = formulaDesc;
+      document.getElementById('res-exact-ohms').textContent = `${totalOhms.toLocaleString('es-ES', { maximumFractionDigits: 3 })} Ω`;
+      document.getElementById('res-formatted-value').textContent = formatOhms(totalOhms);
+      document.getElementById('res-tol-ohms').textContent = `± ${formatOhms(tolDelta)}`;
+      document.getElementById('res-tolerance-pct').textContent = tolObj.tolLabel;
+      document.getElementById('res-range-values').textContent = `${formatOhms(minOhms)} – ${formatOhms(maxOhms)}`;
+    }
+
+    // 5. TABLA DE LECTURA DE COLORES (4 Y 5 BANDAS)
+    function renderColorTable() {
+      const tbody = document.getElementById('color-table-body');
+      tbody.innerHTML = COLOR_ORDER.map(key => {
+        const c = COLOR_DATA[key];
+        const d1Cell = c.digit !== null ? `<strong>${c.digit}</strong>` : '<span class="na-dash">—</span>';
+        const d2Cell = c.digit !== null ? `<strong>${c.digit}</strong>` : '<span class="na-dash">—</span>';
+        const d3Cell = c.digit !== null ? `<strong>${c.digit}</strong>` : '<span class="na-dash">—</span>';
+        const tolCell = c.tol !== null ? `<strong>${c.tolLabel}</strong>` : '<span class="na-dash">—</span>';
+
+        return `
+          <tr>
+            <td>
+              <div class="color-cell-wrap">
+                <span class="table-swatch" style="background:${c.hex}"></span>
+                <span>${c.name} <span style="font-weight:400;color:var(--muted)">(${c.en})</span></span>
+              </div>
+            </td>
+            <td class="col-b1">${d1Cell}</td>
+            <td class="col-b2">${d2Cell}</td>
+            <td class="col-b3-5">${d3Cell}</td>
+            <td class="col-mult">${c.multLabel}</td>
+            <td class="col-tol">${tolCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filterColorTable(mode) {
+      ['both', '4', '5'].forEach(m => {
+        document.getElementById('tbl-btn-' + m).classList.toggle('active', m === mode);
+      });
+      const colB3 = document.querySelectorAll('.col-b3-5');
+      colB3.forEach(cell => {
+        cell.style.display = mode === '4' ? 'none' : '';
+      });
+    }
+
+    // Helper para generar un mini SVG de resistencia para ejemplos y ejercicios
+    function buildMiniResistorSVG(bands) {
+      const is4 = bands.length === 4;
+      const bodyFill = is4 ? '#e8cfa6' : '#57a8d1';
+      const xCoords = is4 ? [62, 86, 110, 168] : [58, 78, 98, 118, 170];
+      const bandWidth = is4 ? 9 : 8;
+
+      const bandsMarkup = bands.map((bKey, idx) => {
+        const c = COLOR_DATA[bKey];
+        return `<rect x="${xCoords[idx]}" y="14" width="${bandWidth}" height="32" fill="${c.hex}" stroke="rgba(0,0,0,0.3)" stroke-width="0.6" />`;
+      }).join('');
+
+      return `
+        <svg width="240" height="60" viewBox="0 0 240 60" role="img" aria-label="Resistencia con bandas ${bands.map(b => COLOR_DATA[b].name).join(', ')}">
+          <line x1="8" y1="30" x2="48" y2="30" stroke="#c3d4d9" stroke-width="4" stroke-linecap="round" />
+          <line x1="192" y1="30" x2="232" y2="30" stroke="#c3d4d9" stroke-width="4" stroke-linecap="round" />
+          <rect x="48" y="14" width="144" height="32" rx="9" fill="${bodyFill}" stroke="#233740" stroke-width="1.5" />
+          ${bandsMarkup}
+        </svg>
+      `;
+    }
+
+    // 6. EJEMPLOS DE LECTURA RESUELTOS
+    const solvedExamples = [
+      {
+        title: 'Ejemplo 1: Resistencia para proteger un LED',
+        modeLabel: '4 Bandas',
+        tagClass: 'wave-tag',
+        bands: ['red', 'red', 'brown', 'gold'],
+        result: '220 Ω ±5%',
+        steps: [
+          '1ª Banda (Rojo): Primer dígito = 2',
+          '2ª Banda (Rojo): Segundo dígito = 2 → Forman el número 22',
+          '3ª Banda (Marrón): Multiplicador = × 10 Ω → 22 × 10 = 220 Ω',
+          '4ª Banda (Dorado): Tolerancia = ±5% (rango entre 209 Ω y 231 Ω)'
+        ]
+      },
+      {
+        title: 'Ejemplo 2: Resistencia de 4.7 kΩ (Muy común en audio y sensores)',
+        modeLabel: '4 Bandas',
+        tagClass: 'wave-tag',
+        bands: ['yellow', 'violet', 'red', 'gold'],
+        result: '4,700 Ω = 4.7 kΩ ±5%',
+        steps: [
+          '1ª Banda (Amarillo): Primer dígito = 4',
+          '2ª Banda (Violeta): Segundo dígito = 7 → Forman el número 47',
+          '3ª Banda (Rojo): Multiplicador = × 100 Ω → 47 × 100 = 4,700 Ω (4.7 kΩ)',
+          '4ª Banda (Dorado): Tolerancia = ±5%'
+        ]
+      },
+      {
+        title: 'Ejemplo 3: Resistencia de bajo valor (Menor a 10 Ω)',
+        modeLabel: '4 Bandas',
+        tagClass: 'wave-tag amber',
+        bands: ['green', 'blue', 'gold', 'gold'],
+        result: '5.6 Ω ±5%',
+        steps: [
+          '1ª Banda (Verde): Primer dígito = 5',
+          '2ª Banda (Azul): Segundo dígito = 6 → Forman el número 56',
+          '3ª Banda (Dorado): Multiplicador = × 0.1 Ω → 56 × 0.1 = 5.6 Ω',
+          '4ª Banda (Dorado): Tolerancia = ±5%'
+        ]
+      },
+      {
+        title: 'Ejemplo 4: Resistencia de alta precisión de 5 bandas',
+        modeLabel: '5 Bandas',
+        tagClass: 'wave-tag amber',
+        bands: ['brown', 'green', 'black', 'red', 'brown'],
+        result: '15,000 Ω = 15 kΩ ±1%',
+        steps: [
+          '1ª, 2ª y 3ª Banda (Marrón - Verde - Negro): Dígitos 1, 5 y 0 → 150',
+          '4ª Banda (Rojo): Multiplicador = × 100 Ω → 150 × 100 = 15,000 Ω (15 kΩ)',
+          '5ª Banda (Marrón): Tolerancia de alta precisión = ±1%',
+          'Rango real permitido: 14.85 kΩ a 15.15 kΩ'
+        ]
+      }
+    ];
+
+    function renderSolvedExamples() {
+      const grid = document.getElementById('solved-examples-grid');
+      grid.innerHTML = solvedExamples.map((ex, idx) => `
+        <article class="card example-card">
+          <div>
+            <div class="example-header">
+              <h3 style="margin:0;font-size:17.5px">${ex.title}</h3>
+              <span class="${ex.tagClass}">${ex.modeLabel}</span>
+            </div>
+
+            <div class="mini-resistor-box" style="margin:12px 0">
+              ${buildMiniResistorSVG(ex.bands)}
+            </div>
+
+            <ul class="step-breakdown">
+              ${ex.steps.map(s => `<li>• ${s}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
+            <strong style="color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:16px">
+              Resultado: ${ex.result}
+            </strong>
+            <button
+              type="button"
+              class="btn small"
+              onclick="loadExampleInDecoder(${idx})"
+            >
+              Cargar en decodificador →
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function loadExampleInDecoder(idx) {
+      const ex = solvedExamples[idx];
+      applyResistorPreset(ex.bands.length, ex.bands);
+      switchSection('decodificador');
+    }
+
+    // 7. EJERCICIOS INTERACTIVOS PARA EL ESTUDIANTE (6 PREGUNTAS CON RESISTENCIAS VISUALES)
+    const quizQuestions = [
+      {
+        q: '1. Lee el valor de esta resistencia de 4 bandas (Marrón - Negro - Naranja - Dorado):',
+        bands: ['brown', 'black', 'orange', 'gold'],
+        options: ['100 Ω ±5%', '1 kΩ ±5%', '10 kΩ ±5%'],
+        answer: 2,
+        explanation: 'Marrón (1) y Negro (0) forman 10; Naranja multiplica por 1,000 (10³) → 10,000 Ω = 10 kΩ ±5%.'
+      },
+      {
+        q: '2. ¿Cuál es el valor nominal de esta resistencia (Naranja - Naranja - Marrón - Dorado)?',
+        bands: ['orange', 'orange', 'brown', 'gold'],
+        options: ['330 Ω ±5%', '3.3 kΩ ±5%', '33 Ω ±5%'],
+        answer: 0,
+        explanation: 'Naranja (3) y Naranja (3) forman 33; Marrón multiplica por 10 → 33 × 10 = 330 Ω ±5%.'
+      },
+      {
+        q: '3. Observa esta resistencia de 5 bandas (Rojo - Violeta - Negro - Marrón - Marrón):',
+        bands: ['red', 'violet', 'black', 'brown', 'brown'],
+        options: ['270 Ω ±1%', '2.7 kΩ ±1%', '27 kΩ ±5%'],
+        answer: 1,
+        explanation: 'En 5 bandas: Rojo (2), Violeta (7) y Negro (0) = 270; Marrón (×10) = 2,700 Ω = 2.7 kΩ; tolerancia Marrón (±1%).'
+      },
+      {
+        q: '4. ¿Qué valor tiene una resistencia con bandas Azul - Gris - Negro - Dorado?',
+        bands: ['blue', 'grey', 'black', 'gold'],
+        options: ['680 Ω ±5%', '68 Ω ±5%', '6.8 kΩ ±5%'],
+        answer: 1,
+        explanation: 'Azul (6) y Gris (8) forman 68; Negro es el multiplicador × 1 (10⁰) → 68 × 1 = 68 Ω ±5%.'
+      },
+      {
+        q: '5. Si una resistencia tiene una banda Roja en el extremo derecho (tolerancia), ¿cuál es su margen de precisión?',
+        bands: ['brown', 'black', 'red', 'red'],
+        options: ['±1%', '±2%', '±5%'],
+        answer: 1,
+        explanation: 'El color Rojo en la posición de tolerancia equivale a ±2% (Marrón es ±1% y Dorado es ±5%).'
+      },
+      {
+        q: '6. ¿Qué colores necesitas en una resistencia de 4 bandas para obtener 1 MΩ ±5%?',
+        bands: ['brown', 'black', 'green', 'gold'],
+        options: [
+          'Marrón - Negro - Verde - Dorado',
+          'Marrón - Negro - Azul - Dorado',
+          'Marrón - Verde - Negro - Dorado'
+        ],
+        answer: 0,
+        explanation: 'Marrón (1) y Negro (0) = 10; Verde multiplica por 100,000 (10⁵) → 10 × 100,000 = 1,000,000 Ω = 1 MΩ.'
+      }
+    ];
+
+    const userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((item, qIdx) => {
+        const answered = userAnswers[qIdx] !== null;
+        return `
+          <div class="quiz-item-card">
+            <div>
+              <p class="quiz-q-title">${item.q}</p>
+              <div class="mini-resistor-box" style="margin:12px 0">
+                ${buildMiniResistorSVG(item.bands)}
+              </div>
+              <div class="quiz-options">
+                ${item.options.map((opt, oIdx) => {
+                  let btnClass = 'quiz-opt-btn';
+                  if (answered) {
+                    if (oIdx === item.answer) {
+                      btnClass += ' correct';
+                    } else if (oIdx === userAnswers[qIdx]) {
+                      btnClass += ' wrong';
+                    } else {
+                      btnClass += ' dimmed';
+                    }
+                  }
+                  return `<button type="button" onclick="answerQuiz(${qIdx}, ${oIdx})" class="${btnClass}">${opt}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            ${answered ? `<div class="quiz-feedback"><strong>Explicación:</strong> ${item.explanation}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${quizQuestions.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers.fill(null);
+      renderQuiz();
+    }
+
+    // Inicialización al cargar la página
+    setBandCount(4);
+    renderColorTable();
+    renderSolvedExamples();
+    renderQuiz();
+  </script>
+</body>
+</html>

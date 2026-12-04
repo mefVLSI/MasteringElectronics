@@ -1486,7 +1486,7 @@
             <span class="brand">Capaci<span>Lab</span></span>
             <span class="bilingual-pill">Bilingüe ES / EN</span>
           </div>
-          <p class="brand-sub">Guía Interactiva de Capacitores, Lectura de Valores, Carga RC (τ) y Reactancia Capacitiva (Xc)</p>
+          <p class="brand-sub">Guía Interactiva de Capacitores, Lectura de Valores, Carga RC (τ), Reactancia (Xc) y Ondas No Senoidales</p>
         </div>
       </div>
     </div>
@@ -1510,6 +1510,10 @@
         <button type="button" onclick="switchSection('reactancia-ac')" id="tab-reactancia-ac" class="nav-tab">
           <span class="nav-tab-num">04</span>
           <span>Reactancia Xc y Desfase AC</span>
+        </button>
+        <button type="button" onclick="switchSection('ondas-rc')" id="tab-ondas-rc" class="nav-tab">
+          <span class="nav-tab-num">05</span>
+          <span>Ondas Cuadrada y Triangular</span>
         </button>
       </nav>
 
@@ -2415,6 +2419,184 @@
             <button type="button" onclick="switchSection('carga-rc')" class="btn">
               ← Anterior: Curva de Carga DC y Constante τ
             </button>
+            <button type="button" onclick="switchSection('ondas-rc')" class="btn primary">
+              Siguiente: Ondas Cuadrada y Triangular en RC →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 5: RESPUESTA DEL CAPACITOR ANTE ONDAS CUADRADA Y TRIANGULAR
+        ======================================================================== -->
+        <section id="section-ondas-rc" class="section-view hidden space-y-lg">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Análisis de Señales No Senoidales en Circuitos RC</span>
+              <h2>
+                ¿Cómo Afecta un Capacitor a una Onda Cuadrada y a una Onda Triangular?
+              </h2>
+              <p>
+                Experimenta con la relación entre el <strong>período de la señal (T)</strong> y la <strong>constante de tiempo (τ = R × C)</strong>, y alterna entre medir el voltaje en el <strong>capacitor (Integrador / Pasa-Bajos)</strong> o en la <strong>resistencia (Derivador / Pasa-Altos)</strong>.
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12.5px;font-weight:700;color:var(--muted)">Casos Clásicos:</span>
+              <button type="button" onclick="applyWavePreset('square', 'cap', 100, 10, 5)" class="btn small">
+                Cuadrada → Aleta de Tiburón (T/2 ≈ τ)
+              </button>
+              <button type="button" onclick="applyWavePreset('square', 'cap', 500, 50, 20)" class="btn small">
+                Cuadrada → Integrador Triangular (τ ≫ T)
+              </button>
+              <button type="button" onclick="applyWavePreset('square', 'res', 50, 2, 5)" class="btn small">
+                Cuadrada → Picos Derivador (τ ≪ T)
+              </button>
+              <button type="button" onclick="applyWavePreset('triangle', 'res', 50, 2, 10)" class="btn small">
+                Triangular → Onda Cuadrada (Derivador)
+              </button>
+            </div>
+          </div>
+
+          <!-- Laboratorio Interactivo de Onda Cuadrada y Triangular -->
+          <div class="lab-grid">
+            <!-- Osciloscopio de Entrada vs Salida -->
+            <div class="scope-stage">
+              <div class="scope-header">
+                <div class="cap-mode-switch" role="group" aria-label="Tipo de señal de entrada">
+                  <button type="button" id="wave-type-sq-btn" class="mode-btn active" onclick="setWaveInputType('square')">
+                    Entrada: Onda Cuadrada
+                  </button>
+                  <button type="button" id="wave-type-tri-btn" class="mode-btn" onclick="setWaveInputType('triangle')">
+                    Entrada: Onda Triangular
+                  </button>
+                </div>
+
+                <div class="cap-mode-switch" role="group" aria-label="Punto de medición de salida">
+                  <button type="button" id="wave-out-cap-btn" class="mode-btn active" onclick="setWaveOutputNode('cap')">
+                    Salida en Capacitor Vc (Integrador)
+                  </button>
+                  <button type="button" id="wave-out-res-btn" class="mode-btn" onclick="setWaveOutputNode('res')">
+                    Salida en Resistencia Vr (Derivador)
+                  </button>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;font-weight:700">
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                  <span style="display:inline-flex;align-items:center;gap:6px;color:#82e3d2">
+                    <span style="width:12px;height:3px;background:#82e3d2;display:inline-block"></span>
+                    Señal de Entrada Vin(t)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;color:#f4a261">
+                    <span style="width:12px;height:3px;background:#f4a261;display:inline-block"></span>
+                    <span id="wave-out-legend-text">Voltaje en Capacitor Vc(t)</span>
+                  </span>
+                </div>
+                <span id="wave-regime-badge" style="color:#ffd29d;background:rgba(244,162,97,0.15);padding:4px 10px;border-radius:8px;border:1px solid #f4a261">
+                  Régimen: Intermedio (T/2 ≈ τ)
+                </span>
+              </div>
+
+              <div class="scope-canvas-wrap">
+                <canvas id="wave-canvas" class="lab-canvas" width="760" height="310"></canvas>
+              </div>
+
+              <div class="callout" id="wave-live-explanation" style="margin:0;background:rgba(22,52,61,0.85);color:#e6f4f1">
+                <!-- Explicación dinámica en vivo según forma de onda y relación tau vs T -->
+              </div>
+            </div>
+
+            <!-- Controles de Frecuencia, R y C -->
+            <div class="card space-y-md">
+              <h3 style="margin:0">Parámetros de la Señal y del Circuito</h3>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Frecuencia de la Onda (f)</span>
+                  <span class="slider-val-badge" id="wave-f-label">100 Hz (T = 10.0 ms)</span>
+                </div>
+                <input type="range" id="wave-f-slider" class="lab-slider" min="20" max="1000" step="10" value="100" oninput="updateWaveLab()" />
+                <span style="font-size:11.5px;color:var(--muted)">20 Hz (período largo) → 1,000 Hz (período corto)</span>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Resistencia (R)</span>
+                  <span class="slider-val-badge" id="wave-r-label">10 kΩ</span>
+                </div>
+                <input type="range" id="wave-r-slider" class="lab-slider" min="1" max="100" step="1" value="10" oninput="updateWaveLab()" />
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Capacitor (C)</span>
+                  <span class="slider-val-badge" id="wave-c-label">0.50 µF (500 nF)</span>
+                </div>
+                <input type="range" id="wave-c-slider" class="lab-slider" min="0.05" max="2.0" step="0.05" value="0.50" oninput="updateWaveLab()" />
+              </div>
+
+              <div class="math-box">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <div>
+                    <div class="math-label">Constante τ = R × C</div>
+                    <div class="math-result" id="wave-tau-val">5.00 ms</div>
+                  </div>
+                  <div>
+                    <div class="math-label">Semiperíodo (T / 2)</div>
+                    <div class="math-result orange" id="wave-half-t-val">5.00 ms</div>
+                  </div>
+                </div>
+                <div class="math-formula" id="wave-ratio-text" style="margin-top:6px">
+                  Relación τ / (T/2) = 1.00
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Explicación Teórica Detallada: ¿Por qué se comportan así? -->
+          <div id="bloque-explicacion-ondas">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Fundamento Físico y Matemático</span>
+                <h2>
+                  ¿Por qué el Capacitor Transforma Estas Ondas?
+                </h2>
+              </div>
+              <p>
+                Todo nace de la ecuación fundamental del capacitor: <strong>Ic(t) = C · (dVc / dt)</strong>
+              </p>
+            </div>
+
+            <div class="concepts-grid">
+              <div class="card">
+                <h3>1. Comportamiento ante una Onda Cuadrada</h3>
+                <p style="margin:0 0 10px;font-size:14px">
+                  Una onda cuadrada alterna entre dos niveles fijos de voltaje (<strong>+Vp</strong> y <strong>−Vp</strong>) mediante saltos verticales instantáneos. Como el capacitor <strong>no puede cambiar su voltaje de golpe</strong>, se carga y descarga exponencialmente en cada semiciclo:
+                </p>
+                <ul class="step-breakdown">
+                  <li>• <strong>En el Capacitor Vc (Pasa-Bajos / Integrador):</strong> Si <code>τ ≪ T/2</code>, apenas se redondean las esquinas. Si <code>τ ≈ T/2</code>, toma forma de <strong>"aleta de tiburón"</strong> exponencial. Si <code>τ ≫ T/2</code>, solo usa el tramo inicial lineal de la exponencial y se convierte en una <strong>onda triangular</strong> de menor amplitud.</li>
+                  <li>• <strong>En la Resistencia Vr (Pasa-Altos / Derivador):</strong> Como <code>Vr = Vin − Vc</code>, cuando <code>τ ≪ T/2</code> el capacitor se carga casi al instante y la corriente solo fluye durante las transiciones verticales, generando <strong>picos positivos y negativos (agujas)</strong> en cada flanco.</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <h3>2. Comportamiento ante una Onda Triangular</h3>
+                <p style="margin:0 0 10px;font-size:14px">
+                  Una onda triangular tiene <strong>pendientes constantes</strong> (ramas que suben y bajan a velocidad fija: <code>dV/dt = +k</code> al subir y <code>−k</code> al bajar):
+                </p>
+                <ul class="step-breakdown">
+                  <li>• <strong>En la Resistencia Vr (Derivador):</strong> Dado que <code>Ic = C · (dVc/dt)</code>, cuando <code>τ ≪ T/2</code> el voltaje del capacitor sigue de cerca a la entrada triangular; su derivada <code>dV/dt</code> es una constante positiva durante la subida y una constante negativa durante la bajada. ¡Por eso <strong>la salida en R convierte una onda triangular en una onda cuadrada</strong>!</li>
+                  <li>• <strong>En el Capacitor Vc (Integrador):</strong> Cuando <code>τ ≫ T/2</code>, integrar rampas lineales produce segmentos parabólicos suaves, redondeando los picos de la onda triangular hasta parecerse a una <strong>onda cuasi-senoidal</strong> desfasada.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('reactancia-ac')" class="btn">
+              ← Anterior: Reactancia Xc y Desfase AC
+            </button>
           </div>
         </section>
 
@@ -2537,6 +2719,10 @@
               <span class="side-dot amber"></span>
               <span>Reactancia Xc y desfase AC</span>
             </a>
+            <a href="#section-ondas-rc" onclick="navigateToCapSection('ondas-rc')" class="side-sec-link" id="side-sec-ondas-rc">
+              <span class="side-dot navy"></span>
+              <span>Ondas cuadrada y triangular</span>
+            </a>
           </nav>
         </div>
       </div>
@@ -2599,7 +2785,7 @@
 
     // 2. NAVEGACIÓN ENTRE PESTAÑAS Y SECCIONES DE CAPACILAB
     function switchSection(sectionId, targetAnchorId) {
-      const sections = ['conceptos', 'lectura', 'carga-rc', 'reactancia-ac'];
+      const sections = ['conceptos', 'lectura', 'carga-rc', 'reactancia-ac', 'ondas-rc'];
       sections.forEach(id => {
         const el = document.getElementById('section-' + id);
         const tab = document.getElementById('tab-' + id);
@@ -2620,6 +2806,8 @@
         setTimeout(drawRcCanvas, 30);
       } else if (sectionId === 'reactancia-ac') {
         setTimeout(drawAcCanvas, 30);
+      } else if (sectionId === 'ondas-rc') {
+        setTimeout(drawWaveCanvas, 30);
       }
 
       if (targetAnchorId) {
@@ -3416,12 +3604,229 @@
       ctx.fillText(`f = ${f} Hz | C = ${c_uF} µF | Xc = ${xc.toFixed(1)} Ω`, padL + 8, 22);
     }
 
+    // 8. LABORATORIO INTERACTIVO: ONDA CUADRADA Y TRIANGULAR EN CIRCUITO RC
+    let waveInputType = 'square'; // 'square' | 'triangle'
+    let waveOutputNode = 'cap';   // 'cap' (Vc) | 'res' (Vr)
+
+    function setWaveInputType(type) {
+      waveInputType = type;
+      document.getElementById('wave-type-sq-btn').classList.toggle('active', type === 'square');
+      document.getElementById('wave-type-tri-btn').classList.toggle('active', type === 'triangle');
+      updateWaveLab();
+    }
+
+    function setWaveOutputNode(node) {
+      waveOutputNode = node;
+      document.getElementById('wave-out-cap-btn').classList.toggle('active', node === 'cap');
+      document.getElementById('wave-out-res-btn').classList.toggle('active', node === 'res');
+      document.getElementById('wave-out-legend-text').textContent =
+        node === 'cap' ? 'Voltaje en Capacitor Vc(t)' : 'Voltaje en Resistencia Vr(t)';
+      updateWaveLab();
+    }
+
+    function applyWavePreset(type, node, freq, rKOhm, cUf) {
+      document.getElementById('wave-f-slider').value = freq;
+      document.getElementById('wave-r-slider').value = rKOhm;
+      document.getElementById('wave-c-slider').value = cUf;
+      waveInputType = type;
+      waveOutputNode = node;
+      document.getElementById('wave-type-sq-btn').classList.toggle('active', type === 'square');
+      document.getElementById('wave-type-tri-btn').classList.toggle('active', type === 'triangle');
+      document.getElementById('wave-out-cap-btn').classList.toggle('active', node === 'cap');
+      document.getElementById('wave-out-res-btn').classList.toggle('active', node === 'res');
+      document.getElementById('wave-out-legend-text').textContent =
+        node === 'cap' ? 'Voltaje en Capacitor Vc(t)' : 'Voltaje en Resistencia Vr(t)';
+      updateWaveLab();
+    }
+
+    function updateWaveLab() {
+      const f = parseFloat(document.getElementById('wave-f-slider').value);
+      const rKOhm = parseFloat(document.getElementById('wave-r-slider').value);
+      const cUf = parseFloat(document.getElementById('wave-c-slider').value);
+
+      const T_ms = 1000 / f;
+      const halfT_ms = T_ms / 2;
+      const tau_ms = (rKOhm * 1e3) * (cUf * 1e-6) * 1000;
+      const ratio = tau_ms / halfT_ms;
+
+      document.getElementById('wave-f-label').textContent = `${f} Hz (T = ${T_ms.toFixed(2)} ms)`;
+      document.getElementById('wave-r-label').textContent = `${rKOhm} kΩ`;
+      document.getElementById('wave-c-label').textContent = `${cUf.toFixed(2)} µF (${Math.round(cUf * 1000)} nF)`;
+      document.getElementById('wave-tau-val').textContent = `${tau_ms.toFixed(2)} ms`;
+      document.getElementById('wave-half-t-val').textContent = `${halfT_ms.toFixed(2)} ms`;
+      document.getElementById('wave-ratio-text').textContent = `Relación τ / (T/2) = ${ratio.toFixed(2)}`;
+
+      let regime = '';
+      let explanation = '';
+
+      if (ratio < 0.25) {
+        regime = 'Régimen: τ ≪ T/2 (Constante rápida)';
+        if (waveInputType === 'square' && waveOutputNode === 'cap') {
+          explanation = '<strong>Onda Cuadrada en Vc (τ ≪ T/2):</strong> El capacitor se carga y descarga casi por completo en cada semiciclo; solo se redondean ligeramente los bordes verticales.';
+        } else if (waveInputType === 'square' && waveOutputNode === 'res') {
+          explanation = '<strong>Derivador de Onda Cuadrada (Vr con τ ≪ T/2):</strong> Como el capacitor se carga muy rápido en cada salto, la corriente solo circula en los instantes de cambio, produciendo <strong>picos estrechos positivos y negativos</strong>.';
+        } else if (waveInputType === 'triangle' && waveOutputNode === 'cap') {
+          explanation = '<strong>Onda Triangular en Vc (τ ≪ T/2):</strong> El capacitor sigue casi sin retraso la rampa triangular con un pequeño desfase temporal igual a τ.';
+        } else {
+          explanation = '<strong>Derivador de Onda Triangular (Vr con τ ≪ T/2):</strong> La pendiente de una onda triangular es constante (+k al subir, −k al bajar). Como Vr = R·C·(dVc/dt), la salida se transforma en una <strong>onda cuadrada</strong>.';
+        }
+      } else if (ratio <= 2.2) {
+        regime = 'Régimen: τ ≈ T/2 (Transición exponencial)';
+        if (waveInputType === 'square' && waveOutputNode === 'cap') {
+          explanation = '<strong>Onda Cuadrada en Vc (τ ≈ T/2):</strong> Al capacitor no le da tiempo a llenarse antes de que la entrada cambie de polaridad, creando la clásica curva exponencial en forma de <strong>"aleta de tiburón"</strong>.';
+        } else if (waveInputType === 'square' && waveOutputNode === 'res') {
+          explanation = '<strong>Onda Cuadrada en Vr (τ ≈ T/2):</strong> Se observa caída exponencial ("droop" o inclinación) en los techos planos porque el capacitor se va cargando gradualmente durante el pulso.';
+        } else if (waveInputType === 'triangle' && waveOutputNode === 'cap') {
+          explanation = '<strong>Onda Triangular en Vc (τ ≈ T/2):</strong> Los vértices afilados de la onda triangular comienzan a suavizarse y su amplitud se atenúa.';
+        } else {
+          explanation = '<strong>Onda Triangular en Vr (τ ≈ T/2):</strong> Se forma una onda cuadrada con bordes exponenciales redondeados en cada cambio de pendiente.';
+        }
+      } else {
+        regime = 'Régimen: τ ≫ T/2 (Integrador / Pasa-Bajos)';
+        if (waveInputType === 'square' && waveOutputNode === 'cap') {
+          explanation = '<strong>Integrador de Onda Cuadrada (Vc con τ ≫ T/2):</strong> El capacitor apenas alcanza a cargar una pequeña fracción de su curva exponencial (tramo casi recto), transformando la onda cuadrada en una <strong>onda triangular</strong> de baja amplitud.';
+        } else if (waveInputType === 'square' && waveOutputNode === 'res') {
+          explanation = '<strong>Acoplo AC en Vr (τ ≫ T/2):</strong> La reactancia del capacitor es muy baja para esta frecuencia, dejando pasar la onda cuadrada casi intacta sin componente DC.';
+        } else if (waveInputType === 'triangle' && waveOutputNode === 'cap') {
+          explanation = '<strong>Integrador de Onda Triangular (Vc con τ ≫ T/2):</strong> Al integrar rampas lineales se obtienen arcos parabólicos suaves: los picos triangulares se redondean formando una onda <strong>cuasi-senoidal</strong> atenuada.';
+        } else {
+          explanation = '<strong>Onda Triangular en Vr (τ ≫ T/2):</strong> El capacitor presenta muy poca oposición (Xc baja) y la señal triangular aparece casi sin distorsión sobre la resistencia.';
+        }
+      }
+
+      document.getElementById('wave-regime-badge').textContent = regime;
+      document.getElementById('wave-live-explanation').innerHTML = explanation;
+      drawWaveCanvas();
+    }
+
+    function drawWaveCanvas() {
+      const canvas = document.getElementById('wave-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const f = parseFloat(document.getElementById('wave-f-slider').value);
+      const rKOhm = parseFloat(document.getElementById('wave-r-slider').value);
+      const cUf = parseFloat(document.getElementById('wave-c-slider').value);
+
+      const T = 1 / f;
+      const tau = (rKOhm * 1e3) * (cUf * 1e-6);
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 52;
+      const padR = 24;
+      const midY = H / 2;
+      const plotW = W - padL - padR;
+      const maxAmpPx = (H - 64) / 2;
+
+      // Cuadrícula de osciloscopio
+      ctx.strokeStyle = '#16323d';
+      ctx.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) {
+        const y = midY + (i * maxAmpPx) / 2;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+      }
+      for (let c = 0; c <= 6; c++) {
+        const x = padL + (plotW * c) / 6;
+        ctx.beginPath();
+        ctx.moveTo(x, 22);
+        ctx.lineTo(x, H - 22);
+        ctx.stroke();
+      }
+
+      // Eje 0V
+      ctx.strokeStyle = '#35606e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(W - padR, midY);
+      ctx.stroke();
+
+      // Simulación numérica de 6 ciclos (mostramos los últimos 3 ciclos en estado estacionario)
+      const totalCycles = 6;
+      const displayCycles = 3;
+      const steps = 1800;
+      const totalTime = totalCycles * T;
+      const dt = totalTime / steps;
+
+      function getVin(t) {
+        const phase = (t % T) / T; // 0 a 1
+        if (waveInputType === 'square') {
+          return phase < 0.5 ? 1.0 : -1.0;
+        } else {
+          // Onda triangular bipolar de -1 a +1
+          if (phase < 0.25) return phase * 4;
+          if (phase < 0.75) return 2 - phase * 4;
+          return -4 + phase * 4;
+        }
+      }
+
+      let vc = 0;
+      const vinPts = [];
+      const voutPts = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i * dt;
+        const vin = getVin(t);
+        // Integración exacta por paso dt: vc[n+1] = vin + (vc[n] - vin) * exp(-dt/tau)
+        const alpha = Math.exp(-dt / tau);
+        vc = vin + (vc - vin) * alpha;
+        const vr = vin - vc;
+
+        if (t >= (totalCycles - displayCycles) * T) {
+          const normX = (t - (totalCycles - displayCycles) * T) / (displayCycles * T);
+          vinPts.push({ x: padL + normX * plotW, y: midY - vin * (maxAmpPx * 0.65) });
+          const outVal = waveOutputNode === 'cap' ? vc : vr;
+          // Vr en derivador de cuadrada puede alcanzar hasta 2*Vp en el salto, escalamos suavemente
+          voutPts.push({ x: padL + normX * plotW, y: midY - outVal * (maxAmpPx * 0.65) });
+        }
+      }
+
+      // Dibujar entrada Vin(t)
+      ctx.strokeStyle = '#82e3d2';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      vinPts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      // Dibujar salida Vc(t) o Vr(t)
+      ctx.strokeStyle = '#f4a261';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      voutPts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      // Etiquetas laterales
+      ctx.fillStyle = '#82e3d2';
+      ctx.font = 'bold 11.5px Space Grotesk, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('+Vp', padL - 8, midY - maxAmpPx * 0.65 + 4);
+      ctx.fillText('0V', padL - 8, midY + 4);
+      ctx.fillText('−Vp', padL - 8, midY + maxAmpPx * 0.65 + 4);
+
+      ctx.fillStyle = '#d8fff4';
+      ctx.textAlign = 'left';
+      ctx.fillText(`3 Ciclos • T = ${(T * 1000).toFixed(2)} ms | τ = ${(tau * 1000).toFixed(2)} ms`, padL + 8, 18);
+    }
+
     // Inicialización al cargar la página
     setCapDecoderMode('electrolytic');
     renderCapExamples();
     renderCapQuiz();
     updateRcLab();
     updateAcLab();
+    updateWaveLab();
     animateAcLoop();
   </script>
 </body>

@@ -31,7 +31,7 @@
       --teal-dark: #075e5c;
       --mint: #e5f5f0;
       --mint-bright: #82e3d2;
-      --cream: #f7f8f3;
+      --cream: #f8f8f2;
       --white: #ffffff;
       --line: #c9d9d8;
       --text: #17323b;
@@ -536,6 +536,9 @@
       border: 1px solid var(--line);
       border-radius: 18px;
       padding: 24px;
+      min-width: 0;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
       box-shadow: var(--card-shadow);
       transition: background-color 0.25s ease, border-color 0.25s ease;
     }
@@ -1079,20 +1082,42 @@
       align-items: center;
     }
 
+    /* Flujo de texto normal en bloque para que las etiquetas inline (<strong>, <code>) no se dividan en columnas */
     .step-breakdown {
       list-style: none;
       padding: 0;
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-size: 13.5px;
+      gap: 12px;
+      font-size: 14px;
+      line-height: 1.65;
     }
 
     .step-breakdown li {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
+      display: block;
+      position: relative;
+      padding-left: 16px;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .step-breakdown li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--heading-color);
+      font-weight: 700;
+    }
+
+    .step-breakdown code {
+      background: var(--math-box-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 0.92em;
+      white-space: nowrap;
     }
 
     .quiz-topbar {
@@ -1716,7 +1741,7 @@
                     En cargadores modernos y placas madre, una bobina de potencia almacena energía magnética cuando un transistor MOSFET conduce y la libera hacia la carga cuando se apaga, permitiendo elevar (Boost) o reducir (Buck) voltaje con eficiencia superior al 90%.
                   </p>
                 </div>
-                <span class="formula-pill">Ejemplo: Inductor toroidale o SMD de 10 µH – 47 µH / 3 A</span>
+                <span class="formula-pill">Ejemplo: Inductor toroidal o SMD de 10 µH – 47 µH / 3 A</span>
               </article>
 
               <article class="card app-card">
@@ -2584,7 +2609,7 @@
           <div id="bloque-explicacion-ondas">
             <div class="section-header-row">
               <div>
-                <span class="num">Fundamento Físico y Matemático</span>
+                <span class="num">FUNDAMENTO FÍSICO Y MATEMÁTICO</span>
                 <h2>
                   ¿Por qué la Bobina Transforma Estas Ondas?
                 </h2>
@@ -2597,23 +2622,23 @@
             <div class="concepts-grid">
               <div class="card">
                 <h3>1. Comportamiento ante una Onda Cuadrada</h3>
-                <p style="margin:0 0 10px;font-size:14px">
+                <p style="margin:0 0 12px;font-size:14.5px;line-height:1.6">
                   Una onda cuadrada alterna entre dos niveles fijos de voltaje (<strong>+Vp</strong> y <strong>−Vp</strong>) mediante saltos instantáneos. Como la bobina <strong>no puede cambiar su corriente de golpe</strong>, la corriente crece y decrece exponencialmente en cada semiciclo:
                 </p>
                 <ul class="step-breakdown">
-                  <li>• <strong>En la Resistencia Vr (Pasa-Bajos / Integrador):</strong> Como <code>Vr = I · R</code>, la tensión en R es una imagen fiel de la corriente. Si <code>τ ≈ T/2</code>, toma forma de <strong>"aleta de tiburón"</strong> exponencial. Si <code>τ ≫ T/2</code>, la corriente solo recorre el tramo inicial lineal y se convierte en una <strong>onda triangular</strong>.</li>
-                  <li>• <strong>En la Bobina VL (Pasa-Altos / Derivador):</strong> Como <code>VL = Vin − Vr</code>, cuando <code>τ ≪ T/2</code> la corriente cambia muy rápido en cada flanco vertical, generando <strong>picos inductivos (agujas de voltaje)</strong> positivos y negativos en cada transición.</li>
+                  <li><strong>En la Resistencia Vr (Pasa-Bajos / Integrador):</strong> Como <code>Vr = I · R</code>, la tensión en R es una imagen fiel de la corriente. Si <code>τ ≈ T/2</code>, toma forma de <strong>"aleta de tiburón"</strong> exponencial. Si <code>τ ≫ T/2</code>, la corriente solo recorre el tramo inicial lineal y se convierte en una <strong>onda triangular</strong>.</li>
+                  <li><strong>En la Bobina VL (Pasa-Altos / Derivador):</strong> Como <code>VL = Vin − Vr</code>, cuando <code>τ ≪ T/2</code> la corriente cambia muy rápido en cada flanco vertical, generando <strong>picos inductivos (agujas de voltaje)</strong> positivos y negativos en cada transición.</li>
                 </ul>
               </div>
 
               <div class="card">
                 <h3>2. Comportamiento ante una Onda Triangular</h3>
-                <p style="margin:0 0 10px;font-size:14px">
+                <p style="margin:0 0 12px;font-size:14.5px;line-height:1.6">
                   Una onda triangular tiene <strong>pendientes constantes</strong> (ramas que suben y bajan a velocidad fija: <code>dI/dt = +k</code> al subir y <code>−k</code> al bajar):
                 </p>
                 <ul class="step-breakdown">
-                  <li>• <strong>En la Bobina VL (Derivador):</strong> Dado que <code>VL = L · (dI/dt)</code>, cuando <code>τ ≪ T/2</code> la corriente sigue la forma triangular de la entrada; su derivada <code>dI/dt</code> es constante positiva durante la rampa ascendente y constante negativa durante la descendente. ¡Por eso <strong>el voltaje en la bobina convierte una onda triangular en una onda cuadrada</strong>!</li>
-                  <li>• <strong>En la Resistencia Vr (Integrador):</strong> Cuando <code>τ ≫ T/2</code>, integrar rampas lineales produce arcos parabólicos suaves, redondeando los picos de la onda triangular hasta parecerse a una <strong>onda cuasi-senoidal</strong> desfasada.</li>
+                  <li><strong>En la Bobina VL (Derivador):</strong> Dado que <code>VL = L · (dI/dt)</code>, cuando <code>τ ≪ T/2</code> la corriente sigue la forma triangular de la entrada; su derivada <code>dI/dt</code> es constante positiva durante la rampa ascendente y constante negativa durante la descendente. ¡Por eso <strong>el voltaje en la bobina convierte una onda triangular en una onda cuadrada desfasada</strong>!</li>
+                  <li><strong>En la Resistencia Vr (Integrador):</strong> Cuando <code>τ ≫ T/2</code>, integrar rampas lineales produce arcos parabólicos suaves, redondeando los picos de la onda triangular hasta parecerse a una <strong>onda cuasi-senoidal</strong>.</li>
                 </ul>
               </div>
             </div>
@@ -3178,7 +3203,7 @@
             </div>
 
             <ul class="step-breakdown">
-              ${ex.steps.map(s => `<li>• ${s}</li>`).join('')}
+              ${ex.steps.map(s => `<li>${s}</li>`).join('')}
             </ul>
           </div>
 
@@ -3708,7 +3733,7 @@
         } else if (waveInputType === 'triangle' && waveOutputNode === 'res') {
           explanation = '<strong>Onda Triangular en Vr (τ ≈ T/2):</strong> Los vértices afilados de la onda triangular comienzan a suavizarse y su amplitud se atenúa.';
         } else {
-          explanation = '<strong>Onda Triangular en VL (τ ≈ T/2):</strong> Se forma una onda cuadrada con esquinas exponenciales redondeadas en cada cambio de pendiente.';
+          explanation = '<strong>Onda Triangular en VL (τ ≈ T/2):</strong> Se forma una onda cuadrada con esquinas exponenciales redondeados en cada cambio de pendiente.';
         }
       } else {
         regime = 'Régimen: τ ≫ T/2 (Integrador / Pasa-Bajos)';

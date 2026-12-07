@@ -2554,7 +2554,7 @@
             </div>
           </div>
 
-          <!-- Explicación Teórica Detallada: ¿Por qué se comportan así? -->
+<!-- Explicación Teórica Detallada: ¿Por qué se comportan así? -->
           <div id="bloque-explicacion-ondas">
             <div class="section-header-row">
               <div>
@@ -2571,24 +2571,28 @@
             <div class="concepts-grid">
               <div class="card">
                 <h3>1. Comportamiento ante una Onda Cuadrada</h3>
-                <p style="margin:0 0 10px;font-size:14px">
-                  Una onda cuadrada alterna entre dos niveles fijos de voltaje (<strong>+Vp</strong> y <strong>−Vp</strong>) mediante saltos verticales instantáneos. Como el capacitor <strong>no puede cambiar su voltaje de golpe</strong>, se carga y descarga exponencialmente en cada semiciclo:
+                <p style="margin:0 0 12px;font-size:14px">
+                  Una onda cuadrada alterna entre dos niveles fijos de voltaje (<strong>+Vp</strong> y <strong>−Vp</strong>) mediante saltos verticales instantáneos. Como el capacitor <strong>no puede cambiar su voltaje de golpe</strong>, se carga y descarga exponencialmente en cada semiciclo.
                 </p>
-                <ul class="step-breakdown">
-                  <li>• <strong>En el Capacitor Vc (Pasa-Bajos / Integrador):</strong> Si <code>τ ≪ T/2</code>, apenas se redondean las esquinas. Si <code>τ ≈ T/2</code>, toma forma de <strong>"aleta de tiburón"</strong> exponencial. Si <code>τ ≫ T/2</code>, solo usa el tramo inicial lineal de la exponencial y se convierte en una <strong>onda triangular</strong> de menor amplitud.</li>
-                  <li>• <strong>En la Resistencia Vr (Pasa-Altos / Derivador):</strong> Como <code>Vr = Vin − Vc</code>, cuando <code>τ ≪ T/2</code> el capacitor se carga casi al instante y la corriente solo fluye durante las transiciones verticales, generando <strong>picos positivos y negativos (agujas)</strong> en cada flanco.</li>
-                </ul>
+                <p style="margin:0 0 12px;font-size:14px">
+                  <strong>En el Capacitor Vc (Pasa-Bajos / Integrador):</strong> Si <code>τ ≪ T/2</code>, apenas se redondean las esquinas. Si <code>τ ≈ T/2</code>, toma forma de <strong>"aleta de tiburón"</strong> exponencial. Si <code>τ ≫ T/2</code>, solo usa el tramo inicial lineal de la exponencial y se convierte en una <strong>onda triangular</strong> de menor amplitud.
+                </p>
+                <p style="margin:0;font-size:14px">
+                  <strong>En la Resistencia Vr (Pasa-Altos / Derivador):</strong> Como <code>Vr = Vin − Vc</code>, cuando <code>τ ≪ T/2</code> el capacitor se carga casi al instante y la corriente solo fluye durante las transiciones verticales, generando <strong>picos positivos y negativos (agujas)</strong> en cada flanco.
+                </p>
               </div>
 
               <div class="card">
                 <h3>2. Comportamiento ante una Onda Triangular</h3>
-                <p style="margin:0 0 10px;font-size:14px">
-                  Una onda triangular tiene <strong>pendientes constantes</strong> (ramas que suben y bajan a velocidad fija: <code>dV/dt = +k</code> al subir y <code>−k</code> al bajar):
+                <p style="margin:0 0 12px;font-size:14px">
+                  Una onda triangular tiene <strong>pendientes constantes</strong> (ramas que suben y bajan a velocidad fija: <code>dV/dt = +k</code> al subir y <code>−k</code> al bajar).
                 </p>
-                <ul class="step-breakdown">
-                  <li>• <strong>En la Resistencia Vr (Derivador):</strong> Dado que <code>Ic = C · (dVc/dt)</code>, cuando <code>τ ≪ T/2</code> el voltaje del capacitor sigue de cerca a la entrada triangular; su derivada <code>dV/dt</code> es una constante positiva durante la subida y una constante negativa durante la bajada. ¡Por eso <strong>la salida en R convierte una onda triangular en una onda cuadrada</strong>!</li>
-                  <li>• <strong>En el Capacitor Vc (Integrador):</strong> Cuando <code>τ ≫ T/2</code>, integrar rampas lineales produce segmentos parabólicos suaves, redondeando los picos de la onda triangular hasta parecerse a una <strong>onda cuasi-senoidal</strong> desfasada.</li>
-                </ul>
+                <p style="margin:0 0 12px;font-size:14px">
+                  <strong>En la Resistencia Vr (Derivador):</strong> Dado que <code>Ic = C · (dVc/dt)</code>, cuando <code>τ ≪ T/2</code> el voltaje del capacitor sigue de cerca a la entrada triangular; su derivada <code>dV/dt</code> es una constante positiva durante la subida y una constante negativa durante la bajada. ¡Por eso <strong>la salida en R convierte una onda triangular en una onda cuadrada</strong>!
+                </p>
+                <p style="margin:0;font-size:14px">
+                  <strong>En el Capacitor Vc (Integrador):</strong> Cuando <code>τ ≫ T/2</code>, integrar rampas lineales produce segmentos parabólicos suaves, redondeando los picos de la onda triangular hasta parecerse a una <strong>onda cuasi-senoidal</strong> desfasada.
+                </p>
               </div>
             </div>
           </div>

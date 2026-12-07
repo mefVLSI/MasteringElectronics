@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Aprendizaje electrónico interactivo</title>
 
-  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía que diode.html) -->
+  <!-- Google Fonts: DM Sans y Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Hoja de estilos externa -->
+  <link rel="stylesheet" href="css/lab-styles.css" />
 
   <script>
     // Aplicar el tema guardado antes del renderizado para evitar parpadeos
@@ -21,971 +24,30 @@
       } catch (e) {}
     })();
   </script>
-
-  <style>
-    :root {
-      /* TEMA CLARO (Por defecto — colores originales) */
-      --navy: #102c39;
-      --teal: #087d79;
-      --teal-dark: #075e5c;
-      --mint: #e5f5f0;
-      --cream: #f7f8f3;
-      --white: #ffffff;
-      --line: #c9d9d8;
-      --text: #17323b;
-      --muted: #465f67;
-      --orange: #b85717;
-      --pale: #fff2df;
-
-      /* Variables auxiliares para superficies y detalles */
-      --top-bg: #102c39;
-      --top-border: #234958;
-      --hero-bg: #102c39;
-      --hero-panel: #1d4652;
-      --hero-panel-border: #44717a;
-      --heading-color: #102c39;
-      --link-color: #075f64;
-      --btn-text: #075b59;
-      --tag-text: #075f5d;
-      --tag-border: #b5dfd5;
-      --tag-amber-border: #f0cfa4;
-      --card-shadow: 0 5px 24px #153b3b08;
-      --card-hover-shadow: 0 10px 28px rgba(8, 125, 121, 0.09);
-      --footer-bg: #102c39;
-    }
-
-    /* TEMA OSCURO (Tonos oscuros coherentes con la paleta petróleo/menta) */
-    html[data-theme="dark"] {
-      --navy: #e6f4f1;
-      --teal: #17b89c;
-      --teal-dark: #119881;
-      --mint: #111111;
-      --cream: #000000;
-      --white: #111111;
-      --line: #213c47;
-      --text: #d7e7e6;
-      --muted: #8faab0;
-      --orange: #f4a261;
-      --pale: #2c2115;
-
-      --top-bg: #000000;
-      --top-border: #1b323c;
-      --hero-bg: #000000;
-      --hero-panel: #000000;
-      --hero-panel-border: #254654;
-      --heading-color: #eef8f6;
-      --link-color: #6ee7d4;
-      --btn-text: #7beadd;
-      --tag-text: #82e3d2;
-      --tag-border: #265459;
-      --tag-amber-border: #5c3d22;
-      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-      --card-hover-shadow: 0 12px 32px rgba(23, 184, 156, 0.16);
-      --footer-bg: #000000;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body,
-    button,
-    input {
-      font-family: "DM Sans", sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--cream);
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    button {
-      font-size: inherit;
-      cursor: pointer;
-    }
-
-    a {
-      color: var(--link-color);
-    }
-
-    :focus-visible {
-      outline: 3px solid #e17622;
-      outline-offset: 3px;
-    }
-
-    .skip {
-      position: absolute;
-      left: -9999px;
-      top: 8px;
-      background: var(--white);
-      color: var(--heading-color);
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 8px;
-      z-index: 100;
-    }
-
-    .skip:focus {
-      left: 8px;
-    }
-
-    /* ==================== BARRA SUPERIOR FIJA (ESTILO DIODE.HTML) ==================== */
-    .top {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      width: 100%;
-      background: var(--top-bg);
-      color: #ffffff;
-      padding: 15px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--top-border);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .brand-link {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      text-decoration: none;
-      color: #ffffff;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: #1d4652;
-      border: 1px solid #44717a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: #82e3d2;
-      transition: border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .brand-link:hover .brand-icon {
-      border-color: #91e5d7;
-      transform: translateY(-1px);
-    }
-
-    .brand {
-      font: 700 19px/1.2 "Space Grotesk", sans-serif;
-      letter-spacing: -0.03em;
-      display: block;
-    }
-
-    .brand span {
-      color: #82e3d2;
-    }
-
-    .brand-sub {
-      display: block;
-      font-size: 12.5px;
-      color: #cee7e4;
-      margin-top: 2px;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .top-nav-link {
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 9px;
-      border: 1px solid #44717a;
-      background: rgba(29, 70, 82, 0.55);
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .top-nav-link:hover {
-      background: var(--teal);
-      border-color: #82e3d2;
-      color: #06181c;
-    }
-
-    /* Botón Selector de Tema Claro / Oscuro */
-    .theme-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: #d8fff4;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: 1px solid #85d9cc;
-      background: rgba(29, 70, 82, 0.8);
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .theme-toggle-btn:hover {
-      background: var(--teal);
-      border-color: #82e3d2;
-      color: #06181c;
-    }
-
-    .theme-toggle-btn svg {
-      flex-shrink: 0;
-    }
-
-    .mobile-menu-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid #44717a;
-      background: #1d4652;
-      color: #ffffff;
-    }
-
-    .mobile-menu-btn:hover {
-      background: var(--teal);
-    }
-
-    /* ==================== HERO SUPERIOR (ESTILO DIODE.HTML) ==================== */
-    .hero {
-      background: var(--hero-bg);
-      color: #ffffff;
-      padding: 52px 28px 64px;
-      border-bottom: 1px solid var(--top-border);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .hero-inner {
-      max-width: 1280px;
-      margin: auto;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 36px;
-      align-items: center;
-    }
-
-    h1,
-    h2,
-    h3 {
-      font-family: "Space Grotesk", sans-serif;
-      line-height: 1.15;
-      letter-spacing: -0.035em;
-    }
-
-    h1 {
-      font-size: clamp(36px, 5vw, 62px);
-      margin: 14px 0 16px;
-      color: #ffffff;
-    }
-
-    h2 {
-      font-size: clamp(26px, 3.4vw, 38px);
-      margin: 4px 0 6px;
-      color: var(--heading-color);
-    }
-
-    h3 {
-      font-size: 21px;
-      margin: 0 0 6px;
-      color: var(--heading-color);
-    }
-
-    .pill {
-      display: inline-block;
-      border: 1px solid #85d9cc;
-      color: #d8fff4;
-      border-radius: 30px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-    }
-
-    .hero p {
-      max-width: 620px;
-      color: #d3e6e5;
-      font-size: 17.5px;
-      margin: 0;
-    }
-
-    /* Marco del Carrusel inspirado en .hero-art de diode.html */
-    .hero-art {
-      background: var(--hero-panel);
-      border: 1px solid var(--hero-panel-border);
-      border-radius: 24px;
-      padding: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .carousel-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: #91e5d7;
-      padding: 0 4px 10px;
-    }
-
-    .carousel-topbar span:last-child {
-      color: #d8fff4;
-    }
-
-    .carousel-viewport {
-      position: relative;
-      width: 100%;
-      height: 255px;
-      border-radius: 16px;
-      overflow: hidden;
-      background: #0c1f27;
-      border: 1px solid var(--hero-panel-border);
-    }
-
-    .carousel-track {
-      display: flex;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.5s ease-out;
-    }
-
-    .carousel-slide {
-      width: 100%;
-      height: 100%;
-      flex-shrink: 0;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #133542;
-    }
-
-    .carousel-slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .slide-fallback {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 16px;
-      color: #d8fff4;
-    }
-
-    .slide-fallback.hidden {
-      display: none;
-    }
-
-    .slide-fallback strong {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 16px;
-      color: #91e5d7;
-    }
-
-    .slide-fallback small {
-      color: #cee7e4;
-      font-size: 12px;
-      margin-top: 4px;
-    }
-
-    .carousel-arrow {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: rgba(16, 44, 57, 0.85);
-      color: #ffffff;
-      border: 1px solid #85d9cc;
-      font-size: 20px;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s ease;
-    }
-
-    .carousel-arrow:hover {
-      background: var(--teal);
-    }
-
-    .carousel-arrow.prev {
-      left: 10px;
-    }
-
-    .carousel-arrow.next {
-      right: 10px;
-    }
-
-    .carousel-dots {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding-top: 12px;
-    }
-
-    .carousel-dot {
-      height: 7px;
-      width: 14px;
-      border: 0;
-      border-radius: 999px;
-      background: rgba(216, 255, 244, 0.3);
-      padding: 0;
-      transition: width 0.25s ease, background 0.25s ease;
-    }
-
-    .carousel-dot.active {
-      width: 28px;
-      background: #82e3d2;
-    }
-
-    /* ==================== ESTRUCTURA PRINCIPAL + PANEL LATERAL DERECHO ==================== */
-    .layout-wrapper {
-      flex: 1;
-      display: flex;
-      width: 100%;
-    }
-
-    main {
-      flex: 1;
-      min-width: 0;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 12px 28px 72px;
-    }
-
-    .section {
-      padding: 54px 0;
-      border-bottom: 1px solid var(--line);
-      scroll-margin-top: 84px;
-    }
-
-    .section-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 26px;
-    }
-
-    .num {
-      color: var(--teal);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      font-size: 12px;
-      display: block;
-    }
-
-    .section-sub {
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    /* ==================== TARJETAS Y BOTONES (ESTILO DIODE.HTML) ==================== */
-    .card {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: var(--card-shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
-    }
-
-    .card:hover {
-      transform: translateY(-2px);
-      border-color: var(--teal);
-      box-shadow: var(--card-hover-shadow);
-    }
-
-    .card-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .tag {
-      display: inline-block;
-      background: var(--mint);
-      color: var(--tag-text);
-      border: 1px solid var(--tag-border);
-      border-radius: 30px;
-      padding: 4px 11px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .tag-amber {
-      background: var(--pale);
-      color: var(--orange);
-      border-color: var(--tag-amber-border);
-    }
-
-    .cat-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .card-subtitle {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--teal);
-      margin: 0 0 10px;
-    }
-
-    .card p.card-desc {
-      color: var(--text);
-      margin: 0;
-      font-size: 15px;
-    }
-
-    .card-footer {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
-    }
-
-    .btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      text-decoration: none;
-      border: 1px solid var(--teal);
-      background: var(--white);
-      color: var(--btn-text);
-      padding: 11px 16px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 14px;
-      text-align: center;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .btn:hover {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .btn:hover {
-      color: #05181c;
-    }
-
-    .btn.primary {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .btn.primary {
-      color: #05181c;
-    }
-
-    .btn.primary:hover {
-      background: var(--teal-dark);
-      border-color: var(--teal-dark);
-    }
-
-    /* ==================== BLOQUE DEL AUTOR ==================== */
-    .author-section {
-      padding-top: 48px;
-      scroll-margin-top: 84px;
-    }
-
-    .author-card {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-left: 5px solid var(--teal);
-      border-radius: 18px;
-      padding: 26px;
-      box-shadow: var(--card-shadow);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .author-info-wrap {
-      display: flex;
-      align-items: flex-start;
-      gap: 18px;
-    }
-
-    .author-avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
-      background: #102c39;
-      border: 1px solid #2b5463;
-      color: #82e3d2;
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700;
-      font-size: 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .author-details h2 {
-      font-size: 24px;
-      margin: 4px 0;
-    }
-
-    .author-role {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--teal);
-      margin: 0 0 6px;
-    }
-
-    .author-bio {
-      font-size: 14.5px;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    .author-links {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 180px;
-    }
-
-    .author-links .btn {
-      padding: 8px 14px;
-      font-size: 13px;
-    }
-
-    /* ==================== PANEL DE NAVEGACIÓN DERECHO ==================== */
-    .side-panel {
-      width: 290px;
-      flex-shrink: 0;
-      background: var(--white);
-      border-left: 1px solid var(--line);
-      position: sticky;
-      top: 73px;
-      height: calc(100vh - 73px);
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .side-panel-inner {
-      padding: 20px 16px;
-    }
-
-    .side-mobile-head {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-
-    .side-group {
-      margin-bottom: 22px;
-    }
-
-    .side-group-title {
-      display: block;
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--teal);
-      padding: 0 8px 8px;
-    }
-
-    .side-page-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .side-page-link {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--cream);
-      border: 1px solid var(--line);
-      text-decoration: none;
-      color: var(--text);
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .side-page-link:hover {
-      background: var(--mint);
-      border-color: var(--teal);
-    }
-.side-page-link.current {
-      background: var(--mint);
-      border-color: var(--teal);
-    }
-
-
-    .side-num {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      background: #102c39;
-      color: #82e3d2;
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .side-page-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .side-page-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--heading-color);
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .side-page-file {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin: 1px 0 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .side-arrow {
-      font-size: 12px;
-      color: var(--teal);
-      font-weight: 700;
-    }
-
-    .side-sec-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-    }
-
-    .side-sec-link {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .side-sec-link:hover {
-      background: var(--mint);
-      color: var(--heading-color);
-      font-weight: 700;
-    }
-
-    .side-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--teal);
-      flex-shrink: 0;
-    }
-
-    .side-dot.amber {
-      background: var(--orange);
-    }
-
-    .side-dot.navy {
-      background: var(--heading-color);
-    }
-
-    .side-panel-footer {
-      padding: 14px 18px;
-      border-top: 1px solid var(--line);
-      font-size: 12px;
-      color: var(--muted);
-      background: var(--cream);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 20, 26, 0.65);
-      z-index: 40;
-    }
-
-    .sidebar-backdrop.open {
-      display: block;
-    }
-
-    /* ==================== PIE DE PÁGINA (ESTILO DIODE.HTML) ==================== */
-    .footer {
-      background: var(--footer-bg);
-      color: #d8ebe7;
-      padding: 24px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 13px;
-      border-top: 1px solid var(--top-border);
-      transition: background-color 0.25s ease;
-    }
-
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .footer-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #82e3d2;
-    }
-
-    /* ==================== RESPONSIVO ==================== */
-    @media (max-width: 1024px) {
-      .mobile-menu-btn {
-        display: inline-flex;
-      }
-
-      .side-panel {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        height: 100vh;
-        z-index: 60;
-        transform: translateX(100%);
-        transition: transform 0.25s ease-out;
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
-      }
-
-      .side-panel.open {
-        transform: translateX(0);
-      }
-
-      .side-mobile-head {
-        display: flex;
-      }
-    }
-
-    @media (max-width: 760px) {
-      .hero {
-        padding: 38px 20px 48px;
-      }
-
-      .hero-inner,
-      .grid {
-        grid-template-columns: 1fr;
-      }
-
-      .top {
-        padding: 14px 20px;
-      }
-
-      main {
-        padding: 8px 20px 56px;
-      }
-
-      .section {
-        padding: 40px 0;
-      }
-
-      .author-links {
-        width: 100%;
-      }
-    }
-  </style>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
 
   <!-- ==================== BARRA SUPERIOR FIJA ==================== -->
   <header class="top">
-    <a href="index.html" class="brand-link">
-      <div class="brand-icon" aria-hidden="true">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 12h4l3-7 4 14 3-7h6" />
-          <circle cx="19" cy="12" r="1.5" fill="currentColor" />
-        </svg>
-      </div>
-      <div>
-        <span class="brand">Aprendizaje electrónico interactivo &nbsp;</span>
-        <span class="brand-sub">Conceptos, simuladores y laboratorios</span>
-      </div>
-    </a>
+    <div class="top-left">
+      <a href="index.html" class="brand-wrap" style="text-decoration: none; color: inherit;">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12h4l3-7 4 14 3-7h6" />
+            <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand">Aprendizaje electrónico interactivo</span>
+          </div>
+          <p class="brand-sub">Conceptos, simuladores y laboratorios</p>
+        </div>
+      </a>
+    </div>
 
-    <div class="top-actions">
+    <div class="top-right-controls">
       <!-- Botón selector entre Tema Claro y Tema Oscuro -->
       <button
         type="button"
@@ -1012,7 +74,7 @@
         <span id="theme-label">Tema oscuro</span>
       </button>
 
-      <a href="#autor" class="top-nav-link">Acerca de mí</a>
+      <a href="#autor" class="nav-tab" style="text-decoration: none;">Acerca de mí</a>
 
       <button
         type="button"
@@ -1030,125 +92,141 @@
   <!-- Fondo oscuro para menú móvil -->
   <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
 
-  <!-- ==================== HERO SUPERIOR + CARRUSEL DE 4 IMÁGENES ==================== -->
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-inner">
-      <div>
-        <span class="pill">¡Bienvenidos!</span>
-        <h1 id="hero-title">Aprendizaje Electrónico Interactivo</h1>
-        <p>El objetivo es presentar una serie de recursos para facilitar el aprendizaje de los concpetos básicos de electrónica.</p>
-      </div>
-
-      <!-- Frame Carrusel de 4 Imágenes -->
-      <div
-        id="hero-carousel"
-        class="hero-art"
-        onmouseenter="pauseCarousel()"
-        onmouseleave="resumeCarousel()"
-      >
-        <div class="carousel-topbar">
-          <span id="carousel-caption">Imagen 1 / 4</span>
-          <span>[Galería]</span>
-        </div>
-
-        <div class="carousel-viewport">
-          <div id="carousel-track" class="carousel-track">
-            <!-- SLIDE 1 -->
-            <div class="carousel-slide">
-              <img
-                src="images/roboto.png"
-                alt="Mr. Roboto"
-                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-              />
-              <div class="slide-fallback hidden">
-                <strong>[Imagen 1]</strong>
-                <small>src="imagen1.jpg"</small>
-              </div>
-            </div>
-
-            <!-- SLIDE 2 -->
-            <div class="carousel-slide">
-              <img
-                src="images/layout1.png"
-                alt="layout1"
-                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-              />
-              <div class="slide-fallback hidden">
-                <strong>[Imagen 2]</strong>
-                <small>src="imagen2.jpg"</small>
-              </div>
-            </div>
-
-            <!-- SLIDE 3 -->
-            <div class="carousel-slide">
-              <img
-                src="images/pcb1.png"
-                alt="pcb1"
-                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-              />
-              <div class="slide-fallback hidden">
-                <strong>[Imagen 3]</strong>
-                <small>src="imagen3.jpg"</small>
-              </div>
-            </div>
-
-            <!-- SLIDE 4 -->
-            <div class="carousel-slide">
-              <img
-                src="images/pcb2.png"
-                alt="pcb2"
-                onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
-              />
-              <div class="slide-fallback hidden">
-                <strong>[Imagen 4]</strong>
-                <small>src="imagen4.jpg"</small>
-              </div>
-            </div>
-          </div>
-
-          <button type="button" class="carousel-arrow prev" onclick="prevSlide()" aria-label="Imagen anterior">‹</button>
-          <button type="button" class="carousel-arrow next" onclick="nextSlide()" aria-label="Imagen siguiente">›</button>
-        </div>
-
-        <div class="carousel-dots">
-          <button type="button" class="carousel-dot active" onclick="goToSlide(0)" aria-label="Ir a imagen 1"></button>
-          <button type="button" class="carousel-dot" onclick="goToSlide(1)" aria-label="Ir a imagen 2"></button>
-          <button type="button" class="carousel-dot" onclick="goToSlide(2)" aria-label="Ir a imagen 3"></button>
-          <button type="button" class="carousel-dot" onclick="goToSlide(3)" aria-label="Ir a imagen 4"></button>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ==================== CONTENEDOR PRINCIPAL + PANEL LATERAL DERECHO ==================== -->
   <div class="layout-wrapper">
     <main id="main">
 
+      <!-- ==================== HERO SUPERIOR + CARRUSEL DE 4 IMÁGENES ==================== -->
+      <section class="hero-box" aria-labelledby="hero-title">
+        <div>
+          <span class="pill">
+            <span class="pill-dot"></span>
+            ¡Bienvenidos!
+          </span>
+          <h1 id="hero-title">Aprendizaje Electrónico Interactivo</h1>
+          <p>El objetivo es presentar una serie de recursos para facilitar el aprendizaje de los concpetos básicos de electrónica.</p>
+        </div>
+
+        <!-- Frame Carrusel de 4 Imágenes -->
+        <div
+          id="hero-carousel"
+          class="analogy-card"
+          style="flex-direction: column; align-items: stretch; gap: 10px;"
+          onmouseenter="pauseCarousel()"
+          onmouseleave="resumeCarousel()"
+        >
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--mint-bright);">
+            <span id="carousel-caption">Imagen 1 / 4</span>
+            <span>[Galería]</span>
+          </div>
+
+          <div style="position: relative; width: 100%; height: 240px; border-radius: 14px; overflow: hidden; background: #0c1f27; border: 1px solid var(--hero-panel-border);">
+            <div id="carousel-track" style="display: flex; width: 100%; height: 100%; transition: transform 0.5s ease-out;">
+              <!-- SLIDE 1 -->
+              <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; background: #133542;">
+                <img
+                  src="images/roboto.png"
+                  alt="Mr. Roboto"
+                  style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; color: #d8fff4;">
+                  <strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; color: var(--mint-bright);">[Imagen 1]</strong>
+                  <small style="color: #cee7e4; font-size: 12px; margin-top: 4px;">src="imagen1.jpg"</small>
+                </div>
+              </div>
+
+              <!-- SLIDE 2 -->
+              <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; background: #133542;">
+                <img
+                  src="images/layout1.png"
+                  alt="layout1"
+                  style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; color: #d8fff4;">
+                  <strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; color: var(--mint-bright);">[Imagen 2]</strong>
+                  <small style="color: #cee7e4; font-size: 12px; margin-top: 4px;">src="imagen2.jpg"</small>
+                </div>
+              </div>
+
+              <!-- SLIDE 3 -->
+              <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; background: #133542;">
+                <img
+                  src="images/pcb1.png"
+                  alt="pcb1"
+                  style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; color: #d8fff4;">
+                  <strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; color: var(--mint-bright);">[Imagen 3]</strong>
+                  <small style="color: #cee7e4; font-size: 12px; margin-top: 4px;">src="imagen3.jpg"</small>
+                </div>
+              </div>
+
+              <!-- SLIDE 4 -->
+              <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; display: flex; align-items: center; justify-content: center; background: #133542;">
+                <img
+                  src="images/pcb2.png"
+                  alt="pcb2"
+                  style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                />
+                <div style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; color: #d8fff4;">
+                  <strong style="font-family: 'Space Grotesk', sans-serif; font-size: 16px; color: var(--mint-bright);">[Imagen 4]</strong>
+                  <small style="color: #cee7e4; font-size: 12px; margin-top: 4px;">src="imagen4.jpg"</small>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="prevSlide()"
+              aria-label="Imagen anterior"
+              style="position: absolute; top: 50%; left: 10px; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 9px; background: rgba(16, 44, 57, 0.85); color: #ffffff; border: 1px solid #85d9cc; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;"
+            >‹</button>
+            <button
+              type="button"
+              onclick="nextSlide()"
+              aria-label="Imagen siguiente"
+              style="position: absolute; top: 50%; right: 10px; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 9px; background: rgba(16, 44, 57, 0.85); color: #ffffff; border: 1px solid #85d9cc; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;"
+            >›</button>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: center; gap: 8px; padding-top: 2px;">
+            <button type="button" class="carousel-dot active" onclick="goToSlide(0)" aria-label="Ir a imagen 1" style="height: 7px; width: 28px; border: 0; border-radius: 999px; background: var(--mint-bright); padding: 0; transition: width 0.25s ease, background 0.25s ease;"></button>
+            <button type="button" class="carousel-dot" onclick="goToSlide(1)" aria-label="Ir a imagen 2" style="height: 7px; width: 14px; border: 0; border-radius: 999px; background: rgba(216, 255, 244, 0.3); padding: 0; transition: width 0.25s ease, background 0.25s ease;"></button>
+            <button type="button" class="carousel-dot" onclick="goToSlide(2)" aria-label="Ir a imagen 3" style="height: 7px; width: 14px; border: 0; border-radius: 999px; background: rgba(216, 255, 244, 0.3); padding: 0; transition: width 0.25s ease, background 0.25s ease;"></button>
+            <button type="button" class="carousel-dot" onclick="goToSlide(3)" aria-label="Ir a imagen 4" style="height: 7px; width: 14px; border: 0; border-radius: 999px; background: rgba(216, 255, 244, 0.3); padding: 0; transition: width 0.25s ease, background 0.25s ease;"></button>
+          </div>
+        </div>
+      </section>
+
       <!-- =====================================================================
            PRIMERA SECCIÓN: CONOCIMIENTOS ELECTRÓNICOS BÁSICOS
       ====================================================================== -->
-      <section id="sec-basica" class="section">
-        <div class="section-head">
+      <section id="sec-basica" style="padding-bottom: 44px; border-bottom: 1px solid var(--line); scroll-margin-top: 84px;">
+        <div class="section-header-row">
           <div>
             <span class="num">Sección 01</span>
             <h2>Conocimientos electrónicos básicos</h2>
           </div>
         </div>
 
-        <div class="grid">
+        <div class="waves-grid">
           <!-- Enlace a electronics_basic/lab_multi_1.html -->
-          <article class="card">
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag">Instrumentos electrónicos</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag">Instrumentos electrónicos</span>
               </div>
               <h3>Medición de magnitudes elécticas</h3>
-              <p class="card-subtitle">El multímetro</p>
-              <p class="card-desc">Taller virtual para medición de señales utilizando el multímetro.</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">El multímetro</p>
+              <p style="margin: 0; font-size: 15px;">Taller virtual para medición de señales utilizando el multímetro.</p>
             </div>
 
-            <div class="card-footer">
-              <a href="electronics_basic/lab_multi_1.html" class="btn primary">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="electronics_basic/lab_multi_1.html" class="btn primary" style="width: 100%;">
                 <span>Iniciar aprendizaje de medición de magnitudes eléctricas.</span>
                 <span>→</span>
               </a>
@@ -1156,111 +234,110 @@
           </article>
 
           <!-- Enlace a electronics_basic/lab_interact_osc_1.html -->
-          <article class="card">
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag">Instrumentos electrónicos</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag">Instrumentos electrónicos</span>
               </div>
               <h3>Visualización de señales</h3>
-              <p class="card-subtitle">El osciloscopio</p>
-              <p class="card-desc">Taller virtual para visualización de señales utilizando el osciloscopio.</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">El osciloscopio</p>
+              <p style="margin: 0; font-size: 15px;">Taller virtual para visualización de señales utilizando el osciloscopio.</p>
             </div>
 
-            <div class="card-footer">
-              <a href="electronics_basic/lab_interact_osc_1.html" class="btn primary">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="electronics_basic/lab_interact_osc_1.html" class="btn primary" style="width: 100%;">
                 <span>Iniciar aprendizaje de visualización de señales.</span>
                 <span>→</span>
               </a>
             </div>
           </article>
-          
+
           <!-- Enlace a electronics_basic/lab_resist_1.html -->
-          <article class="card">
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag">Elementos electrónicos</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag">Elementos electrónicos</span>
               </div>
               <h3>Resistencia y código de colores</h3>
-              <p class="card-subtitle">El resistor</p>
-              <p class="card-desc">Interpretación y lectura de valores de resistencia.</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">El resistor</p>
+              <p style="margin: 0; font-size: 15px;">Interpretación y lectura de valores de resistencia.</p>
             </div>
 
-            <div class="card-footer">
-              <a href="electronics_basic/lab_resist_1.html" class="btn primary">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="electronics_basic/lab_resist_1.html" class="btn primary" style="width: 100%;">
                 <span>Aprendamos sobre los resistores.</span>
                 <span>→</span>
               </a>
             </div>
           </article>
 
-                    <!-- Enlace a electronics_basic/lab_cap_1.html-->
-          <article class="card">
+          <!-- Enlace a electronics_basic/lab_cap_1.html -->
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag">Elementos electrónicos</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag">Elementos electrónicos</span>
               </div>
               <h3>Capaciotres, carga RC y reactancia capacitiva</h3>
-              <p class="card-subtitle">El resistor</p>
-              <p class="card-desc">Lectura de valores de un capacitor, curva de carga en un circuito RC y reactancia capacitiva.</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">El resistor</p>
+              <p style="margin: 0; font-size: 15px;">Lectura de valores de un capacitor, curva de carga en un circuito RC y reactancia capacitiva.</p>
             </div>
 
-            <div class="card-footer">
-              <a href="electronics_basic/lab_cap_1.html" class="btn primary">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="electronics_basic/lab_cap_1.html" class="btn primary" style="width: 100%;">
                 <span>Aprendamos sobre los capacitores.</span>
                 <span>→</span>
               </a>
             </div>
           </article>
 
-                              <!-- Enlace a lab bobinas-->
-          <article class="card">
+          <!-- Enlace a lab bobinas -->
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag">Elementos electrónicos</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag">Elementos electrónicos</span>
               </div>
               <h3>Bobinas, inductancia RL y reactancia</h3>
-              <p class="card-subtitle">El inductor</p>
-              <p class="card-desc">Comportamiento, carga en un circuito RL y reactancia inductiva.</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">El inductor</p>
+              <p style="margin: 0; font-size: 15px;">Comportamiento, carga en un circuito RL y reactancia inductiva.</p>
             </div>
 
-            <div class="card-footer">
-              <a href="electronics_basic/lab_bob_1.html" class="btn primary">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="electronics_basic/lab_bob_1.html" class="btn primary" style="width: 100%;">
                 <span>Aprendamos sobre los inductores.</span>
                 <span>→</span>
               </a>
             </div>
           </article>
-
         </div>
       </section>
 
       <!-- =====================================================================
            SEGUNDA SECCIÓN: DISEÑO ELECTRÓNICO ANALÓGICO
       ====================================================================== -->
-      <section id="sec-analogica" class="section">
-        <div class="section-head">
+      <section id="sec-analogica" style="padding-bottom: 44px; border-bottom: 1px solid var(--line); scroll-margin-top: 84px;">
+        <div class="section-header-row">
           <div>
             <span class="num">Sección 02</span>
             <h2>Diseño electrónico analógico</h2>
           </div>
-          <span class="section-sub">[Subtítulo sección 2]</span>
+          <p>[Subtítulo sección 2]</p>
         </div>
 
-        <div class="grid">
+        <div class="waves-grid">
           <!-- Enlace a diodo_1.html -->
-          <article class="card">
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag">[Etiqueta 2.1]</span>
-                <span class="cat-label">[Categoría 2.1]</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag">[Etiqueta 2.1]</span>
+                <span style="font-size: 12px; font-weight: 600; color: var(--muted);">[Categoría 2.1]</span>
               </div>
               <h3>Título 2.1</h3>
-              <p class="card-subtitle">[Subtítulo 2.1]</p>
-              <p class="card-desc">Descripción 2.1 — [Inserta aquí el texto descriptivo para este recurso.]</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">[Subtítulo 2.1]</p>
+              <p style="margin: 0; font-size: 15px;">Descripción 2.1 — [Inserta aquí el texto descriptivo para este recurso.]</p>
             </div>
 
-            <div class="card-footer">
-              <a href="diodo_1.html" class="btn">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="diodo_1.html" class="btn" style="width: 100%;">
                 <span>Botón 2.1</span>
                 <span>→</span>
               </a>
@@ -1272,30 +349,30 @@
       <!-- =====================================================================
            TERCERA SECCIÓN: DISEÑO ELECTRÓNICO DIGITAL
       ====================================================================== -->
-      <section id="sec-digital" class="section">
-        <div class="section-head">
+      <section id="sec-digital" style="padding-bottom: 44px; border-bottom: 1px solid var(--line); scroll-margin-top: 84px;">
+        <div class="section-header-row">
           <div>
             <span class="num">Sección 03</span>
             <h2>Diseño electrónico digital</h2>
           </div>
-          <span class="section-sub">[Subtítulo sección 3]</span>
+          <p>[Subtítulo sección 3]</p>
         </div>
 
-        <div class="grid">
+        <div class="waves-grid">
           <!-- Enlace a binary_code_1.html -->
-          <article class="card">
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag">[Etiqueta 3.1]</span>
-                <span class="cat-label">[Categoría 3.1]</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag">[Etiqueta 3.1]</span>
+                <span style="font-size: 12px; font-weight: 600; color: var(--muted);">[Categoría 3.1]</span>
               </div>
               <h3>Título 3.1</h3>
-              <p class="card-subtitle">[Subtítulo 3.1]</p>
-              <p class="card-desc">Descripción 3.1 — [Inserta aquí el texto descriptivo para este recurso.]</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">[Subtítulo 3.1]</p>
+              <p style="margin: 0; font-size: 15px;">Descripción 3.1 — [Inserta aquí el texto descriptivo para este recurso.]</p>
             </div>
 
-            <div class="card-footer">
-              <a href="binary_code_1.html" class="btn">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="binary_code_1.html" class="btn" style="width: 100%;">
                 <span>Botón 3.1</span>
                 <span>→</span>
               </a>
@@ -1307,30 +384,30 @@
       <!-- =====================================================================
            CUARTA SECCIÓN: ELECTRÓNICA DE POTENCIA
       ====================================================================== -->
-      <section id="sec-potencia" class="section">
-        <div class="section-head">
+      <section id="sec-potencia" style="padding-bottom: 44px; border-bottom: 1px solid var(--line); scroll-margin-top: 84px;">
+        <div class="section-header-row">
           <div>
             <span class="num">Sección 04</span>
             <h2>Electrónica de potencia</h2>
           </div>
-          <span class="section-sub">[Subtítulo sección 4]</span>
+          <p>[Subtítulo sección 4]</p>
         </div>
 
-        <div class="grid">
+        <div class="waves-grid">
           <!-- Enlace a SCR_1.html -->
-          <article class="card">
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag tag-amber">[Etiqueta 4.1]</span>
-                <span class="cat-label">[Categoría 4.1]</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag amber">[Etiqueta 4.1]</span>
+                <span style="font-size: 12px; font-weight: 600; color: var(--muted);">[Categoría 4.1]</span>
               </div>
               <h3>Título 4.1</h3>
-              <p class="card-subtitle">[Subtítulo 4.1]</p>
-              <p class="card-desc">Descripción 4.1 — [Inserta aquí el texto descriptivo para este recurso.]</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">[Subtítulo 4.1]</p>
+              <p style="margin: 0; font-size: 15px;">Descripción 4.1 — [Inserta aquí el texto descriptivo para este recurso.]</p>
             </div>
 
-            <div class="card-footer">
-              <a href="SCR_1.html" class="btn">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="SCR_1.html" class="btn" style="width: 100%;">
                 <span>Botón 4.1</span>
                 <span>→</span>
               </a>
@@ -1342,30 +419,30 @@
       <!-- =====================================================================
            QUINTA SECCIÓN: PROCESAMIENTO DIGITAL DE SEÑALES
       ====================================================================== -->
-      <section id="sec-dsp" class="section">
-        <div class="section-head">
+      <section id="sec-dsp" style="padding-bottom: 44px; border-bottom: 1px solid var(--line); scroll-margin-top: 84px;">
+        <div class="section-header-row">
           <div>
             <span class="num">Sección 05</span>
             <h2>Procesamiento digital de señales</h2>
           </div>
-          <span class="section-sub">[Subtítulo sección 5]</span>
+          <p>[Subtítulo sección 5]</p>
         </div>
 
-        <div class="grid">
+        <div class="waves-grid">
           <!-- Enlace a basic_psd_1.html -->
-          <article class="card">
+          <article class="card wave-card">
             <div>
-              <div class="card-meta">
-                <span class="tag">[Etiqueta 5.1]</span>
-                <span class="cat-label">[Categoría 5.1]</span>
+              <div class="wave-card-top" style="margin-bottom: 12px;">
+                <span class="wave-tag">[Etiqueta 5.1]</span>
+                <span style="font-size: 12px; font-weight: 600; color: var(--muted);">[Categoría 5.1]</span>
               </div>
               <h3>Título 5.1</h3>
-              <p class="card-subtitle">[Subtítulo 5.1]</p>
-              <p class="card-desc">Descripción 5.1 — [Inserta aquí el texto descriptivo para este recurso.]</p>
+              <p style="font-size: 13.5px; font-weight: 600; color: var(--teal); margin: 0 0 10px;">[Subtítulo 5.1]</p>
+              <p style="margin: 0; font-size: 15px;">Descripción 5.1 — [Inserta aquí el texto descriptivo para este recurso.]</p>
             </div>
 
-            <div class="card-footer">
-              <a href="basic_psd_1.html" class="btn">
+            <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line);">
+              <a href="basic_psd_1.html" class="btn" style="width: 100%;">
                 <span>Botón 5.1</span>
                 <span>→</span>
               </a>
@@ -1377,22 +454,24 @@
       <!-- =====================================================================
            ESPACIO PARA DATOS DEL AUTOR
       ====================================================================== -->
-      <section id="autor" class="author-section">
-        <div class="author-card">
-          <div class="author-info-wrap">
-            <div class="author-avatar">[AU]</div>
+      <section id="autor" style="scroll-margin-top: 84px;">
+        <div class="card" style="border-left: 5px solid var(--teal); display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: flex-start; gap: 18px;">
+            <div style="width: 64px; height: 64px; border-radius: 16px; background: #102c39; border: 1px solid #2b5463; color: var(--mint-bright); font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              [AU]
+            </div>
 
-            <div class="author-details">
+            <div>
               <span class="num">Datos del autor</span>
-              <h2>Miguel F.</h2>
-              <p class="author-role">Docente e investigador</p>
-              <p class="author-bio">miguel.flores@udb.edu.sv</p>
+              <h2 style="font-size: 24px; margin: 4px 0;">Miguel F.</h2>
+              <p style="font-size: 14px; font-weight: 700; color: var(--teal); margin: 0 0 6px;">Docente e investigador</p>
+              <p style="font-size: 14.5px; color: var(--muted); margin: 0;">miguel.flores@udb.edu.sv</p>
             </div>
           </div>
 
-          <div class="author-links">
-            <a href="https://www.linkedin.com/in/miguel-e-flores-5a304172/" class="btn">Linkedin profile</a>
-            <a href="https://microelectronicdesignandsimulation.blogspot.com/" class="btn primary">Blog de microelectrónica</a>
+          <div style="display: flex; flex-direction: column; gap: 8px; min-width: 180px;">
+            <a href="https://www.linkedin.com/in/miguel-e-flores-5a304172/" class="btn small">Linkedin profile</a>
+            <a href="https://microelectronicdesignandsimulation.blogspot.com/" class="btn primary small">Blog de microelectrónica</a>
           </div>
         </div>
       </section>
@@ -1410,14 +489,15 @@
 
         <!-- Bloque 1: Páginas del sitio -->
         <div class="side-group">
-          <span class="side-group-title">Páginas del sitio</span>
+          <div class="side-group-head">
+            <span class="side-group-title">Páginas del sitio</span>
+          </div>
 
           <nav class="side-page-list">
             <a href="index.html" class="side-page-link current" aria-current="page">
               <span class="side-num">H</span>
               <div class="side-page-text">
                 <p class="side-page-title">Página de inicio</p>
-                <!--<p class="side-page-file">Lab Osciloscopio.html</p>-->
               </div>
               <span class="side-arrow">●</span>
             </a>
@@ -1426,7 +506,6 @@
               <span class="side-num">01</span>
               <div class="side-page-text">
                 <p class="side-page-title">El multímetro - Medición de señales</p>
-                <!-- <p class="side-page-file">diodo_1.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
@@ -1435,7 +514,6 @@
               <span class="side-num">02</span>
               <div class="side-page-text">
                 <p class="side-page-title">El osciloscopio - Visualizar señales</p>
-                <!-- <p class="side-page-file">binary_code_1.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
@@ -1444,7 +522,6 @@
               <span class="side-num">03</span>
               <div class="side-page-text">
                 <p class="side-page-title">Resistencia y código de colores</p>
-                <!-- <p class="side-page-file">lab_resist_1.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
@@ -1453,14 +530,11 @@
               <span class="side-num">04</span>
               <div class="side-page-text">
                 <p class="side-page-title">Capacitores, carga RC y reactancia</p>
-                <!-- <p class="side-page-file">basic_psd_1.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
-          </nav>
-        </div>
 
-        <a href="electronics_basic/lab_bob_1.html" class="side-page-link">
+            <a href="electronics_basic/lab_bob_1.html" class="side-page-link">
               <span class="side-num">05</span>
               <div class="side-page-text">
                 <p class="side-page-title">Bobinas, inductancia, carga RL y reactancia</p>
@@ -1472,7 +546,9 @@
 
         <!-- Bloque 2: Secciones en esta página -->
         <div class="side-group">
-          <span class="side-group-title">Secciones</span>
+          <div class="side-group-head">
+            <span class="side-group-title">Secciones</span>
+          </div>
 
           <nav class="side-sec-list">
             <a href="#sec-basica" onclick="closeSidebarOnMobile()" class="side-sec-link">
@@ -1504,15 +580,15 @@
       </div>
 
       <div class="side-panel-footer">
-        <span>La perseverancia logra resultados</span>
+        <span style="color: var(--muted); font-weight: 500;">La perseverancia logra resultados</span>
       </div>
     </aside>
   </div>
 
   <!-- ==================== PIE DE PÁGINA ==================== -->
-  <footer class="footer">
-    <div class="footer-brand">
-      <span class="footer-dot"></span>
+  <footer style="background: var(--top-bg); color: #d8ebe7; padding: 24px 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 13px; border-top: 1px solid var(--top-border); transition: background-color 0.25s ease;">
+    <div style="display: flex; align-items: center; gap: 8px; font-weight: 700; color: #ffffff;">
+      <span class="pill-dot"></span>
       <span>Aprendizaje electrónico interactivo</span>
     </div>
     <div>Carpe diem</div>
@@ -1594,7 +670,10 @@
       }
 
       dots.forEach((dot, idx) => {
-        dot.classList.toggle('active', idx === currentSlide);
+        const isActive = idx === currentSlide;
+        dot.classList.toggle('active', isActive);
+        dot.style.width = isActive ? '28px' : '14px';
+        dot.style.background = isActive ? 'var(--mint-bright)' : 'rgba(216, 255, 244, 0.3)';
       });
     }
 

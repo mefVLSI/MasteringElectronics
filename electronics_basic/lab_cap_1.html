@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>CapaciLab — Aprende a Leer, Cargar y Usar Capacitores</title>
 
-  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía que lab_resist_1.html) -->
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía que el resto del sitio) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- Hoja de estilos externa compartida -->
+  <link rel="stylesheet" href="../css/lab-styles.css" />
+
   <script>
-    // Aplicar el tema guardado (compartido con index.html y lab_resist_1.html) antes del renderizado
+    // Aplicar el tema guardado (compartido con index.html y el resto de laboratorios) antes del renderizado
     (function () {
       try {
         const savedTheme = localStorage.getItem('site-theme');
@@ -21,1449 +24,6 @@
       } catch (e) {}
     })();
   </script>
-
-  <style>
-    :root {
-      /* TEMA CLARO (Misma paleta base de lab_resist_1.html) */
-      --navy: #102c39;
-      --navy-panel: #1d4652;
-      --teal: #087d79;
-      --teal-dark: #075e5c;
-      --mint: #e5f5f0;
-      --mint-bright: #82e3d2;
-      --cream: #f7f8f3;
-      --white: #ffffff;
-      --line: #c9d9d8;
-      --text: #17323b;
-      --muted: #465f67;
-      --orange: #b85717;
-      --pale: #fff2df;
-
-      /* Variables auxiliares de superficies, textos y componentes */
-      --top-bg: #102c39;
-      --top-border: #234958;
-      --hero-bg: #102c39;
-      --hero-panel: #1d4652;
-      --hero-panel-border: #44717a;
-      --heading-color: #102c39;
-      --link-color: #075f64;
-      --btn-text: #075b59;
-      --tag-text: #075f5d;
-      --tag-border: #b5dfd5;
-      --tag-amber-border: #f0cfa4;
-      --math-box-bg: #edf6f3;
-      --slider-track: #d5e4e2;
-      --input-border: #718f91;
-      --callout-warn-text: #5c2d0c;
-      --callout-danger-bg: #fdeceb;
-      --callout-danger-border: #b42318;
-      --callout-danger-text: #7a1c15;
-      --card-shadow: 0 5px 24px #153b3b08;
-      --table-stripe: #f1f8f6;
-    }
-
-    /* TEMA OSCURO (Misma paleta oscura de lab_resist_1.html) */
-    html[data-theme="dark"] {
-      --navy: #e6f4f1;
-      --navy-panel: #10222b;
-      --teal: #17b89c;
-      --teal-dark: #119881;
-      --mint: #16343d;
-      --mint-bright: #82e3d2;
-      --cream: #0a1419;
-      --white: #102129;
-      --line: #213c47;
-      --text: #d7e7e6;
-      --muted: #8faab0;
-      --orange: #f4a261;
-      --pale: #2c2115;
-
-      --top-bg: #070f13;
-      --top-border: #1b323c;
-      --hero-bg: #081217;
-      --hero-panel: #10222b;
-      --hero-panel-border: #254654;
-      --heading-color: #eef8f6;
-      --link-color: #6ee7d4;
-      --btn-text: #7beadd;
-      --tag-text: #82e3d2;
-      --tag-border: #265459;
-      --tag-amber-border: #5c3d22;
-      --math-box-bg: #0d1d24;
-      --slider-track: #1f3c47;
-      --input-border: #2c515f;
-      --callout-warn-text: #ffd6a5;
-      --callout-danger-bg: #2f1415;
-      --callout-danger-border: #f87171;
-      --callout-danger-text: #fecaca;
-      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-      --table-stripe: #132832;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body,
-    button,
-    input,
-    select {
-      font-family: "DM Sans", sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--cream);
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    button,
-    input,
-    select {
-      font-size: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    a {
-      color: var(--link-color);
-    }
-
-    :focus-visible {
-      outline: 3px solid #e17622;
-      outline-offset: 3px;
-    }
-
-    .skip {
-      position: absolute;
-      left: -9999px;
-      top: 8px;
-      background: var(--white);
-      color: var(--heading-color);
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 8px;
-      z-index: 100;
-    }
-
-    .skip:focus {
-      left: 8px;
-    }
-
-    /* ==================== BARRA SUPERIOR FIJA ==================== */
-    .top {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      width: 100%;
-      background: var(--top-bg);
-      color: #ffffff;
-      padding: 14px 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--top-border);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .top-left {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: #1d4652;
-      border: 1px solid #44717a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--mint-bright);
-      flex-shrink: 0;
-    }
-
-    .brand-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      font: 700 20px/1.15 "Space Grotesk", sans-serif;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-    }
-
-    .brand span {
-      color: var(--mint-bright);
-    }
-
-    .bilingual-pill {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid #85d9cc;
-      color: #d8fff4;
-      background: rgba(29, 70, 82, 0.7);
-    }
-
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      color: #cee7e4;
-    }
-
-    .top-right-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .theme-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: #d8fff4;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: 1px solid #85d9cc;
-      background: rgba(29, 70, 82, 0.8);
-      white-space: nowrap;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .theme-toggle-btn:hover {
-      background: var(--teal);
-      border-color: #82e3d2;
-      color: #06181c;
-    }
-
-    .theme-toggle-btn svg {
-      flex-shrink: 0;
-    }
-
-    .mobile-score-badge {
-      display: none;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--pale);
-      color: var(--orange);
-      border: 1px solid var(--tag-amber-border);
-    }
-
-    .mobile-menu-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid #44717a;
-      background: #1d4652;
-      color: #ffffff;
-    }
-
-    .mobile-menu-btn:hover {
-      background: var(--teal);
-    }
-
-    /* Pestañas de navegación de CapaciLab */
-    .tab-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
-    .nav-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      border: 1px solid #44717a;
-      background: rgba(29, 70, 82, 0.55);
-      color: #d3e6e5;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .nav-tab:hover {
-      background: #1d4652;
-      color: #ffffff;
-      border-color: #85d9cc;
-    }
-
-    .nav-tab.active {
-      background: var(--teal);
-      color: #ffffff;
-      border-color: var(--mint-bright);
-    }
-
-    html[data-theme="dark"] .nav-tab.active {
-      color: #05181c;
-    }
-
-    .nav-tab-num {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 11.5px;
-      opacity: 0.85;
-    }
-
-    /* ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== */
-    .layout-wrapper {
-      flex: 1;
-      display: flex;
-      width: 100%;
-    }
-
-    main {
-      flex: 1;
-      min-width: 0;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 32px 26px 64px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 44px;
-    }
-
-    h1,
-    h2,
-    h3 {
-      font-family: "Space Grotesk", sans-serif;
-      line-height: 1.16;
-      letter-spacing: -0.03em;
-    }
-
-    h1 {
-      font-size: clamp(32px, 4.4vw, 52px);
-      margin: 12px 0 16px;
-      color: #ffffff;
-    }
-
-    h2 {
-      font-size: clamp(25px, 3.2vw, 36px);
-      margin: 4px 0 6px;
-      color: var(--heading-color);
-    }
-
-    h3 {
-      font-size: 20px;
-      margin: 0 0 8px;
-      color: var(--heading-color);
-    }
-
-    .num {
-      color: var(--teal);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      font-size: 12px;
-      display: block;
-    }
-
-    .muted-sub {
-      color: var(--muted);
-      font-weight: 500;
-      font-size: 0.72em;
-    }
-
-    .section-view {
-      animation: fadeSlideIn 0.3s ease-out;
-    }
-
-    .section-view.hidden {
-      display: none;
-    }
-
-    @keyframes fadeSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .space-y-lg > * + * {
-      margin-top: 34px;
-    }
-
-    .space-y-md > * + * {
-      margin-top: 20px;
-    }
-
-    /* ==================== HERO DE SECCIÓN 1 ==================== */
-    .hero-box {
-      background: var(--hero-bg);
-      color: #ffffff;
-      border: 1px solid var(--top-border);
-      border-radius: 24px;
-      padding: 36px 34px;
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 28px;
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid #85d9cc;
-      color: #d8fff4;
-      border-radius: 30px;
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .pill-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--mint-bright);
-    }
-
-    .hero-box h1 span {
-      color: var(--mint-bright);
-    }
-
-    .hero-box p {
-      color: #d3e6e5;
-      font-size: 16.5px;
-      margin: 0 0 20px;
-    }
-
-    .hero-box p strong {
-      color: #ffffff;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .hero-analogies {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .analogy-card {
-      background: var(--hero-panel);
-      border: 1px solid var(--hero-panel-border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-    }
-
-    .analogy-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: rgba(16, 44, 57, 0.75);
-      border: 1px solid #85d9cc;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-
-    .analogy-card h3 {
-      color: #ffffff;
-      font-size: 15.5px;
-      margin: 0 0 4px;
-    }
-
-    .analogy-card p {
-      color: #cee7e4;
-      font-size: 13px;
-      margin: 0;
-      line-height: 1.55;
-    }
-
-    /* ==================== TARJETAS, BOTONES Y PANELES ==================== */
-    .card,
-    .panel {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: var(--card-shadow);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .btn {
-      border: 1px solid var(--teal);
-      background: var(--white);
-      color: var(--btn-text);
-      padding: 10px 16px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 13.5px;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .btn:hover,
-    .btn.active {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .btn:hover,
-    html[data-theme="dark"] .btn.active {
-      color: #05181c;
-    }
-
-    .btn.primary {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .btn.primary {
-      color: #05181c;
-    }
-
-    .btn.primary:hover {
-      background: var(--teal-dark);
-      border-color: var(--teal-dark);
-    }
-
-    .btn.dark {
-      background: #102c39;
-      border-color: #2c5563;
-      color: #ffffff;
-    }
-
-    .btn.dark:hover {
-      background: #1d4652;
-      border-color: #82e3d2;
-      color: #ffffff;
-    }
-
-    .btn.small {
-      padding: 7px 12px;
-      font-size: 12.5px;
-    }
-
-    .callout {
-      background: var(--mint);
-      border-left: 5px solid var(--teal);
-      padding: 14px 18px;
-      border-radius: 0 12px 12px 0;
-      font-size: 13.5px;
-      color: var(--text);
-    }
-
-    .callout.warning {
-      background: var(--pale);
-      border-left-color: var(--orange);
-      color: var(--callout-warn-text);
-    }
-
-    .section-header-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .section-header-row p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    /* ==================== EJEMPLOS PRÁCTICOS DE UTILIDAD ==================== */
-    .apps-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .app-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .app-icon-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--mint);
-      border: 1px solid var(--tag-border);
-      color: var(--teal);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 22px;
-    }
-
-    .formula-pill {
-      display: inline-block;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      background: var(--math-box-bg);
-      border: 1px solid var(--line);
-      color: var(--teal);
-    }
-
-    .concepts-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .symbol-diagram-box {
-      background: #0b222b;
-      border: 1px solid #35606e;
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    /* ==================== SECCIÓN 2: DECODIFICADOR INTERACTIVO DE CAPACITORES ==================== */
-    .decoder-layout {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .cap-stage-card {
-      background: var(--hero-bg);
-      color: #ffffff;
-      border: 1px solid #2c5563;
-      border-radius: 22px;
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
-    }
-
-    .stage-top-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .cap-mode-switch {
-      display: inline-flex;
-      background: rgba(10, 25, 33, 0.75);
-      border: 1px solid #44717a;
-      border-radius: 10px;
-      padding: 3px;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .mode-btn {
-      padding: 6px 14px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: #cee7e4;
-      font-weight: 700;
-      font-size: 12.5px;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .mode-btn.active {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .mode-btn.active {
-      color: #05181c;
-    }
-
-    .cap-svg-wrap {
-      background: #091d26;
-      border: 2px solid #44717a;
-      border-radius: 16px;
-      padding: 18px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 245px;
-    }
-
-    .cap-legend-strip {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-      font-size: 12px;
-      color: #cee7e4;
-    }
-
-    .band-chip-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(29, 70, 82, 0.8);
-      border: 1px solid #44717a;
-      font-weight: 600;
-    }
-
-    .math-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .math-box {
-      background: var(--math-box-bg);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-    }
-
-    .math-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .math-formula {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .math-result {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--teal);
-      margin-top: 4px;
-    }
-
-    .math-result.orange {
-      color: var(--orange);
-    }
-
-    .control-group-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .control-row {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .control-label {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-
-    .control-hint {
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .lab-select,
-    .lab-input {
-      width: 100%;
-      background: var(--cream);
-      border: 1px solid var(--input-border);
-      border-radius: 9px;
-      padding: 9px 11px;
-      font-weight: 700;
-      font-size: 13.5px;
-      color: var(--heading-color);
-    }
-
-    /* ==================== TABLA DE CÓDIGOS DE CAPACITORES ==================== */
-    .table-responsive {
-      width: 100%;
-      overflow-x: auto;
-      border-radius: 14px;
-      border: 1px solid var(--line);
-    }
-
-    .color-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
-      text-align: left;
-      background: var(--white);
-    }
-
-    .color-table th {
-      background: #102c39;
-      color: #ffffff;
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700;
-      padding: 12px 14px;
-      white-space: nowrap;
-      border-bottom: 2px solid #234958;
-    }
-
-    .color-table td {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: middle;
-    }
-
-    .color-table tbody tr:nth-child(even) {
-      background: var(--table-stripe);
-    }
-
-    .color-table tbody tr:hover {
-      background: var(--mint);
-    }
-
-    /* ==================== LABORATORIOS INTERACTIVOS (CARGA RC Y REACTANCIA AC) ==================== */
-    .lab-grid {
-      display: grid;
-      grid-template-columns: 1.3fr 0.7fr;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .scope-stage {
-      background: #081820;
-      border: 2px solid #35606e;
-      border-radius: 20px;
-      padding: 18px;
-      color: #ffffff;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .scope-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .scope-canvas-wrap {
-      width: 100%;
-      background: #06131a;
-      border: 1px solid #254854;
-      border-radius: 14px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    canvas.lab-canvas {
-      width: 100%;
-      height: 310px;
-      display: block;
-    }
-
-    .slider-block {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--cream);
-      border: 1px solid var(--line);
-    }
-
-    .slider-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-
-    .slider-val-badge {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--teal);
-      background: var(--mint);
-      padding: 2px 9px;
-      border-radius: 7px;
-      border: 1px solid var(--tag-border);
-    }
-
-    input[type="range"].lab-slider {
-      width: 100%;
-      accent-color: var(--teal);
-      cursor: pointer;
-    }
-
-    .tau-milestones {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .tau-pill-card {
-      background: rgba(16, 44, 57, 0.85);
-      border: 1px solid #35606e;
-      border-radius: 10px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .tau-pill-card strong {
-      display: block;
-      font-family: "Space Grotesk", sans-serif;
-      color: var(--mint-bright);
-      font-size: 13px;
-    }
-
-    .tau-pill-card span {
-      display: block;
-      font-size: 11px;
-      color: #cee7e4;
-    }
-
-    /* ==================== EJEMPLOS RESUELTOS Y EJERCICIOS ==================== */
-    .examples-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .example-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .example-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .wave-tag {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 30px;
-      background: var(--mint);
-      color: var(--tag-text);
-      border: 1px solid var(--tag-border);
-    }
-
-    .wave-tag.amber {
-      background: var(--pale);
-      color: var(--orange);
-      border-color: var(--tag-amber-border);
-    }
-
-    .mini-cap-box {
-      background: #0b222b;
-      border: 1px solid #35606e;
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .step-breakdown {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13.5px;
-    }
-
-    .step-breakdown li {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .quiz-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .score-pill {
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 8px 15px;
-      border-radius: 10px;
-      background: var(--pale);
-      color: var(--orange);
-      border: 1px solid var(--tag-amber-border);
-    }
-
-    .quiz-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .quiz-item-card {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: var(--card-shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .quiz-q-title {
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--heading-color);
-      margin: 0;
-    }
-
-    .quiz-options {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .quiz-opt-btn {
-      width: 100%;
-      text-align: left;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      border: 1px solid var(--line);
-      background: var(--cream);
-      color: var(--text);
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .quiz-opt-btn:hover {
-      border-color: var(--teal);
-      background: var(--mint);
-    }
-
-    .quiz-opt-btn.correct {
-      background: var(--mint);
-      border-color: var(--teal);
-      color: var(--tag-text);
-      font-weight: 700;
-    }
-
-    .quiz-opt-btn.wrong {
-      background: var(--callout-danger-bg);
-      border-color: var(--callout-danger-border);
-      color: var(--callout-danger-text);
-    }
-
-    .quiz-opt-btn.dimmed {
-      opacity: 0.6;
-    }
-
-    .quiz-feedback {
-      font-size: 12.5px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--math-box-bg);
-      border: 1px solid var(--line);
-      color: var(--text);
-    }
-
-    .section-nav-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-top: 10px;
-    }
-
-    /* ==================== BARRA INFERIOR PARA VOLVER A INDEX.HTML ==================== */
-    .back-home-bar {
-      padding-top: 22px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .back-home-bar p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    /* ==================== PANEL LATERAL DERECHO (MISMO ESTILO QUE LAB_RESIST_1.HTML) ==================== */
-    .side-panel {
-      width: 290px;
-      flex-shrink: 0;
-      background: var(--white);
-      border-left: 1px solid var(--line);
-      position: sticky;
-      top: 71px;
-      height: calc(100vh - 71px);
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .side-panel-inner {
-      padding: 20px 16px;
-    }
-
-    .side-mobile-head {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-
-    .side-group {
-      margin-bottom: 22px;
-    }
-
-    .side-group-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 8px 8px;
-    }
-
-    .side-group-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--teal);
-      display: block;
-      margin-bottom: 8px;
-    }
-
-    .side-group-head .side-group-title {
-      margin-bottom: 0;
-    }
-
-    .side-page-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .side-page-link {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--cream);
-      border: 1px solid var(--line);
-      text-decoration: none;
-      color: var(--text);
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .side-page-link:hover {
-      background: var(--mint);
-      border-color: var(--teal);
-    }
-
-    .side-page-link.current {
-      background: var(--mint);
-      border-color: var(--teal);
-    }
-
-    .side-num {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      background: #102c39;
-      color: var(--mint-bright);
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .side-page-link.current .side-num {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .side-page-link.current .side-num {
-      color: #05181c;
-    }
-
-    .side-page-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .side-page-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--heading-color);
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .side-page-file {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin: 1px 0 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .side-arrow {
-      font-size: 12px;
-      color: var(--teal);
-      font-weight: 700;
-    }
-
-    .side-sec-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-    }
-
-    .side-sec-link {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .side-sec-link:hover,
-    .side-sec-link.active-sec {
-      background: var(--mint);
-      color: var(--heading-color);
-      font-weight: 700;
-    }
-
-    .side-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--teal);
-      flex-shrink: 0;
-    }
-
-    .side-dot.amber {
-      background: var(--orange);
-    }
-
-    .side-dot.navy {
-      background: var(--heading-color);
-    }
-
-    .side-panel-footer {
-      padding: 14px 18px;
-      border-top: 1px solid var(--line);
-      font-size: 12.5px;
-      font-weight: 700;
-      background: var(--cream);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .side-panel-footer a {
-      text-decoration: none;
-      color: var(--link-color);
-    }
-
-    .side-panel-footer a:hover {
-      text-decoration: underline;
-    }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 20, 26, 0.65);
-      z-index: 40;
-    }
-
-    .sidebar-backdrop.open {
-      display: block;
-    }
-
-    /* ==================== RESPONSIVO ==================== */
-    @media (max-width: 1024px) {
-      .mobile-menu-btn {
-        display: inline-flex;
-      }
-
-      .side-panel {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        height: 100vh;
-        z-index: 60;
-        transform: translateX(100%);
-        transition: transform 0.25s ease-out;
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
-      }
-
-      .side-panel.open {
-        transform: translateX(0);
-      }
-
-      .side-mobile-head {
-        display: flex;
-      }
-
-      .decoder-layout,
-      .lab-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .apps-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 760px) {
-      .mobile-score-badge {
-        display: inline-block;
-      }
-
-      .hero-box,
-      .apps-grid,
-      .concepts-grid,
-      .examples-grid,
-      .quiz-grid,
-      .math-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .tau-milestones {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
-
-      .hero-box {
-        padding: 26px 20px;
-      }
-
-      main {
-        padding: 20px 18px 48px;
-      }
-    }
-  </style>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al laboratorio</a>
@@ -1634,7 +194,7 @@
               </p>
             </div>
 
-            <div class="concepts-grid">
+            <div class="waves-grid">
               <div class="card">
                 <h3>1. Estructura física, Capacitancia y Submúltiplos</h3>
                 <p style="margin:0 0 12px;font-size:14.5px">
@@ -1651,7 +211,7 @@
                 <p style="margin:0 0 8px;font-size:14.5px">
                   Los capacitores <strong>cerámicos o de poliéster</strong> no tienen polaridad. En cambio, los <strong>electrolíticos y de tantalio</strong> sí tienen terminal positivo (+) y negativo (−): conectarlos al revés puede dañarlos o hacer que exploten.
                 </p>
-                <div class="symbol-diagram-box">
+                <div style="background:#0b222b;border:1px solid #35606e;border-radius:14px;padding:14px;margin-top:12px;display:flex;align-items:center;justify-content:space-around;gap:12px;flex-wrap:wrap">
                   <div style="text-align:center">
                     <svg width="145" height="50" viewBox="0 0 145 50">
                       <line x1="12" y1="25" x2="64" y2="25" stroke="#82e3d2" stroke-width="2.5"/>
@@ -1690,71 +250,71 @@
               </p>
             </div>
 
-            <div class="apps-grid">
-              <article class="card app-card">
+            <div class="waves-grid">
+              <article class="card wave-card">
                 <div>
-                  <div class="app-icon-badge">🔌</div>
+                  <div style="width:44px;height:44px;border-radius:12px;background:var(--mint);border:1px solid var(--tag-border);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px">🔌</div>
                   <h3 style="margin-top:12px">1. Filtrado en Fuentes de Poder (Rectificación)</h3>
                   <p style="margin:0;font-size:14px">
                     Después de convertir corriente alterna (AC) en pulsante con un puente de diodos, un capacitor electrolítico grande (ej. 1000 µF a 2200 µF) aplana los valles de voltaje entregando corriente continua estable sin rizado.
                   </p>
                 </div>
-                <span class="formula-pill">Ejemplo: Capacitor de filtro 2200 µF / 25 V en cargadores</span>
+                <span class="wave-tag">Ejemplo: Capacitor de filtro 2200 µF / 25 V en cargadores</span>
               </article>
 
-              <article class="card app-card">
+              <article class="card wave-card">
                 <div>
-                  <div class="app-icon-badge">🛡️</div>
+                  <div style="width:44px;height:44px;border-radius:12px;background:var(--mint);border:1px solid var(--tag-border);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px">🛡️</div>
                   <h3 style="margin-top:12px">2. Desacoplo y Eliminación de Ruido Digital</h3>
                   <p style="margin:0;font-size:14px">
                     Junto a los pines de alimentación de microcontroladores (Arduino, ESP32) se coloca un capacitor de pastilla de 100 nF (código <code>104</code>) para absorber picos de ruido de alta frecuencia y evitar reinicios inesperados.
                   </p>
                 </div>
-                <span class="formula-pill">Ejemplo: Cerámico 100 nF (104) entre VCC y GND</span>
+                <span class="wave-tag">Ejemplo: Cerámico 100 nF (104) entre VCC y GND</span>
               </article>
 
-              <article class="card app-card">
+              <article class="card wave-card">
                 <div>
-                  <div class="app-icon-badge">🎵</div>
+                  <div style="width:44px;height:44px;border-radius:12px;background:var(--mint);border:1px solid var(--tag-border);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px">🎵</div>
                   <h3 style="margin-top:12px">3. Acoplamiento de Audio y Filtros Crossover</h3>
                   <p style="margin:0;font-size:14px">
                     En amplificadores de sonido deja pasar la señal musical (AC) hacia el altavoz mientras bloquea el voltaje continuo (DC) que dañaría la bobina. En parlantes separa graves (woofer) de agudos (tweeter).
                   </p>
                 </div>
-                <span class="formula-pill">Ejemplo: Filtro pasa-altos en tweeter con 3.3 µF o 4.7 µF</span>
+                <span class="wave-tag">Ejemplo: Filtro pasa-altos en tweeter con 3.3 µF o 4.7 µF</span>
               </article>
 
-              <article class="card app-card">
+              <article class="card wave-card">
                 <div>
-                  <div class="app-icon-badge">⏱️</div>
+                  <div style="width:44px;height:44px;border-radius:12px;background:var(--mint);border:1px solid var(--tag-border);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px">⏱️</div>
                   <h3 style="margin-top:12px">4. Temporizadores y Osciladores (NE555)</h3>
                   <p style="margin:0;font-size:14px">
                     Al cargarse y descargarse a través de una resistencia, marca intervalos de tiempo exactos para luces intermitentes, retardos de encendido o generación de pulsos de reloj.
                   </p>
                 </div>
-                <span class="formula-pill">Tiempo de carga: τ = R × C (5τ = carga completa)</span>
+                <span class="wave-tag">Tiempo de carga: τ = R × C (5τ = carga completa)</span>
               </article>
 
-              <article class="card app-card">
+              <article class="card wave-card">
                 <div>
-                  <div class="app-icon-badge">📸</div>
+                  <div style="width:44px;height:44px;border-radius:12px;background:var(--mint);border:1px solid var(--tag-border);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px">📸</div>
                   <h3 style="margin-top:12px">5. Descarga Rápida de Alta Energía (Flash y Desfibrilador)</h3>
                   <p style="margin:0;font-size:14px">
                     Una batería pequeña no puede entregar cientos de amperios en un milisegundo, pero puede cargar lentamente un capacitor para que este descargue toda su energía acumulada en un destello instantáneo.
                   </p>
                 </div>
-                <span class="formula-pill">Energía almacenada: E = ½ · C · V²</span>
+                <span class="wave-tag">Energía almacenada: E = ½ · C · V²</span>
               </article>
 
-              <article class="card app-card">
+              <article class="card wave-card">
                 <div>
-                  <div class="app-icon-badge">⚙️</div>
+                  <div style="width:44px;height:44px;border-radius:12px;background:var(--mint);border:1px solid var(--tag-border);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:22px">⚙️</div>
                   <h3 style="margin-top:12px">6. Arranque de Motores Monofásicos (AC)</h3>
                   <p style="margin:0;font-size:14px">
                     Ventiladores, bombas de agua y compresores utilizan un capacitor permanente o de arranque para generar un desfase de corriente en una bobina auxiliar, creando el campo magnético giratorio necesario para girar.
                   </p>
                 </div>
-                <span class="formula-pill">Ejemplo: Capacitor de marcha 4 µF – 40 µF / 450 VAC</span>
+                <span class="wave-tag">Ejemplo: Capacitor de marcha 4 µF – 40 µF / 450 VAC</span>
               </article>
             </div>
           </div>
@@ -1785,7 +345,7 @@
                 </p>
               </div>
 
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <div class="presets-bar">
                 <span style="font-size:12.5px;font-weight:700;color:var(--muted)">Presets rápidos:</span>
                 <button type="button" onclick="applyCapPreset('electrolytic', {val: 100, unit: 'uF', volt: '25V'})" class="btn small">
                   100 µF / 25V
@@ -1802,16 +362,16 @@
               </div>
             </div>
 
-            <div class="decoder-layout">
+            <div class="sim-layout">
               <!-- COLUMNA IZQUIERDA: VISUALIZACIÓN DEL CAPACITOR + RESULTADOS -->
-              <div class="space-y-md">
-                <div class="cap-stage-card">
-                  <div class="stage-top-bar">
-                    <div class="cap-mode-switch" role="group" aria-label="Tipo de capacitor a leer">
-                      <button type="button" id="cap-mode-elec-btn" class="mode-btn active" onclick="setCapDecoderMode('electrolytic')">
+              <div class="sim-left-col">
+                <div class="scope-screen-card">
+                  <div class="osd-bar">
+                    <div class="osd-group" role="group" aria-label="Tipo de capacitor a leer">
+                      <button type="button" id="cap-mode-elec-btn" class="osd-btn" style="background:var(--teal);color:#ffffff" onclick="setCapDecoderMode('electrolytic')">
                         Electrolítico (Lectura Directa)
                       </button>
-                      <button type="button" id="cap-mode-cer-btn" class="mode-btn" onclick="setCapDecoderMode('ceramic')">
+                      <button type="button" id="cap-mode-cer-btn" class="osd-btn" onclick="setCapDecoderMode('ceramic')">
                         Pastilla / Cerámico (Código 3 Dígitos)
                       </button>
                     </div>
@@ -1822,11 +382,11 @@
                   </div>
 
                   <!-- Dibujo SVG dinámico del capacitor seleccionado -->
-                  <div class="cap-svg-wrap" id="cap-svg-container">
+                  <div id="cap-svg-container" style="background:#091d26;border:2px solid #44717a;border-radius:14px;padding:18px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:245px">
                     <!-- Renderizado dinámicamente por JS -->
                   </div>
 
-                  <div id="cap-legend-strip" class="cap-legend-strip">
+                  <div id="cap-legend-strip" style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:12px;color:#cee7e4">
                     <!-- Resumen de partes leídas -->
                   </div>
                 </div>
@@ -1870,11 +430,11 @@
                 </p>
 
                 <!-- Controles modo Electrolítico -->
-                <div id="controls-electrolytic" class="control-group-stack">
-                  <div class="control-row">
-                    <div class="control-label">
+                <div id="controls-electrolytic" style="display:flex;flex-direction:column;gap:14px">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div class="slider-label-row" style="margin-bottom:0">
                       <span>Valor numérico impreso</span>
-                      <span class="control-hint">Cifra principal en el cuerpo</span>
+                      <span class="muted-sub" style="font-size:11.5px">Cifra principal en el cuerpo</span>
                     </div>
                     <select id="elec-val-select" class="lab-select" onchange="updateCapDecoder()">
                       <option value="1">1</option>
@@ -1892,10 +452,10 @@
                     </select>
                   </div>
 
-                  <div class="control-row">
-                    <div class="control-label">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div class="slider-label-row" style="margin-bottom:0">
                       <span>Unidad impresa</span>
-                      <span class="control-hint">Generalmente µF (o uF)</span>
+                      <span class="muted-sub" style="font-size:11.5px">Generalmente µF (o uF)</span>
                     </div>
                     <select id="elec-unit-select" class="lab-select" onchange="updateCapDecoder()">
                       <option value="uF" selected>µF (Microfaradios)</option>
@@ -1903,10 +463,10 @@
                     </select>
                   </div>
 
-                  <div class="control-row">
-                    <div class="control-label">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div class="slider-label-row" style="margin-bottom:0">
                       <span>Voltaje máximo de trabajo</span>
-                      <span class="control-hint">Nunca superar este voltaje</span>
+                      <span class="muted-sub" style="font-size:11.5px">Nunca superar este voltaje</span>
                     </div>
                     <select id="elec-volt-select" class="lab-select" onchange="updateCapDecoder()">
                       <option value="6.3V">6.3 V</option>
@@ -1930,11 +490,11 @@
                 </div>
 
                 <!-- Controles modo Pastilla / Cerámico -->
-                <div id="controls-ceramic" class="control-group-stack" style="display:none">
-                  <div class="control-row">
-                    <div class="control-label">
+                <div id="controls-ceramic" style="display:none;flex-direction:column;gap:14px">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div class="slider-label-row" style="margin-bottom:0">
                       <span>1er Dígito</span>
-                      <span class="control-hint">Primera cifra significativa</span>
+                      <span class="muted-sub" style="font-size:11.5px">Primera cifra significativa</span>
                     </div>
                     <select id="cer-d1-select" class="lab-select" onchange="updateCapDecoder()">
                       <option value="1" selected>1</option>
@@ -1949,10 +509,10 @@
                     </select>
                   </div>
 
-                  <div class="control-row">
-                    <div class="control-label">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div class="slider-label-row" style="margin-bottom:0">
                       <span>2do Dígito</span>
-                      <span class="control-hint">Segunda cifra significativa</span>
+                      <span class="muted-sub" style="font-size:11.5px">Segunda cifra significativa</span>
                     </div>
                     <select id="cer-d2-select" class="lab-select" onchange="updateCapDecoder()">
                       <option value="0" selected>0</option>
@@ -1968,10 +528,10 @@
                     </select>
                   </div>
 
-                  <div class="control-row">
-                    <div class="control-label">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div class="slider-label-row" style="margin-bottom:0">
                       <span>3er Dígito (Multiplicador)</span>
-                      <span class="control-hint">Cantidad de ceros en picofaradios (pF)</span>
+                      <span class="muted-sub" style="font-size:11.5px">Cantidad de ceros en picofaradios (pF)</span>
                     </div>
                     <select id="cer-mult-select" class="lab-select" onchange="updateCapDecoder()">
                       <option value="0">0 → Sin ceros (× 1 pF)</option>
@@ -1984,10 +544,10 @@
                     </select>
                   </div>
 
-                  <div class="control-row">
-                    <div class="control-label">
+                  <div style="display:flex;flex-direction:column;gap:5px">
+                    <div class="slider-label-row" style="margin-bottom:0">
                       <span>Letra de Tolerancia</span>
-                      <span class="control-hint">Precisión del componente</span>
+                      <span class="muted-sub" style="font-size:11.5px">Precisión del componente</span>
                     </div>
                     <select id="cer-tol-select" class="lab-select" onchange="updateCapDecoder()">
                       <option value="F">F (±1%)</option>
@@ -2014,73 +574,73 @@
             <p style="margin:0 0 14px;font-size:13.5px;color:var(--muted)">
               Los 2 primeros dígitos forman el número base y el 3er dígito indica cuántos ceros agregar para obtener <strong>picofaradios (pF)</strong>.
             </p>
-            <div class="table-responsive">
-              <table class="color-table">
+            <div style="width:100%;overflow-x:auto;border-radius:14px;border:1px solid var(--line)">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px;text-align:left;background:var(--white)">
                 <thead>
                   <tr>
-                    <th>Código Impreso</th>
-                    <th>Desglose (Cifras + Ceros)</th>
-                    <th>Valor en Picofaradios (pF)</th>
-                    <th>Valor en Nanofaradios (nF)</th>
-                    <th>Valor en Microfaradios (µF)</th>
+                    <th style="background:#102c39;color:#ffffff;font-family:'Space Grotesk',sans-serif;font-weight:700;padding:12px 14px;white-space:nowrap;border-bottom:2px solid #234958">Código Impreso</th>
+                    <th style="background:#102c39;color:#ffffff;font-family:'Space Grotesk',sans-serif;font-weight:700;padding:12px 14px;white-space:nowrap;border-bottom:2px solid #234958">Desglose (Cifras + Ceros)</th>
+                    <th style="background:#102c39;color:#ffffff;font-family:'Space Grotesk',sans-serif;font-weight:700;padding:12px 14px;white-space:nowrap;border-bottom:2px solid #234958">Valor en Picofaradios (pF)</th>
+                    <th style="background:#102c39;color:#ffffff;font-family:'Space Grotesk',sans-serif;font-weight:700;padding:12px 14px;white-space:nowrap;border-bottom:2px solid #234958">Valor en Nanofaradios (nF)</th>
+                    <th style="background:#102c39;color:#ffffff;font-family:'Space Grotesk',sans-serif;font-weight:700;padding:12px 14px;white-space:nowrap;border-bottom:2px solid #234958">Valor en Microfaradios (µF)</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>22</strong> o <strong>220</strong></td>
-                    <td>22 + sin ceros (× 1)</td>
-                    <td>22 pF</td>
-                    <td>0.022 nF</td>
-                    <td>0.000022 µF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>22</strong> o <strong>220</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">22 + sin ceros (× 1)</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">22 pF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">0.022 nF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">0.000022 µF</td>
+                  </tr>
+                  <tr style="background:var(--math-box-bg)">
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>101</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">10 + 1 cero (× 10)</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">100 pF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">0.1 nF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">0.0001 µF</td>
                   </tr>
                   <tr>
-                    <td><strong>101</strong></td>
-                    <td>10 + 1 cero (× 10)</td>
-                    <td>100 pF</td>
-                    <td>0.1 nF</td>
-                    <td>0.0001 µF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>102</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">10 + 2 ceros (× 100)</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">1,000 pF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>1 nF</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">0.001 µF</td>
+                  </tr>
+                  <tr style="background:var(--math-box-bg)">
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>103</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">10 + 3 ceros (× 1,000)</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">10,000 pF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>10 nF</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">0.01 µF</td>
                   </tr>
                   <tr>
-                    <td><strong>102</strong></td>
-                    <td>10 + 2 ceros (× 100)</td>
-                    <td>1,000 pF</td>
-                    <td><strong>1 nF</strong></td>
-                    <td>0.001 µF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>473</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">47 + 3 ceros (× 1,000)</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">47,000 pF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>47 nF</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">0.047 µF</td>
+                  </tr>
+                  <tr style="background:var(--math-box-bg)">
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>104</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">10 + 4 ceros (× 10,000)</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">100,000 pF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>100 nF</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>0.1 µF</strong></td>
                   </tr>
                   <tr>
-                    <td><strong>103</strong></td>
-                    <td>10 + 3 ceros (× 1,000)</td>
-                    <td>10,000 pF</td>
-                    <td><strong>10 nF</strong></td>
-                    <td>0.01 µF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>224</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">22 + 4 ceros (× 10,000)</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)">220,000 pF</td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>220 nF</strong></td>
+                    <td style="padding:10px 14px;border-bottom:1px solid var(--line)"><strong>0.22 µF</strong></td>
                   </tr>
-                  <tr>
-                    <td><strong>473</strong></td>
-                    <td>47 + 3 ceros (× 1,000)</td>
-                    <td>47,000 pF</td>
-                    <td><strong>47 nF</strong></td>
-                    <td>0.047 µF</td>
-                  </tr>
-                  <tr>
-                    <td><strong>104</strong></td>
-                    <td>10 + 4 ceros (× 10,000)</td>
-                    <td>100,000 pF</td>
-                    <td><strong>100 nF</strong></td>
-                    <td><strong>0.1 µF</strong></td>
-                  </tr>
-                  <tr>
-                    <td><strong>224</strong></td>
-                    <td>22 + 4 ceros (× 10,000)</td>
-                    <td>220,000 pF</td>
-                    <td><strong>220 nF</strong></td>
-                    <td><strong>0.22 µF</strong></td>
-                  </tr>
-                  <tr>
-                    <td><strong>105</strong></td>
-                    <td>10 + 5 ceros (× 100,000)</td>
-                    <td>1,000,000 pF</td>
-                    <td>1,000 nF</td>
-                    <td><strong>1 µF</strong></td>
+                  <tr style="background:var(--math-box-bg)">
+                    <td style="padding:10px 14px"><strong>105</strong></td>
+                    <td style="padding:10px 14px">10 + 5 ceros (× 100,000)</td>
+                    <td style="padding:10px 14px">1,000,000 pF</td>
+                    <td style="padding:10px 14px">1,000 nF</td>
+                    <td style="padding:10px 14px"><strong>1 µF</strong></td>
                   </tr>
                 </tbody>
               </table>
@@ -2101,7 +661,7 @@
               </p>
             </div>
 
-            <div id="cap-solved-examples-grid" class="examples-grid">
+            <div id="cap-solved-examples-grid" class="waves-grid">
               <!-- Renderizado dinámico por JS -->
             </div>
           </div>
@@ -2162,7 +722,7 @@
           </div>
 
           <!-- Explicación del concepto de Tau -->
-          <div class="concepts-grid">
+          <div class="waves-grid">
             <div class="card">
               <h3>¿Qué es la constante de tiempo Tau (τ)?</h3>
               <p style="margin:0 0 12px;font-size:14.5px">
@@ -2189,11 +749,11 @@
           </div>
 
           <!-- Laboratorio Interactivo de Carga RC -->
-          <div class="lab-grid">
+          <div class="sim-layout">
             <!-- Osciloscopio / Gráfica de Carga -->
-            <div class="scope-stage">
-              <div class="scope-header">
-                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div class="scope-screen-card">
+              <div class="osd-bar">
+                <div class="osd-group">
                   <span style="display:inline-flex;align-items:center;gap:6px;color:#82e3d2">
                     <span style="width:12px;height:3px;background:#82e3d2;display:inline-block"></span>
                     Voltaje Capacitor Vc(t)
@@ -2204,7 +764,7 @@
                   </span>
                 </div>
 
-                <div style="display:flex;align-items:center;gap:8px">
+                <div class="osd-group">
                   <button type="button" id="rc-anim-btn" onclick="toggleRcAnimation()" class="btn small primary">
                     ▶ Animar Carga en Vivo
                   </button>
@@ -2214,12 +774,12 @@
                 </div>
               </div>
 
-              <div class="scope-canvas-wrap">
-                <canvas id="rc-canvas" class="lab-canvas" width="760" height="310"></canvas>
+              <div style="width:100%;background:#06131a;border:1px solid #254854;border-radius:14px;overflow:hidden">
+                <canvas id="rc-canvas" width="760" height="310" style="width:100%;height:310px;display:block"></canvas>
               </div>
 
               <!-- Hitos de 1τ a 5τ -->
-              <div class="tau-milestones" id="tau-milestones-grid">
+              <div id="tau-milestones-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:4px">
                 <!-- Generado por JS -->
               </div>
             </div>
@@ -2228,31 +788,31 @@
             <div class="card space-y-md">
               <h3 style="margin:0">Parámetros del Circuito RC</h3>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Capacitor (C)</span>
-                  <span class="slider-val-badge" id="rc-c-label">100 µF</span>
+                  <span class="slider-val" id="rc-c-label">100 µF</span>
                 </div>
                 <input type="range" id="rc-c-slider" class="lab-slider" min="10" max="1000" step="10" value="100" oninput="updateRcLab()" />
-                <span style="font-size:11.5px;color:var(--muted)">10 µF (carga rápida) → 1,000 µF (carga lenta)</span>
+                <span style="display:block;margin-top:6px;font-size:11.5px;color:var(--muted)">10 µF (carga rápida) → 1,000 µF (carga lenta)</span>
               </div>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Resistencia en Serie (R)</span>
-                  <span class="slider-val-badge" id="rc-r-label">10 kΩ</span>
+                  <span class="slider-val" id="rc-r-label">10 kΩ</span>
                 </div>
                 <input type="range" id="rc-r-slider" class="lab-slider" min="1" max="50" step="1" value="10" oninput="updateRcLab()" />
-                <span style="font-size:11.5px;color:var(--muted)">1 kΩ → 50 kΩ</span>
+                <span style="display:block;margin-top:6px;font-size:11.5px;color:var(--muted)">1 kΩ → 50 kΩ</span>
               </div>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Fuente DC (Vcc)</span>
-                  <span class="slider-val-badge" id="rc-v-label">10 V</span>
+                  <span class="slider-val orange" id="rc-v-label">10 V</span>
                 </div>
-                <input type="range" id="rc-v-slider" class="lab-slider" min="3" max="24" step="1" value="10" oninput="updateRcLab()" />
-                <span style="font-size:11.5px;color:var(--muted)">3 V → 24 V DC</span>
+                <input type="range" id="rc-v-slider" class="lab-slider amber-slider" min="3" max="24" step="1" value="10" oninput="updateRcLab()" />
+                <span style="display:block;margin-top:6px;font-size:11.5px;color:var(--muted)">3 V → 24 V DC</span>
               </div>
 
               <!-- Resumen calculado -->
@@ -2294,7 +854,7 @@
           </div>
 
           <!-- Conceptos de Reactancia Capacitiva y Desfase -->
-          <div class="concepts-grid">
+          <div class="waves-grid">
             <div class="card">
               <h3>1. ¿Qué es la Reactancia Capacitiva (X<sub>c</sub>)?</h3>
               <p style="margin:0 0 12px;font-size:14.5px">
@@ -2320,11 +880,11 @@
           </div>
 
           <!-- Laboratorio Interactivo de Reactancia Capacitiva y Desfase -->
-          <div class="lab-grid">
+          <div class="sim-layout">
             <!-- Osciloscopio de Ondas Senoidales Desfasadas -->
-            <div class="scope-stage">
-              <div class="scope-header">
-                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <div class="scope-screen-card">
+              <div class="osd-bar">
+                <div class="osd-group">
                   <span style="display:inline-flex;align-items:center;gap:6px;color:#82e3d2">
                     <span style="width:12px;height:3px;background:#82e3d2;display:inline-block"></span>
                     Voltaje Aplicado V(t)
@@ -2335,16 +895,16 @@
                   </span>
                 </div>
 
-                <span id="ac-phase-badge" style="color:#ffd29d;background:rgba(244,162,97,0.15);padding:4px 10px;border-radius:8px;border:1px solid #f4a261">
+                <span id="ac-phase-badge" class="osd-trig">
                   Desfase: I adelanta a V en 90.0°
                 </span>
               </div>
 
-              <div class="scope-canvas-wrap">
-                <canvas id="ac-canvas" class="lab-canvas" width="760" height="310"></canvas>
+              <div style="width:100%;background:#06131a;border:1px solid #254854;border-radius:14px;overflow:hidden">
+                <canvas id="ac-canvas" width="760" height="310" style="width:100%;height:310px;display:block"></canvas>
               </div>
 
-              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;color:#cee7e4">
+              <div class="cursor-footer">
                 <span>💡 Prueba variar <strong>f</strong>, <strong>C</strong> o añadir <strong>R serie</strong> para ver cómo cambian la amplitud de corriente y el ángulo de desfase φ.</span>
                 <button type="button" id="ac-pause-btn" onclick="toggleAcAnimation()" class="btn small dark">
                   ⏸ Pausar Onda
@@ -2356,37 +916,37 @@
             <div class="card space-y-md">
               <h3 style="margin:0">Controles del Laboratorio AC</h3>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Frecuencia de la Señal (f)</span>
-                  <span class="slider-val-badge" id="ac-f-label">60 Hz</span>
+                  <span class="slider-val" id="ac-f-label">60 Hz</span>
                 </div>
                 <input type="range" id="ac-f-slider" class="lab-slider" min="10" max="1000" step="10" value="60" oninput="updateAcLab()" />
-                <span style="font-size:11.5px;color:var(--muted)">10 Hz (baja frecuencia) → 1,000 Hz (1 kHz)</span>
+                <span style="display:block;margin-top:6px;font-size:11.5px;color:var(--muted)">10 Hz (baja frecuencia) → 1,000 Hz (1 kHz)</span>
               </div>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Capacitancia (C)</span>
-                  <span class="slider-val-badge" id="ac-c-label">10 µF</span>
+                  <span class="slider-val" id="ac-c-label">10 µF</span>
                 </div>
                 <input type="range" id="ac-c-slider" class="lab-slider" min="1" max="100" step="1" value="10" oninput="updateAcLab()" />
-                <span style="font-size:11.5px;color:var(--muted)">1 µF → 100 µF</span>
+                <span style="display:block;margin-top:6px;font-size:11.5px;color:var(--muted)">1 µF → 100 µF</span>
               </div>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Resistencia en Serie (R)</span>
-                  <span class="slider-val-badge" id="ac-r-label">0 Ω (Capacitor puro)</span>
+                  <span class="slider-val orange" id="ac-r-label">0 Ω (Capacitor puro)</span>
                 </div>
-                <input type="range" id="ac-r-slider" class="lab-slider" min="0" max="500" step="10" value="0" oninput="updateAcLab()" />
-                <span style="font-size:11.5px;color:var(--muted)">0 Ω (desfase puro 90°) → 500 Ω (circuito RC)</span>
+                <input type="range" id="ac-r-slider" class="lab-slider amber-slider" min="0" max="500" step="10" value="0" oninput="updateAcLab()" />
+                <span style="display:block;margin-top:6px;font-size:11.5px;color:var(--muted)">0 Ω (desfase puro 90°) → 500 Ω (circuito RC)</span>
               </div>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Voltaje Pico AC (Vp)</span>
-                  <span class="slider-val-badge" id="ac-v-label">12 Vp</span>
+                  <span class="slider-val" id="ac-v-label">12 Vp</span>
                 </div>
                 <input type="range" id="ac-v-slider" class="lab-slider" min="5" max="50" step="1" value="12" oninput="updateAcLab()" />
               </div>
@@ -2441,7 +1001,7 @@
               </p>
             </div>
 
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <div class="presets-bar">
               <span style="font-size:12.5px;font-weight:700;color:var(--muted)">Casos Clásicos:</span>
               <button type="button" onclick="applyWavePreset('square', 'cap', 100, 10, 5)" class="btn small">
                 Cuadrada → Aleta de Tiburón (T/2 ≈ τ)
@@ -2459,31 +1019,31 @@
           </div>
 
           <!-- Laboratorio Interactivo de Onda Cuadrada y Triangular -->
-          <div class="lab-grid">
+          <div class="sim-layout">
             <!-- Osciloscopio de Entrada vs Salida -->
-            <div class="scope-stage">
-              <div class="scope-header">
-                <div class="cap-mode-switch" role="group" aria-label="Tipo de señal de entrada">
-                  <button type="button" id="wave-type-sq-btn" class="mode-btn active" onclick="setWaveInputType('square')">
+            <div class="scope-screen-card">
+              <div class="osd-bar">
+                <div class="osd-group" role="group" aria-label="Tipo de señal de entrada">
+                  <button type="button" id="wave-type-sq-btn" class="osd-btn" style="background:var(--teal);color:#ffffff" onclick="setWaveInputType('square')">
                     Entrada: Onda Cuadrada
                   </button>
-                  <button type="button" id="wave-type-tri-btn" class="mode-btn" onclick="setWaveInputType('triangle')">
+                  <button type="button" id="wave-type-tri-btn" class="osd-btn" onclick="setWaveInputType('triangle')">
                     Entrada: Onda Triangular
                   </button>
                 </div>
 
-                <div class="cap-mode-switch" role="group" aria-label="Punto de medición de salida">
-                  <button type="button" id="wave-out-cap-btn" class="mode-btn active" onclick="setWaveOutputNode('cap')">
+                <div class="osd-group" role="group" aria-label="Punto de medición de salida">
+                  <button type="button" id="wave-out-cap-btn" class="osd-btn" style="background:var(--teal);color:#ffffff" onclick="setWaveOutputNode('cap')">
                     Salida en Capacitor Vc (Integrador)
                   </button>
-                  <button type="button" id="wave-out-res-btn" class="mode-btn" onclick="setWaveOutputNode('res')">
+                  <button type="button" id="wave-out-res-btn" class="osd-btn" onclick="setWaveOutputNode('res')">
                     Salida en Resistencia Vr (Derivador)
                   </button>
                 </div>
               </div>
 
-              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;font-weight:700">
-                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+              <div class="osd-bar">
+                <div class="osd-group">
                   <span style="display:inline-flex;align-items:center;gap:6px;color:#82e3d2">
                     <span style="width:12px;height:3px;background:#82e3d2;display:inline-block"></span>
                     Señal de Entrada Vin(t)
@@ -2493,13 +1053,13 @@
                     <span id="wave-out-legend-text">Voltaje en Capacitor Vc(t)</span>
                   </span>
                 </div>
-                <span id="wave-regime-badge" style="color:#ffd29d;background:rgba(244,162,97,0.15);padding:4px 10px;border-radius:8px;border:1px solid #f4a261">
+                <span id="wave-regime-badge" class="osd-trig">
                   Régimen: Intermedio (T/2 ≈ τ)
                 </span>
               </div>
 
-              <div class="scope-canvas-wrap">
-                <canvas id="wave-canvas" class="lab-canvas" width="760" height="310"></canvas>
+              <div style="width:100%;background:#06131a;border:1px solid #254854;border-radius:14px;overflow:hidden">
+                <canvas id="wave-canvas" width="760" height="310" style="width:100%;height:310px;display:block"></canvas>
               </div>
 
               <div class="callout" id="wave-live-explanation" style="margin:0;background:rgba(22,52,61,0.85);color:#e6f4f1">
@@ -2511,27 +1071,27 @@
             <div class="card space-y-md">
               <h3 style="margin:0">Parámetros de la Señal y del Circuito</h3>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Frecuencia de la Onda (f)</span>
-                  <span class="slider-val-badge" id="wave-f-label">100 Hz (T = 10.0 ms)</span>
+                  <span class="slider-val" id="wave-f-label">100 Hz (T = 10.0 ms)</span>
                 </div>
                 <input type="range" id="wave-f-slider" class="lab-slider" min="20" max="1000" step="10" value="100" oninput="updateWaveLab()" />
-                <span style="font-size:11.5px;color:var(--muted)">20 Hz (período largo) → 1,000 Hz (período corto)</span>
+                <span style="display:block;margin-top:6px;font-size:11.5px;color:var(--muted)">20 Hz (período largo) → 1,000 Hz (período corto)</span>
               </div>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Resistencia (R)</span>
-                  <span class="slider-val-badge" id="wave-r-label">10 kΩ</span>
+                  <span class="slider-val" id="wave-r-label">10 kΩ</span>
                 </div>
                 <input type="range" id="wave-r-slider" class="lab-slider" min="1" max="100" step="1" value="10" oninput="updateWaveLab()" />
               </div>
 
-              <div class="slider-block">
-                <div class="slider-header">
+              <div class="slider-block" style="padding:12px 14px;border-radius:12px;background:var(--cream);border:1px solid var(--line)">
+                <div class="slider-label-row">
                   <span>Capacitor (C)</span>
-                  <span class="slider-val-badge" id="wave-c-label">0.50 µF (500 nF)</span>
+                  <span class="slider-val" id="wave-c-label">0.50 µF (500 nF)</span>
                 </div>
                 <input type="range" id="wave-c-slider" class="lab-slider" min="0.05" max="2.0" step="0.05" value="0.50" oninput="updateWaveLab()" />
               </div>
@@ -2554,7 +1114,7 @@
             </div>
           </div>
 
-<!-- Explicación Teórica Detallada: ¿Por qué se comportan así? -->
+          <!-- Explicación Teórica Detallada: ¿Por qué se comportan así? -->
           <div id="bloque-explicacion-ondas">
             <div class="section-header-row">
               <div>
@@ -2568,7 +1128,7 @@
               </p>
             </div>
 
-            <div class="concepts-grid">
+            <div class="waves-grid">
               <div class="card">
                 <h3>1. Comportamiento ante una Onda Cuadrada</h3>
                 <p style="margin:0 0 12px;font-size:14px">
@@ -2620,7 +1180,7 @@
       </div>
     </main>
 
-    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO (MISMO ESTILO Y ESTRUCTURA QUE LAB_RESIST_1.HTML) ==================== -->
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
     <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio">
       <div class="side-panel-inner">
         <!-- Encabezado móvil -->
@@ -2631,7 +1191,9 @@
 
         <!-- Bloque 1: Páginas del sitio -->
         <div class="side-group">
-          <span class="side-group-title">Páginas del sitio</span>
+          <div class="side-group-head">
+            <span class="side-group-title">Páginas del sitio</span>
+          </div>
 
           <nav class="side-page-list">
             <a href="../index.html" class="side-page-link">
@@ -2691,7 +1253,7 @@
           </div>
 
           <nav class="side-sec-list">
-            <a href="#bloque-fundamentos" onclick="navigateToCapSection('conceptos', 'bloque-fundamentos')" class="side-sec-link active-sec" id="side-sec-conceptos">
+            <a href="#bloque-fundamentos" onclick="navigateToCapSection('conceptos', 'bloque-fundamentos')" class="side-sec-link" id="side-sec-conceptos" style="background:var(--mint);color:var(--heading-color);font-weight:700">
               <span class="side-dot"></span>
               <span>Conceptos básicos de capacitores</span>
             </a>
@@ -2779,6 +1341,33 @@
       backdrop.classList.toggle('open');
     }
 
+    // Helper para resaltar enlace activo en el panel lateral usando variables del CSS
+    function setActiveSideLink(linkId) {
+      document.querySelectorAll('.side-sec-link').forEach(link => {
+        link.style.background = '';
+        link.style.color = '';
+        link.style.fontWeight = '';
+      });
+      const target = document.getElementById(linkId);
+      if (target) {
+        target.style.background = 'var(--mint)';
+        target.style.color = 'var(--heading-color)';
+        target.style.fontWeight = '700';
+      }
+    }
+
+    // Helper para estilos de botones tipo toggle (.osd-btn)
+    function setOsdButtonActive(btnEl, isActive) {
+      if (!btnEl) return;
+      if (isActive) {
+        btnEl.style.background = 'var(--teal)';
+        btnEl.style.color = '#ffffff';
+      } else {
+        btnEl.style.background = '';
+        btnEl.style.color = '';
+      }
+    }
+
     // 2. NAVEGACIÓN ENTRE PESTAÑAS Y SECCIONES DE CAPACILAB
     function switchSection(sectionId, targetAnchorId) {
       const sections = ['conceptos', 'lectura', 'carga-rc', 'reactancia-ac', 'ondas-rc'];
@@ -2794,9 +1383,7 @@
         }
       });
 
-      document.querySelectorAll('.side-sec-link').forEach(link => link.classList.remove('active-sec'));
-      const activeSideLink = document.getElementById('side-sec-' + sectionId);
-      if (activeSideLink) activeSideLink.classList.add('active-sec');
+      setActiveSideLink('side-sec-' + sectionId);
 
       if (sectionId === 'carga-rc') {
         setTimeout(drawRcCanvas, 30);
@@ -2819,11 +1406,9 @@
     function navigateToCapSection(tabId, anchorId) {
       switchSection(tabId, anchorId);
       if (anchorId === 'bloque-utilidad') {
-        document.querySelectorAll('.side-sec-link').forEach(l => l.classList.remove('active-sec'));
-        document.getElementById('side-sec-utilidad').classList.add('active-sec');
+        setActiveSideLink('side-sec-utilidad');
       } else if (anchorId === 'bloque-ejercicios') {
-        document.querySelectorAll('.side-sec-link').forEach(l => l.classList.remove('active-sec'));
-        document.getElementById('side-sec-ejercicios').classList.add('active-sec');
+        setActiveSideLink('side-sec-ejercicios');
       }
       const sidebar = document.getElementById('side-panel');
       if (sidebar.classList.contains('open')) {
@@ -2845,8 +1430,8 @@
 
     function setCapDecoderMode(mode) {
       currentCapMode = mode;
-      document.getElementById('cap-mode-elec-btn').classList.toggle('active', mode === 'electrolytic');
-      document.getElementById('cap-mode-cer-btn').classList.toggle('active', mode === 'ceramic');
+      setOsdButtonActive(document.getElementById('cap-mode-elec-btn'), mode === 'electrolytic');
+      setOsdButtonActive(document.getElementById('cap-mode-cer-btn'), mode === 'ceramic');
 
       document.getElementById('controls-electrolytic').style.display = mode === 'electrolytic' ? 'flex' : 'none';
       document.getElementById('controls-ceramic').style.display = mode === 'ceramic' ? 'flex' : 'none';
@@ -2994,6 +1579,7 @@
     function updateCapDecoder() {
       const svgWrap = document.getElementById('cap-svg-container');
       const legendStrip = document.getElementById('cap-legend-strip');
+      const chipStyle = 'display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(29,70,82,0.8);border:1px solid #44717a;font-weight:600';
 
       if (currentCapMode === 'electrolytic') {
         const val = parseFloat(document.getElementById('elec-val-select').value);
@@ -3016,9 +1602,9 @@
         document.getElementById('cap-res-third-val').textContent = `${volt} DC`;
 
         legendStrip.innerHTML = `
-          <span class="band-chip-pill">Valor impreso: <strong>${labelVal}</strong></span>
-          <span class="band-chip-pill">Voltaje límite: <strong>${volt}</strong></span>
-          <span class="band-chip-pill">Polaridad: <strong>Sí (+ / −)</strong></span>
+          <span style="${chipStyle}">Valor impreso: <strong>${labelVal}</strong></span>
+          <span style="${chipStyle}">Voltaje límite: <strong>${volt}</strong></span>
+          <span style="${chipStyle}">Polaridad: <strong>Sí (+ / −)</strong></span>
         `;
       } else {
         const d1 = document.getElementById('cer-d1-select').value;
@@ -3042,9 +1628,9 @@
         document.getElementById('cap-res-third-val').textContent = formatted.pFStr;
 
         legendStrip.innerHTML = `
-          <span class="band-chip-pill">Cifras: <strong>${d1}${d2}</strong></span>
-          <span class="band-chip-pill">Ceros: <strong>${mult} (×10^${mult} pF)</strong></span>
-          <span class="band-chip-pill">Letra ${tol}: <strong>${TOL_MAP[tol]}</strong></span>
+          <span style="${chipStyle}">Cifras: <strong>${d1}${d2}</strong></span>
+          <span style="${chipStyle}">Ceros: <strong>${mult} (×10^${mult} pF)</strong></span>
+          <span style="${chipStyle}">Letra ${tol}: <strong>${TOL_MAP[tol]}</strong></span>
         `;
       }
     }
@@ -3112,18 +1698,18 @@
     function renderCapExamples() {
       const grid = document.getElementById('cap-solved-examples-grid');
       grid.innerHTML = capSolvedExamples.map((ex, i) => `
-        <article class="card example-card">
+        <article class="card wave-card">
           <div>
-            <div class="example-header">
+            <div class="wave-card-top">
               <h3 style="margin:0;font-size:17.5px">${ex.title}</h3>
               <span class="${ex.tagClass}">${ex.tag}</span>
             </div>
 
-            <div class="mini-cap-box" style="margin:12px 0">
+            <div style="background:#0b222b;border:1px solid #35606e;border-radius:12px;padding:12px;display:flex;justify-content:center;align-items:center;margin:12px 0">
               ${ex.svgHtml}
             </div>
 
-            <ul class="step-breakdown">
+            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;font-size:13.5px">
               ${ex.steps.map(s => `<li>• ${s}</li>`).join('')}
             </ul>
           </div>
@@ -3206,10 +1792,10 @@
       container.innerHTML = capQuizQuestions.map((item, qIdx) => {
         const answered = userQuizAnswers[qIdx] !== null;
         return `
-          <div class="quiz-item-card">
+          <div class="quiz-item-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
             <div>
               <p class="quiz-q-title">${item.q}</p>
-              <div class="mini-cap-box" style="margin:12px 0">
+              <div style="background:#0b222b;border:1px solid #35606e;border-radius:12px;padding:12px;display:flex;justify-content:center;align-items:center;margin:12px 0">
                 ${item.svgHtml}
               </div>
               <div class="quiz-options">
@@ -3228,7 +1814,7 @@
                 }).join('')}
               </div>
             </div>
-            ${answered ? `<div class="quiz-feedback"><strong>Explicación:</strong> ${item.explanation}</div>` : ''}
+            ${answered ? `<div style="font-size:12.5px;padding:8px 12px;border-radius:8px;background:var(--math-box-bg);border:1px solid var(--line);color:var(--text)"><strong>Explicación:</strong> ${item.explanation}</div>` : ''}
           </div>
         `;
       }).join('');
@@ -3280,9 +1866,9 @@
         const tVal = (n * tau).toFixed(2);
         const vVal = ((pct / 100) * vcc).toFixed(2);
         return `
-          <div class="tau-pill-card">
-            <strong>${n}τ = ${tVal}s</strong>
-            <span>${pct}% (${vVal} V)</span>
+          <div style="background:rgba(16,44,57,0.85);border:1px solid #35606e;border-radius:10px;padding:8px 6px;text-align:center">
+            <strong style="display:block;font-family:'Space Grotesk',sans-serif;color:var(--mint-bright);font-size:13px">${n}τ = ${tVal}s</strong>
+            <span style="display:block;font-size:11px;color:#cee7e4">${pct}% (${vVal} V)</span>
           </div>
         `;
       }).join('');
@@ -3606,15 +2192,15 @@
 
     function setWaveInputType(type) {
       waveInputType = type;
-      document.getElementById('wave-type-sq-btn').classList.toggle('active', type === 'square');
-      document.getElementById('wave-type-tri-btn').classList.toggle('active', type === 'triangle');
+      setOsdButtonActive(document.getElementById('wave-type-sq-btn'), type === 'square');
+      setOsdButtonActive(document.getElementById('wave-type-tri-btn'), type === 'triangle');
       updateWaveLab();
     }
 
     function setWaveOutputNode(node) {
       waveOutputNode = node;
-      document.getElementById('wave-out-cap-btn').classList.toggle('active', node === 'cap');
-      document.getElementById('wave-out-res-btn').classList.toggle('active', node === 'res');
+      setOsdButtonActive(document.getElementById('wave-out-cap-btn'), node === 'cap');
+      setOsdButtonActive(document.getElementById('wave-out-res-btn'), node === 'res');
       document.getElementById('wave-out-legend-text').textContent =
         node === 'cap' ? 'Voltaje en Capacitor Vc(t)' : 'Voltaje en Resistencia Vr(t)';
       updateWaveLab();
@@ -3626,10 +2212,10 @@
       document.getElementById('wave-c-slider').value = cUf;
       waveInputType = type;
       waveOutputNode = node;
-      document.getElementById('wave-type-sq-btn').classList.toggle('active', type === 'square');
-      document.getElementById('wave-type-tri-btn').classList.toggle('active', type === 'triangle');
-      document.getElementById('wave-out-cap-btn').classList.toggle('active', node === 'cap');
-      document.getElementById('wave-out-res-btn').classList.toggle('active', node === 'res');
+      setOsdButtonActive(document.getElementById('wave-type-sq-btn'), type === 'square');
+      setOsdButtonActive(document.getElementById('wave-type-tri-btn'), type === 'triangle');
+      setOsdButtonActive(document.getElementById('wave-out-cap-btn'), node === 'cap');
+      setOsdButtonActive(document.getElementById('wave-out-res-btn'), node === 'res');
       document.getElementById('wave-out-legend-text').textContent =
         node === 'cap' ? 'Voltaje en Capacitor Vc(t)' : 'Voltaje en Resistencia Vr(t)';
       updateWaveLab();
@@ -3778,7 +2364,6 @@
           const normX = (t - (totalCycles - displayCycles) * T) / (displayCycles * T);
           vinPts.push({ x: padL + normX * plotW, y: midY - vin * (maxAmpPx * 0.65) });
           const outVal = waveOutputNode === 'cap' ? vc : vr;
-          // Vr en derivador de cuadrada puede alcanzar hasta 2*Vp en el salto, escalamos suavemente
           voutPts.push({ x: padL + normX * plotW, y: midY - outVal * (maxAmpPx * 0.65) });
         }
       }

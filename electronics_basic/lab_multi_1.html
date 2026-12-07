@@ -5,10 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MultiLab — Guía interactiva para manejo de multímetro (Multitester Guide)</title>
 
-  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía que diode.html) -->
+  <!-- Google Fonts: DM Sans y Space Grotesk -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Hoja de estilos externa -->
+  <link rel="stylesheet" href="../css/lab-styles.css" />
 
   <script>
     // Aplicar el tema guardado (compartido con index.html y lab_interact_osc_1.html) antes del renderizado
@@ -21,1771 +24,6 @@
       } catch (e) {}
     })();
   </script>
-
-  <style>
-    :root {
-      /* TEMA CLARO (Por defecto — paleta base de index.html) */
-      --navy: #102c39;
-      --navy-panel: #1d4652;
-      --teal: #087d79;
-      --teal-dark: #075e5c;
-      --mint: #e5f5f0;
-      --mint-bright: #82e3d2;
-      --cream: #f7f8f3;
-      --white: #ffffff;
-      --line: #c9d9d8;
-      --text: #17323b;
-      --muted: #465f67;
-      --orange: #b85717;
-      --pale: #fff2df;
-      --danger-bg: #fdeceb;
-      --danger-border: #b42318;
-      --danger-text: #7a1c15;
-
-      /* Variables auxiliares de superficies, textos y componentes */
-      --top-bg: #102c39;
-      --top-border: #234958;
-      --hero-bg: #102c39;
-      --hero-panel: #1d4652;
-      --hero-panel-border: #44717a;
-      --heading-color: #102c39;
-      --link-color: #075f64;
-      --btn-text: #075b59;
-      --tag-text: #075f5d;
-      --tag-border: #b5dfd5;
-      --tag-amber-border: #f0cfa4;
-      --input-border: #718f91;
-      --callout-warn-text: #5c2d0c;
-      --safety-panel-border: #e6b4af;
-      --safety-crit-bg: #fff9f8;
-      --safety-crit-border: #ecc0bc;
-      --safety-amber-bg: #fffcf7;
-      --safety-amber-border: #f0d7b4;
-      --code-bg: rgba(16, 44, 57, 0.08);
-      --card-shadow: 0 5px 24px #153b3b08;
-    }
-
-    /* TEMA OSCURO (Misma paleta oscura de index.html y lab_interact_osc_1.html) */
-    html[data-theme="dark"] {
-      --navy: #e6f4f1;
-      --navy-panel: #10222b;
-      --teal: #17b89c;
-      --teal-dark: #119881;
-      --mint: #16343d;
-      --mint-bright: #82e3d2;
-      --cream: #0a1419;
-      --white: #102129;
-      --line: #213c47;
-      --text: #d7e7e6;
-      --muted: #8faab0;
-      --orange: #f4a261;
-      --pale: #2c2115;
-      --danger-bg: #2f1415;
-      --danger-border: #f87171;
-      --danger-text: #fecaca;
-
-      --top-bg: #070f13;
-      --top-border: #1b323c;
-      --hero-bg: #081217;
-      --hero-panel: #10222b;
-      --hero-panel-border: #254654;
-      --heading-color: #eef8f6;
-      --link-color: #6ee7d4;
-      --btn-text: #7beadd;
-      --tag-text: #82e3d2;
-      --tag-border: #265459;
-      --tag-amber-border: #5c3d22;
-      --input-border: #2c515f;
-      --callout-warn-text: #ffd6a5;
-      --safety-panel-border: #5c2626;
-      --safety-crit-bg: #231315;
-      --safety-crit-border: #5c282a;
-      --safety-amber-bg: #241c13;
-      --safety-amber-border: #593d20;
-      --code-bg: rgba(130, 227, 210, 0.12);
-      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body,
-    button,
-    input,
-    select {
-      font-family: "DM Sans", sans-serif;
-    }
-
-    body {
-      margin: 0;
-      background: var(--cream);
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    button,
-    input,
-    select {
-      font-size: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    a {
-      color: var(--link-color);
-    }
-
-    code {
-      font-family: "Space Grotesk", monospace;
-      font-weight: 700;
-      background: var(--code-bg);
-      color: var(--heading-color);
-      padding: 1px 6px;
-      border-radius: 5px;
-    }
-
-    :focus-visible {
-      outline: 3px solid #e17622;
-      outline-offset: 3px;
-    }
-
-    .skip {
-      position: absolute;
-      left: -9999px;
-      top: 8px;
-      background: var(--white);
-      color: var(--heading-color);
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 8px;
-      z-index: 100;
-    }
-
-    .skip:focus {
-      left: 8px;
-    }
-
-    /* ==================== BARRA SUPERIOR FIJA (ESTILO DIODE.HTML) ==================== */
-    .top {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      width: 100%;
-      background: var(--top-bg);
-      color: #ffffff;
-      padding: 14px 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      flex-wrap: wrap;
-      border-bottom: 1px solid var(--top-border);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .top-left {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: #1d4652;
-      border: 1px solid #44717a;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--mint-bright);
-      flex-shrink: 0;
-    }
-
-    .brand-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      font: 700 20px/1.15 "Space Grotesk", sans-serif;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-    }
-
-    .brand span {
-      color: #ffd29d;
-    }
-
-    .bilingual-pill {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 9px;
-      border-radius: 999px;
-      border: 1px solid #85d9cc;
-      color: #d8fff4;
-      background: rgba(29, 70, 82, 0.7);
-    }
-
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 12.5px;
-      color: #cee7e4;
-    }
-
-    .top-right-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* Botón Selector entre Tema Claro y Tema Oscuro (misma colocación y estilo que index.html) */
-    .theme-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: #d8fff4;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 8px 13px;
-      border-radius: 9px;
-      border: 1px solid #85d9cc;
-      background: rgba(29, 70, 82, 0.8);
-      white-space: nowrap;
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .theme-toggle-btn:hover {
-      background: var(--teal);
-      border-color: #82e3d2;
-      color: #06181c;
-    }
-
-    .theme-toggle-btn svg {
-      flex-shrink: 0;
-    }
-
-    .mobile-score-badge {
-      display: none;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 8px;
-      background: var(--pale);
-      color: var(--orange);
-      border: 1px solid var(--tag-amber-border);
-    }
-
-    .mobile-menu-btn {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid #44717a;
-      background: #1d4652;
-      color: #ffffff;
-    }
-
-    .mobile-menu-btn:hover {
-      background: var(--teal);
-    }
-
-    .tab-nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
-    .nav-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      border: 1px solid #44717a;
-      background: rgba(29, 70, 82, 0.55);
-      color: #d3e6e5;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .nav-tab:hover {
-      background: #1d4652;
-      color: #ffffff;
-      border-color: #85d9cc;
-    }
-
-    .nav-tab.active {
-      background: var(--teal);
-      color: #ffffff;
-      border-color: var(--mint-bright);
-    }
-
-    html[data-theme="dark"] .nav-tab.active {
-      color: #05181c;
-    }
-
-    .nav-tab-num {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 11.5px;
-      opacity: 0.85;
-    }
-
-    /* ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== */
-    .layout-wrapper {
-      flex: 1;
-      display: flex;
-      width: 100%;
-    }
-
-    main {
-      flex: 1;
-      min-width: 0;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 32px 26px 64px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 44px;
-    }
-
-    h1,
-    h2,
-    h3,
-    h4 {
-      font-family: "Space Grotesk", sans-serif;
-      line-height: 1.16;
-      letter-spacing: -0.03em;
-    }
-
-    h1 {
-      font-size: clamp(32px, 4.4vw, 52px);
-      margin: 12px 0 16px;
-      color: #ffffff;
-    }
-
-    h2 {
-      font-size: clamp(25px, 3.2vw, 36px);
-      margin: 4px 0 6px;
-      color: var(--heading-color);
-    }
-
-    h3 {
-      font-size: 20px;
-      margin: 0 0 8px;
-      color: var(--heading-color);
-    }
-
-    .num {
-      color: var(--teal);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      font-size: 12px;
-      display: block;
-    }
-
-    .muted-sub {
-      color: var(--muted);
-      font-weight: 500;
-      font-size: 0.72em;
-    }
-
-    .section-view {
-      animation: fadeSlideIn 0.3s ease-out;
-    }
-
-    .section-view.hidden {
-      display: none;
-    }
-
-    @keyframes fadeSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    .space-y-lg > * + * {
-      margin-top: 34px;
-    }
-
-    .space-y-md > * + * {
-      margin-top: 20px;
-    }
-
-    /* ==================== HERO DE SECCIÓN 1 (ESTILO DIODE.HTML) ==================== */
-    .hero-box {
-      background: var(--hero-bg);
-      color: #ffffff;
-      border: 1px solid var(--top-border);
-      border-radius: 24px;
-      padding: 36px 34px;
-      display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
-      gap: 28px;
-      align-items: center;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      border: 1px solid #ffd29d;
-      color: #ffebd2;
-      border-radius: 30px;
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .pill-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ffd29d;
-    }
-
-    .hero-box h1 span {
-      color: var(--mint-bright);
-    }
-
-    .hero-box p {
-      color: #d3e6e5;
-      font-size: 16.5px;
-      margin: 0 0 20px;
-    }
-
-    .hero-box p strong {
-      color: #ffffff;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .hero-magnitudes {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .mag-card {
-      background: var(--hero-panel);
-      border: 1px solid var(--hero-panel-border);
-      border-radius: 16px;
-      padding: 15px 16px;
-      display: flex;
-      align-items: flex-start;
-      gap: 13px;
-    }
-
-    .mag-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      background: rgba(16, 44, 57, 0.85);
-      border: 1px solid #85d9cc;
-      color: var(--mint-bright);
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700;
-      font-size: 18px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .mag-badge.amber {
-      border-color: #ffd29d;
-      color: #ffd29d;
-    }
-
-    .mag-card h3 {
-      color: #ffffff;
-      font-size: 15px;
-      margin: 0 0 3px;
-    }
-
-    .mag-card p {
-      color: #cee7e4;
-      font-size: 12.8px;
-      margin: 0;
-      line-height: 1.5;
-    }
-
-    /* ==================== TARJETAS, BOTONES Y PANELES ==================== */
-    .card,
-    .panel {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: var(--card-shadow);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .btn {
-      border: 1px solid var(--teal);
-      background: var(--white);
-      color: var(--btn-text);
-      padding: 10px 16px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 13.5px;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .btn:hover,
-    .btn.active {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .btn:hover,
-    html[data-theme="dark"] .btn.active {
-      color: #05181c;
-    }
-
-    .btn.primary {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .btn.primary {
-      color: #05181c;
-    }
-
-    .btn.primary:hover {
-      background: var(--teal-dark);
-      border-color: var(--teal-dark);
-    }
-
-    .btn.dark {
-      background: #102c39;
-      border-color: #2c5563;
-      color: #ffffff;
-    }
-
-    .btn.dark:hover {
-      background: #1d4652;
-      border-color: #82e3d2;
-      color: #ffffff;
-    }
-
-    .btn.danger-outline {
-      background: var(--danger-bg);
-      border-color: var(--safety-panel-border);
-      color: var(--danger-text);
-    }
-
-    .btn.danger-outline:hover {
-      background: var(--danger-border);
-      border-color: var(--danger-border);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .btn.danger-outline:hover {
-      color: #160808;
-    }
-
-    .btn.small {
-      padding: 7px 12px;
-      font-size: 12.5px;
-    }
-
-    .callout {
-      background: var(--mint);
-      border-left: 5px solid var(--teal);
-      padding: 14px 18px;
-      border-radius: 0 12px 12px 0;
-      font-size: 13.5px;
-      color: var(--text);
-    }
-
-    .callout.warning {
-      background: var(--pale);
-      border-left-color: var(--orange);
-      color: var(--callout-warn-text);
-    }
-
-    .callout.danger {
-      background: var(--danger-bg);
-      border-left-color: var(--danger-border);
-      color: var(--danger-text);
-    }
-
-    /* ==================== BLOQUE DE ADVERTENCIAS DE SEGURIDAD ==================== */
-    .safety-panel {
-      background: var(--white);
-      border: 1px solid var(--safety-panel-border);
-      border-top: 5px solid var(--danger-border);
-      border-radius: 20px;
-      padding: 26px;
-      box-shadow: var(--card-shadow);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .safety-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 20px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .safety-title-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .safety-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--danger-bg);
-      border: 1px solid var(--safety-panel-border);
-      color: var(--danger-border);
-      font-size: 20px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .safety-badge {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 5px 12px;
-      border-radius: 9px;
-      background: var(--danger-bg);
-      color: var(--danger-text);
-      border: 1px solid var(--safety-panel-border);
-    }
-
-    .safety-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .safety-item {
-      background: var(--cream);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 16px;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .safety-item.critical {
-      background: var(--safety-crit-bg);
-      border-color: var(--safety-crit-border);
-    }
-
-    .safety-item.amber {
-      background: var(--safety-amber-bg);
-      border-color: var(--safety-amber-border);
-    }
-
-    .safety-item-num {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--danger-border);
-      display: block;
-      margin-bottom: 5px;
-    }
-
-    .safety-item.amber .safety-item-num {
-      color: var(--orange);
-    }
-
-    .safety-item.teal .safety-item-num {
-      color: var(--teal);
-    }
-
-    .safety-item h3 {
-      font-size: 15.5px;
-      margin: 0 0 6px;
-    }
-
-    .safety-item p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    /* ==================== ANATOMÍA INTERACTIVA DEL MULTÍMETRO ==================== */
-    .section-header-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .section-header-row p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .anatomy-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      align-items: stretch;
-    }
-
-    .dmm-hardware-box {
-      background: var(--hero-bg);
-      color: #ffffff;
-      border: 1px solid #2c5563;
-      border-radius: 22px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .dmm-hardware-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffd29d;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #2b5260;
-    }
-
-    .dmm-zone {
-      width: 100%;
-      text-align: left;
-      border-radius: 15px;
-      background: var(--hero-panel);
-      border: 2px solid var(--hero-panel-border);
-      color: #ffffff;
-      padding: 14px;
-      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .dmm-zone:hover {
-      border-color: var(--mint-bright);
-    }
-
-    .anatomy-zone-active {
-      border-color: var(--mint-bright) !important;
-      background: #143844 !important;
-      box-shadow: 0 0 0 3px rgba(130, 227, 210, 0.28) !important;
-    }
-
-    .lcd-preview-box {
-      background: #091d26;
-      border: 1px solid #44717a;
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-top: 8px;
-      text-align: right;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 28px;
-      font-weight: 700;
-      color: var(--mint-bright);
-    }
-
-    .lcd-preview-box span {
-      font-size: 14px;
-      color: #d8fff4;
-    }
-
-    .dial-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .dial-circle {
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 2px solid var(--mint-bright);
-      background: #102c39;
-      color: var(--mint-bright);
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .jacks-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .jack-zone {
-      text-align: center;
-      padding: 12px 8px;
-    }
-
-    .jack-ring {
-      width: 34px;
-      height: 34px;
-      margin: 0 auto 7px;
-      border-radius: 50%;
-      background: #102c39;
-      border: 2px solid #85d9cc;
-      color: #ffffff;
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .jack-ring.amber {
-      border-color: #ffd29d;
-      color: #ffd29d;
-    }
-
-    .jack-ring.red {
-      border-color: #ff9c94;
-      color: #ff9c94;
-    }
-
-    .anatomy-detail-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .anatomy-tag {
-      display: inline-block;
-      background: var(--mint);
-      color: var(--tag-text);
-      border: 1px solid var(--tag-border);
-      border-radius: 30px;
-      padding: 4px 12px;
-      font-size: 11.5px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .anatomy-tabs-footer {
-      padding-top: 16px;
-      margin-top: 18px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    /* ==================== GLOSARIO BILINGÜE INTERACTIVO ==================== */
-    .glossary-header {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 18px;
-    }
-
-    .search-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 330px;
-    }
-
-    .search-input {
-      width: 100%;
-      background: var(--white);
-      border: 1px solid var(--input-border);
-      border-radius: 10px;
-      padding: 10px 14px 10px 36px;
-      color: var(--text);
-      font-size: 14px;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--muted);
-      pointer-events: none;
-    }
-
-    .glossary-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-    }
-
-    .flip-card {
-      perspective: 1000px;
-      height: 195px;
-      cursor: pointer;
-    }
-
-    .flip-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
-    }
-
-    .flip-card.flipped .flip-card-inner {
-      transform: rotateY(180deg);
-    }
-
-    .flip-card-front,
-    .flip-card-back {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      border-radius: 16px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .flip-card-front {
-      background: var(--white);
-      border: 1px solid var(--line);
-      box-shadow: var(--card-shadow);
-    }
-
-    .flip-card-front:hover {
-      border-color: var(--teal);
-    }
-
-    .flip-card-back {
-      transform: rotateY(180deg);
-      background: var(--mint);
-      border: 2px solid var(--teal);
-      color: var(--text);
-    }
-
-    .flip-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-    }
-
-    .flip-lang-badge {
-      background: var(--mint);
-      color: var(--tag-text);
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 6px;
-    }
-
-    .flip-hint {
-      color: var(--muted);
-    }
-
-    .flip-en {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--heading-color);
-      margin: 0;
-    }
-
-    .flip-es {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--orange);
-      margin: 3px 0 0;
-    }
-
-    .flip-back-title {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-
-    .flip-back-def {
-      font-size: 13px;
-      line-height: 1.5;
-      margin: 0;
-    }
-
-    .flip-back-return {
-      font-size: 11.5px;
-      color: var(--tag-text);
-      font-weight: 700;
-    }
-
-    /* ==================== SIMULADOR INTERACTIVO DE MULTÍMETRO ==================== */
-    .presets-bar {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-
-    .sim-layout {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 22px;
-      align-items: start;
-    }
-
-    .sim-left-col,
-    .sim-right-col {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .meter-screen-card {
-      background: var(--hero-bg);
-      color: #ffffff;
-      border: 1px solid #2c5563;
-      border-radius: 22px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
-    }
-
-    .osd-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .osd-scen-pill {
-      background: var(--pale);
-      color: var(--orange);
-      border: 1px solid var(--tag-amber-border);
-      padding: 4px 10px;
-      border-radius: 7px;
-    }
-
-    .lcd-display-box {
-      background: #091d26;
-      border: 2px solid #44717a;
-      border-radius: 16px;
-      padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .lcd-top-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .lcd-readout-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: flex-end;
-      gap: 10px;
-      padding: 6px 0;
-    }
-
-    .lcd-value {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: clamp(40px, 5vw, 62px);
-      font-weight: 700;
-      line-height: 1;
-      letter-spacing: 0.03em;
-      color: var(--mint-bright);
-    }
-
-    .lcd-value.warn {
-      color: #ffd29d;
-    }
-
-    .lcd-value.danger {
-      color: #ff9c94;
-    }
-
-    .lcd-unit {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 22px;
-      font-weight: 700;
-      color: #d8fff4;
-    }
-
-    .lcd-bottom-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-top: 10px;
-      border-top: 1px solid #234958;
-      font-size: 12px;
-      color: #cee7e4;
-    }
-
-    .diagram-box {
-      background: #0c242e;
-      border: 1px solid #35606e;
-      border-radius: 14px;
-      padding: 14px;
-    }
-
-    .diagram-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #cee7e4;
-      margin-bottom: 10px;
-    }
-
-    #diagram-status-tag {
-      font-weight: 700;
-      color: var(--mint-bright);
-    }
-
-    #diagram-status-tag.warn {
-      color: #ffd29d;
-    }
-
-    #diagram-status-tag.danger {
-      color: #ff9c94;
-    }
-
-    .connection-img-wrap {
-      width: 100%;
-      min-height: 145px;
-      background: #ffffff;
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    #connection-img {
-      width: 100%;
-      max-height: 155px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .ctrl-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .ctrl-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15.5px;
-      margin: 0;
-    }
-
-    .dot-indicator {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--teal);
-      flex-shrink: 0;
-    }
-
-    .dot-indicator.red {
-      background: var(--danger-border);
-    }
-
-    .dot-indicator.orange {
-      background: var(--orange);
-    }
-
-    .two-col-btns {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .stack-btns {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .choice-btn {
-      width: 100%;
-      text-align: left;
-      padding: 10px 13px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      border: 1px solid var(--line);
-      background: var(--cream);
-      color: var(--text);
-      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-
-    .choice-btn.center {
-      text-align: center;
-    }
-
-    .choice-btn:hover {
-      border-color: var(--teal);
-    }
-
-    .choice-btn.active {
-      background: var(--mint);
-      border-color: var(--teal);
-      color: var(--tag-text);
-    }
-
-    .choice-btn.active-red {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
-    }
-
-    .choice-btn.active-amber {
-      background: var(--pale);
-      border-color: var(--orange);
-      color: var(--orange);
-    }
-
-    .lab-select {
-      width: 100%;
-      background: var(--cream);
-      border: 1px solid var(--input-border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-weight: 700;
-      font-size: 13.5px;
-      color: var(--heading-color);
-    }
-
-    .power-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    /* ==================== PROCEDIMIENTOS V, A Y Ω (SECCIÓN 3) ==================== */
-    .modes-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .mode-card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .mode-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .mode-pill {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 30px;
-      background: var(--mint);
-      color: var(--tag-text);
-      border: 1px solid var(--tag-border);
-    }
-
-    .mode-pill.amber {
-      background: var(--pale);
-      color: var(--orange);
-      border-color: var(--tag-amber-border);
-    }
-
-    .mode-svg {
-      width: 100%;
-      height: 108px;
-      border-radius: 12px;
-      background: #0b222b;
-      border: 1px solid #35606e;
-      display: block;
-    }
-
-    .mode-steps {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* ==================== EJERCICIOS PRÁCTICOS / QUIZ (SECCIÓN 4) ==================== */
-    .quiz-topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .score-pill {
-      font-family: "Space Grotesk", sans-serif;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 8px 15px;
-      border-radius: 10px;
-      background: var(--pale);
-      color: var(--orange);
-      border: 1px solid var(--tag-amber-border);
-    }
-
-    .quiz-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .quiz-item-card {
-      background: var(--white);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: var(--card-shadow);
-    }
-
-    .quiz-q-title {
-      font-weight: 700;
-      font-size: 15px;
-      color: var(--heading-color);
-      margin: 0 0 12px;
-    }
-
-    .quiz-options {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .quiz-opt-btn {
-      width: 100%;
-      text-align: left;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      border: 1px solid var(--line);
-      background: var(--cream);
-      color: var(--text);
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .quiz-opt-btn:hover {
-      border-color: var(--teal);
-      background: var(--mint);
-    }
-
-    .quiz-opt-btn.correct {
-      background: var(--mint);
-      border-color: var(--teal);
-      color: var(--tag-text);
-      font-weight: 700;
-    }
-
-    .quiz-opt-btn.wrong {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
-    }
-
-    .quiz-opt-btn.dimmed {
-      opacity: 0.6;
-    }
-
-    .section-nav-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-top: 10px;
-    }
-
-    /* ==================== BARRA INFERIOR PARA VOLVER A INDEX.HTML ==================== */
-    .back-home-bar {
-      padding-top: 22px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 14px;
-    }
-
-    .back-home-bar p {
-      margin: 0;
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-
-    /* ==================== PANEL LATERAL DERECHO (MISMO ESTILO QUE INDEX.HTML) ==================== */
-    .side-panel {
-      width: 290px;
-      flex-shrink: 0;
-      background: var(--white);
-      border-left: 1px solid var(--line);
-      position: sticky;
-      top: 71px;
-      height: calc(100vh - 71px);
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .side-panel-inner {
-      padding: 20px 16px;
-    }
-
-    .side-mobile-head {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid var(--line);
-      font-weight: 700;
-      color: var(--heading-color);
-    }
-
-    .side-group {
-      margin-bottom: 22px;
-    }
-
-    .side-group-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 8px 8px;
-    }
-
-    .side-group-title {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--teal);
-    }
-
-    .side-home-link {
-      font-size: 12px;
-      font-weight: 700;
-      text-decoration: none;
-      color: var(--link-color);
-    }
-
-    .side-home-link:hover {
-      text-decoration: underline;
-    }
-
-    .side-page-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .side-page-link {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: var(--cream);
-      border: 1px solid var(--line);
-      text-decoration: none;
-      color: var(--text);
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .side-page-link:hover {
-      background: var(--mint);
-      border-color: var(--teal);
-    }
-
-    .side-page-link.current {
-      background: var(--mint);
-      border-color: var(--teal);
-    }
-
-    .side-num {
-      font-family: "Space Grotesk", sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      background: #102c39;
-      color: var(--mint-bright);
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-top: 2px;
-      flex-shrink: 0;
-    }
-
-    .side-page-link.current .side-num {
-      background: var(--teal);
-      color: #ffffff;
-    }
-
-    html[data-theme="dark"] .side-page-link.current .side-num {
-      color: #05181c;
-    }
-
-    .side-page-text {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .side-page-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--heading-color);
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .side-page-file {
-      font-size: 11.5px;
-      color: var(--muted);
-      margin: 1px 0 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .side-arrow {
-      font-size: 12px;
-      color: var(--teal);
-      font-weight: 700;
-    }
-
-    .side-sec-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding-top: 12px;
-      border-top: 1px solid var(--line);
-    }
-
-    .side-sec-link {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text);
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .side-sec-link:hover {
-      background: var(--mint);
-      color: var(--heading-color);
-      font-weight: 700;
-    }
-
-    .side-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--teal);
-      flex-shrink: 0;
-    }
-
-    .side-dot.amber {
-      background: var(--orange);
-    }
-
-    .side-dot.navy {
-      background: var(--heading-color);
-    }
-
-    .side-panel-footer {
-      padding: 14px 18px;
-      border-top: 1px solid var(--line);
-      font-size: 12.5px;
-      font-weight: 700;
-      background: var(--cream);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    .side-panel-footer a {
-      text-decoration: none;
-      color: var(--link-color);
-    }
-
-    .side-panel-footer a:hover {
-      text-decoration: underline;
-    }
-
-    .sidebar-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 20, 26, 0.65);
-      z-index: 40;
-    }
-
-    .sidebar-backdrop.open {
-      display: block;
-    }
-
-    /* ==================== RESPONSIVO ==================== */
-    @media (max-width: 1024px) {
-      .mobile-menu-btn {
-        display: inline-flex;
-      }
-
-      .side-panel {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        height: 100vh;
-        z-index: 60;
-        transform: translateX(100%);
-        transition: transform 0.25s ease-out;
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
-      }
-
-      .side-panel.open {
-        transform: translateX(0);
-      }
-
-      .side-mobile-head {
-        display: flex;
-      }
-
-      .sim-layout,
-      .modes-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .safety-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .glossary-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 760px) {
-      .mobile-score-badge {
-        display: inline-block;
-      }
-
-      .hero-box,
-      .anatomy-grid,
-      .safety-grid,
-      .quiz-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .hero-box {
-        padding: 26px 20px;
-      }
-
-      main {
-        padding: 20px 18px 48px;
-      }
-
-      .glossary-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al laboratorio</a>
@@ -1833,7 +71,7 @@
         </button>
       </nav>
 
-      <!-- Botón selector entre Tema Claro y Tema Oscuro (misma colocación y estilo que index.html) -->
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
       <button
         type="button"
         id="theme-toggle"
@@ -1888,8 +126,8 @@
           <!-- Hero Motivador -->
           <div class="hero-box">
             <div>
-              <span class="pill">
-                <span class="pill-dot"></span>
+              <span class="pill" style="border-color:#ffd29d;color:#ffebd2">
+                <span class="pill-dot" style="background:#ffd29d"></span>
                 Instrumentación Esencial • Todo en Uno (V · A · Ω)
               </span>
               <h1>
@@ -1903,32 +141,32 @@
                   <span>Probar el Simulador Ahora</span>
                   <span>→</span>
                 </button>
-                <a href="#advertencias-seguridad" class="btn danger-outline">
+                <a href="#advertencias-seguridad" class="btn" style="background:var(--callout-danger-bg);border-color:var(--callout-danger-border);color:var(--callout-danger-text)">
                   ⚠ Reglas de Seguridad
                 </a>
               </div>
             </div>
 
             <!-- Resumen Visual de las 3 Magnitudes -->
-            <div class="hero-magnitudes">
-              <div class="mag-card">
-                <div class="mag-badge">V</div>
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon" style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--mint-bright)">V</div>
                 <div>
                   <h3>Voltaje (Voltage — V⎓ / V~)</h3>
                   <p>Mide la diferencia de potencial eléctrico. Se conecta siempre en <strong>paralelo</strong> con el componente.</p>
                 </div>
               </div>
 
-              <div class="mag-card">
-                <div class="mag-badge amber">A</div>
+              <div class="analogy-card">
+                <div class="analogy-icon" style="font-family:'Space Grotesk',sans-serif;font-weight:700;border-color:#ffd29d;color:#ffd29d">A</div>
                 <div>
                   <h3>Corriente (Current — A / mA)</h3>
                   <p>Mide el flujo de electrones. Requiere abrir el circuito y conectar el medidor en <strong>serie</strong>.</p>
                 </div>
               </div>
 
-              <div class="mag-card">
-                <div class="mag-badge">Ω</div>
+              <div class="analogy-card">
+                <div class="analogy-icon" style="font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--mint-bright)">Ω</div>
                 <div>
                   <h3>Resistencia (Resistance — Ω)</h3>
                   <p>Mide la oposición al paso de corriente. Se mide con el <strong>circuito apagado</strong> y el componente aislado.</p>
@@ -1938,71 +176,71 @@
           </div>
 
           <!-- ==================== BLOQUE DESTACADO: ADVERTENCIAS DE SEGURIDAD ==================== -->
-          <div id="advertencias-seguridad" class="safety-panel">
-            <div class="safety-header">
-              <div class="safety-title-group">
-                <div class="safety-icon">⚠</div>
+          <div id="advertencias-seguridad" class="card" style="border-top:5px solid var(--callout-danger-border)">
+            <div class="math-header" style="justify-content:space-between;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:12px">
+                <div class="fx-badge" style="background:var(--callout-danger-bg);border-color:var(--callout-danger-border);color:var(--callout-danger-border);font-size:19px">⚠</div>
                 <div>
-                  <span class="num" style="color:var(--danger-border)">Protocolo Obligatorio de Laboratorio</span>
+                  <span class="num" style="color:var(--callout-danger-border)">Protocolo Obligatorio de Laboratorio</span>
                   <h2 style="margin:2px 0 0">
                     Advertencias Críticas de Seguridad
                   </h2>
                 </div>
               </div>
-              <span class="safety-badge">Lee antes de medir</span>
+              <span class="score-pill" style="background:var(--callout-danger-bg);color:var(--callout-danger-text);border-color:var(--callout-danger-border)">Lee antes de medir</span>
             </div>
 
-            <div class="safety-grid">
+            <div class="waves-grid">
               <!-- Advertencia 1 -->
-              <div class="safety-item critical">
-                <span class="safety-item-num">01 • CONTACTO FÍSICO</span>
-                <h3>No toques las puntas metálicas al medir</h3>
-                <p>
+              <div class="callout danger">
+                <span class="num" style="color:var(--callout-danger-border);margin-bottom:4px">01 • CONTACTO FÍSICO</span>
+                <h3 style="font-size:16px;margin:0 0 6px">No toques las puntas metálicas al medir</h3>
+                <p style="margin:0">
                   Sujeta siempre las sondas por su mango aislante detrás del protector de dedos. Tocar el metal durante una medición puede provocar <strong>descargas eléctricas</strong> y además altera las lecturas de resistencia debido a la resistencia de tu piel.
                 </p>
               </div>
 
               <!-- Advertencia 2 -->
-              <div class="safety-item amber">
-                <span class="safety-item-num">02 • ESCALA DE CORRIENTE</span>
-                <h3>Usa la escala más alta al medir corriente</h3>
-                <p>
-                  Si desconoces cuánta corriente circula, empieza siempre en la <strong>escala máxima (10A)</strong> y con la punta roja en la borna <code>10A</code>. Usar una escala baja (mA) con corrientes altas quemará inmediatamente el fusible interno.
+              <div class="callout warning">
+                <span class="num" style="color:var(--orange);margin-bottom:4px">02 • ESCALA DE CORRIENTE</span>
+                <h3 style="font-size:16px;margin:0 0 6px">Usa la escala más alta al medir corriente</h3>
+                <p style="margin:0">
+                  Si desconoces cuánta corriente circula, empieza siempre en la <strong>escala máxima (10A)</strong> y con la punta roja en la borna <code style="font-family:'Space Grotesk',monospace;font-weight:700">10A</code>. Usar una escala baja (mA) con corrientes altas quemará inmediatamente el fusible interno.
                 </p>
               </div>
 
               <!-- Advertencia 3 -->
-              <div class="safety-item critical">
-                <span class="safety-item-num">03 • CORTOCIRCUITO EN MODO A</span>
-                <h3>Nunca midas voltaje con la punta en 10A / mA</h3>
-                <p>
-                  En modo amperímetro, la resistencia interna del multímetro es casi cero. Si lo conectas en paralelo a una batería o toma de corriente, crearás un <strong>cortocircuito directo</strong>. Al terminar de medir corriente, regresa la punta roja a <code>VΩmA</code>.
+              <div class="callout danger">
+                <span class="num" style="color:var(--callout-danger-border);margin-bottom:4px">03 • CORTOCIRCUITO EN MODO A</span>
+                <h3 style="font-size:16px;margin:0 0 6px">Nunca midas voltaje con la punta en 10A / mA</h3>
+                <p style="margin:0">
+                  En modo amperímetro, la resistencia interna del multímetro es casi cero. Si lo conectas en paralelo a una batería o toma de corriente, crearás un <strong>cortocircuito directo</strong>. Al terminar de medir corriente, regresa la punta roja a <code style="font-family:'Space Grotesk',monospace;font-weight:700">VΩmA</code>.
                 </p>
               </div>
 
               <!-- Advertencia 4 -->
-              <div class="safety-item teal">
-                <span class="safety-item-num">04 • CIRCUITO DESENERGIZADO</span>
-                <h3>Apaga la energía antes de medir resistencia (Ω)</h3>
-                <p>
+              <div class="callout">
+                <span class="num" style="margin-bottom:4px">04 • CIRCUITO DESENERGIZADO</span>
+                <h3 style="font-size:16px;margin:0 0 6px">Apaga la energía antes de medir resistencia (Ω)</h3>
+                <p style="margin:0">
                   El multímetro inyecta una pequeña corriente propia para calcular ohmios. Medir resistencia o continuidad en un circuito encendido arroja valores falsos y puede <strong>dañar el circuito interno</strong> del instrumento.
                 </p>
               </div>
 
               <!-- Advertencia 5 -->
-              <div class="safety-item teal">
-                <span class="safety-item-num">05 • SELECCIÓN AC vs. DC</span>
-                <h3>Verifica corriente continua (⎓) o alterna (~)</h3>
-                <p>
+              <div class="callout">
+                <span class="num" style="margin-bottom:4px">05 • SELECCIÓN AC vs. DC</span>
+                <h3 style="font-size:16px;margin:0 0 6px">Verifica corriente continua (⎓) o alterna (~)</h3>
+                <p style="margin:0">
                   Las baterías y fuentes electrónicas usan <strong>DC (V⎓)</strong>, mientras que los enchufes de pared usan <strong>AC (V~)</strong>. Seleccionar el tipo equivocado mostrará lecturas cercanas a cero o erráticas.
                 </p>
               </div>
 
               <!-- Advertencia 6 -->
-              <div class="safety-item amber">
-                <span class="safety-item-num">06 • ESTADO DE SONDAS</span>
-                <h3>Inspecciona el aislamiento de los cables</h3>
-                <p>
+              <div class="callout warning">
+                <span class="num" style="color:var(--orange);margin-bottom:4px">06 • ESTADO DE SONDAS</span>
+                <h3 style="font-size:16px;margin:0 0 6px">Inspecciona el aislamiento de los cables</h3>
+                <p style="margin:0">
                   Antes de medir, revisa que los cables rojo y negro no tengan grietas ni cobre expuesto. Comienza siempre en un rango de voltaje superior al valor esperado.
                 </p>
               </div>
@@ -2025,50 +263,50 @@
 
             <div class="anatomy-grid">
               <!-- Esquema interactivo del DMM -->
-              <div class="dmm-hardware-box">
-                <div class="dmm-hardware-top">
-                  <span>● DMM-830 PRO • CAT III 600V</span>
+              <div class="scope-hardware-box">
+                <div class="scope-hardware-top">
+                  <span style="color:#ffd29d">● DMM-830 PRO • CAT III 600V</span>
                   <span>Haz clic en un bloque</span>
                 </div>
 
                 <!-- 1. Pantalla LCD -->
-                <button type="button" onclick="selectDmmAnatomy('display')" id="dmm-zone-display" class="dmm-zone anatomy-zone-active">
-                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:11.5px;font-weight:700;color:#91e5d7">
-                    <span>1. Pantalla Digital (LCD Display)</span>
-                    <span>AUTO / HOLD</span>
+                <button type="button" onclick="selectDmmAnatomy('display')" id="dmm-zone-display" class="anatomy-zone anatomy-zone-active" style="width:100%">
+                  <div class="zone-header">
+                    <span class="zone-badge">1. Pantalla Digital (LCD Display)</span>
+                    <span class="zone-sub">AUTO / HOLD</span>
                   </div>
-                  <div class="lcd-preview-box">
-                    12.48 <span>V DC</span>
+                  <div style="background:#091d26;border:1px solid #44717a;border-radius:10px;padding:10px 14px;margin-top:6px;text-align:right;font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--mint-bright)">
+                    12.48 <span style="font-size:14px;color:#d8fff4">V DC</span>
                   </div>
                 </button>
 
                 <!-- 2. Selector Rotatorio -->
-                <button type="button" onclick="selectDmmAnatomy('dial')" id="dmm-zone-dial" class="dmm-zone">
-                  <div class="dial-row">
+                <button type="button" onclick="selectDmmAnatomy('dial')" id="dmm-zone-dial" class="anatomy-zone" style="width:100%">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
                     <div>
-                      <span style="font-size:13px;font-weight:700;color:#d8fff4;display:block">2. Perilla Selectora (Rotary Function Switch)</span>
-                      <span style="font-size:12px;color:#cee7e4">Permite elegir magnitud (V, A, Ω) y escala máxima</span>
+                      <span class="zone-knob-title" style="display:block">2. Perilla Selectora (Rotary Function Switch)</span>
+                      <p class="zone-knob-desc">Permite elegir magnitud (V, A, Ω) y escala máxima</p>
                     </div>
-                    <div class="dial-circle">V / Ω / A</div>
+                    <div class="zone-knob-circle" style="width:46px;height:46px;font-size:11px">V / Ω / A</div>
                   </div>
                 </button>
 
                 <!-- Bornas de conexión (3, 4 y 5) -->
-                <div class="jacks-grid">
-                  <button type="button" onclick="selectDmmAnatomy('jack10a')" id="dmm-zone-jack10a" class="dmm-zone jack-zone">
-                    <span class="jack-ring amber">10A</span>
+                <div class="math-grid" style="margin-top:0">
+                  <button type="button" onclick="selectDmmAnatomy('jack10a')" id="dmm-zone-jack10a" class="anatomy-zone" style="text-align:center;padding:12px 8px">
+                    <span class="bnc-chip" style="border-color:#ffd29d;color:#ffd29d;margin:0 auto 7px">10A</span>
                     <span style="font-size:12px;font-weight:700;display:block">3. Borna 10A</span>
                     <span style="font-size:11px;color:#cee7e4;display:block">Corriente alta</span>
                   </button>
 
-                  <button type="button" onclick="selectDmmAnatomy('jackcom')" id="dmm-zone-jackcom" class="dmm-zone jack-zone">
-                    <span class="jack-ring">COM</span>
+                  <button type="button" onclick="selectDmmAnatomy('jackcom')" id="dmm-zone-jackcom" class="anatomy-zone" style="text-align:center;padding:12px 8px">
+                    <span class="bnc-chip" style="margin:0 auto 7px">COM</span>
                     <span style="font-size:12px;font-weight:700;display:block">4. Borna COM</span>
                     <span style="font-size:11px;color:#cee7e4;display:block">Cable Negro (-)</span>
                   </button>
 
-                  <button type="button" onclick="selectDmmAnatomy('jackvoma')" id="dmm-zone-jackvoma" class="dmm-zone jack-zone">
-                    <span class="jack-ring red">VΩmA</span>
+                  <button type="button" onclick="selectDmmAnatomy('jackvoma')" id="dmm-zone-jackvoma" class="anatomy-zone" style="text-align:center;padding:12px 8px">
+                    <span class="bnc-chip" style="border-color:#ff9c94;color:#ff9c94;margin:0 auto 7px">VΩmA</span>
                     <span style="font-size:12px;font-weight:700;display:block">5. VΩmA</span>
                     <span style="font-size:11px;color:#cee7e4;display:block">Cable Rojo (+)</span>
                   </button>
@@ -2172,40 +410,40 @@
           <div class="sim-layout">
             <!-- COLUMNA IZQUIERDA: MULTÍMETRO VIRTUAL + DIAGRAMA DE CONEXIÓN -->
             <div class="sim-left-col">
-              <div class="meter-screen-card">
+              <div class="scope-screen-card">
                 <div class="osd-bar">
-                  <span class="osd-scen-pill" id="sim-scen-title">
+                  <span class="osd-trig" id="sim-scen-title">
                     Escenario: Batería Alcalina 9.0 V DC
                   </span>
                   <span style="color:#cee7e4" id="sim-scen-hint">Objetivo: Medir Voltaje DC</span>
                 </div>
 
                 <!-- Pantalla LCD Principal del Simulador -->
-                <div class="lcd-display-box">
-                  <div class="lcd-top-meta">
+                <div style="background:#091d26;border:2px solid #44717a;border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700">
                     <span id="lcd-mode-badge" style="color:var(--mint-bright)">MODO: VOLTAJE DC (V⎓)</span>
                     <span id="lcd-jack-badge" style="color:#ff9c94">CLAVIJA ROJA: VΩmA</span>
                   </div>
 
-                  <div class="lcd-readout-row">
-                    <span id="lcd-main-value" class="lcd-value">9.00</span>
-                    <span id="lcd-main-unit" class="lcd-unit">V</span>
+                  <div style="display:flex;align-items:baseline;justify-content:flex-end;gap:10px;padding:6px 0">
+                    <span id="lcd-main-value" style="font-family:'Space Grotesk',sans-serif;font-size:clamp(40px,5vw,62px);font-weight:700;line-height:1;letter-spacing:0.03em;color:var(--mint-bright)">9.00</span>
+                    <span id="lcd-main-unit" style="font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:#d8fff4">V</span>
                   </div>
 
-                  <div class="lcd-bottom-meta">
+                  <div class="cursor-footer" style="padding-top:10px;border-top:1px solid #234958">
                     <span id="lcd-range-info">Escala seleccionada: 20 V DC</span>
                     <span id="lcd-conn-info">Conexión: Paralelo</span>
                   </div>
                 </div>
 
                 <!-- Esquema de Conexión con Imagen -->
-                <div class="diagram-box">
-                  <div class="diagram-head">
+                <div style="background:#0c242e;border:1px solid #35606e;border-radius:14px;padding:14px">
+                  <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#cee7e4;margin-bottom:10px">
                     <span>Esquema de Conexión en Vivo (Live Connection Diagram)</span>
-                    <span id="diagram-status-tag">Conexión Válida</span>
+                    <span id="diagram-status-tag" style="font-weight:700;color:var(--mint-bright)">Conexión Válida</span>
                   </div>
-                  <div class="connection-img-wrap">
-                    <img id="connection-img" src="../images/VOmA_OK.png" alt="Diagrama de conexión entre el multímetro y el elemento a medir" />
+                  <div style="width:100%;min-height:145px;background:#ffffff;border-radius:10px;padding:12px;display:flex;align-items:center;justify-content:center">
+                    <img id="connection-img" src="../images/VOmA_OK.png" alt="Diagrama de conexión entre el multímetro y el elemento a medir" style="width:100%;max-height:155px;object-fit:contain;display:block" />
                   </div>
                 </div>
               </div>
@@ -2227,17 +465,17 @@
               <div class="card">
                 <div class="ctrl-head">
                   <h3 class="ctrl-title">
-                    <span class="dot-indicator red"></span>
+                    <span class="dot-indicator" style="background:var(--callout-danger-border)"></span>
                     <span>1. Borna de la Punta Roja (Red Probe Jack)</span>
                   </h3>
                   <span style="font-size:12px;color:var(--muted);font-weight:700">Negra en COM</span>
                 </div>
 
-                <div class="two-col-btns">
-                  <button type="button" onclick="setRedJack('voma')" id="btn-jack-voma" class="choice-btn center active-red">
+                <div class="scales-grid" style="margin-bottom:0">
+                  <button type="button" onclick="setRedJack('voma')" id="btn-jack-voma" class="quiz-opt-btn">
                     Borna VΩmA
                   </button>
-                  <button type="button" onclick="setRedJack('10a')" id="btn-jack-10a" class="choice-btn center">
+                  <button type="button" onclick="setRedJack('10a')" id="btn-jack-10a" class="quiz-opt-btn">
                     Borna 10A (Alta I)
                   </button>
                 </div>
@@ -2273,14 +511,14 @@
                   </h3>
                 </div>
 
-                <div class="stack-btns">
-                  <button type="button" onclick="setConnType('parallel')" id="btn-conn-parallel" class="choice-btn active">
+                <div class="quiz-options">
+                  <button type="button" onclick="setConnType('parallel')" id="btn-conn-parallel" class="quiz-opt-btn correct">
                     En Paralelo (Across component) — Para Voltaje
                   </button>
-                  <button type="button" onclick="setConnType('series')" id="btn-conn-series" class="choice-btn">
+                  <button type="button" onclick="setConnType('series')" id="btn-conn-series" class="quiz-opt-btn">
                     En Serie (In-line circuit) — Para Corriente
                   </button>
-                  <button type="button" onclick="setConnType('isolated')" id="btn-conn-isolated" class="choice-btn">
+                  <button type="button" onclick="setConnType('isolated')" id="btn-conn-isolated" class="quiz-opt-btn">
                     Componente Aislado (Sin energía) — Para Resistencia
                   </button>
                 </div>
@@ -2288,9 +526,9 @@
 
               <!-- Interruptor de Energía del Circuito -->
               <div class="card">
-                <div class="power-row">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
                   <div>
-                    <h4 style="margin:0 0 2px;font-size:15px">Energía del Circuito de Prueba</h4>
+                    <h3 style="margin:0 0 2px;font-size:15.5px">Energía del Circuito de Prueba</h3>
                     <p style="margin:0;font-size:12.5px;color:var(--muted)">Apágala antes de medir resistencia (Ω)</p>
                   </div>
                   <button type="button" onclick="toggleCircuitPower()" id="btn-circuit-power" class="btn small active">
@@ -2326,17 +564,17 @@
             </p>
           </div>
 
-          <div class="modes-grid">
+          <div class="math-grid">
             <!-- TARJETA 1: MEDIR VOLTAJE -->
-            <article class="card mode-card">
+            <article class="card wave-card">
               <div class="space-y-md">
-                <div class="mode-card-top">
-                  <span class="mode-pill">1. VOLTAJE (V⎓ / V~)</span>
+                <div class="wave-card-top">
+                  <span class="wave-tag">1. VOLTAJE (V⎓ / V~)</span>
                   <span style="font-size:12px;font-weight:700;color:var(--muted)">En Paralelo</span>
                 </div>
 
                 <!-- Diagrama SVG Paralelo -->
-                <svg viewBox="0 0 240 100" class="mode-svg">
+                <svg viewBox="0 0 240 100" class="wave-svg-preview" style="height:108px">
                   <rect x="25" y="25" width="38" height="50" rx="6" fill="none" stroke="#cee7e4" stroke-width="2" />
                   <text x="30" y="54" fill="#ffffff" font-size="9" font-family="sans-serif">Fuente</text>
                   <line x1="63" y1="35" x2="140" y2="35" stroke="#cee7e4" stroke-width="2" />
@@ -2348,7 +586,7 @@
                   <polyline points="140,65 195,65 195,66" fill="none" stroke="#cee7e4" stroke-width="2" />
                 </svg>
 
-                <ol class="mode-steps">
+                <ol style="margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:8px">
                   <li>Conecta el cable negro en <strong>COM</strong> y el rojo en <strong>VΩmA</strong>.</li>
                   <li>Gira el selector a <strong>V⎓</strong> (corriente directa) o <strong>V~</strong> (alterna) en una escala mayor al voltaje esperado.</li>
                   <li>Toca ambos extremos del componente (<strong>en paralelo</strong>) sin abrir el circuito y sin tocar las puntas metálicas.</li>
@@ -2361,15 +599,15 @@
             </article>
 
             <!-- TARJETA 2: MEDIR CORRIENTE -->
-            <article class="card mode-card">
+            <article class="card wave-card">
               <div class="space-y-md">
-                <div class="mode-card-top">
-                  <span class="mode-pill amber">2. CORRIENTE (A / mA)</span>
+                <div class="wave-card-top">
+                  <span class="wave-tag amber">2. CORRIENTE (A / mA)</span>
                   <span style="font-size:12px;font-weight:700;color:var(--muted)">En Serie</span>
                 </div>
 
                 <!-- Diagrama SVG Serie -->
-                <svg viewBox="0 0 240 100" class="mode-svg">
+                <svg viewBox="0 0 240 100" class="wave-svg-preview" style="height:108px">
                   <rect x="20" y="25" width="35" height="50" rx="6" fill="none" stroke="#cee7e4" stroke-width="2" />
                   <line x1="55" y1="35" x2="95" y2="35" stroke="#ff9c94" stroke-width="2" />
                   <circle cx="115" cy="35" r="15" fill="#091d26" stroke="#ffd29d" stroke-width="2" />
@@ -2379,10 +617,10 @@
                   <line x1="55" y1="65" x2="180" y2="65" stroke="#cee7e4" stroke-width="2" />
                 </svg>
 
-                <ol class="mode-steps">
+                <ol style="margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:8px">
                   <li>Coloca el selector en la <strong>escala más alta (10A)</strong> y conecta la punta roja en la borna <strong>10A</strong>.</li>
                   <li>Apaga el circuito, abre el camino conductor e intercala el multímetro (<strong>en serie</strong>) para que la corriente pase a través de él.</li>
-                  <li>Enciende el circuito y lee el valor. Solo baja a <code>mA</code> si la lectura es menor a 400 mA.</li>
+                  <li>Enciende el circuito y lee el valor. Solo baja a <code style="font-family:'Space Grotesk',monospace;font-weight:700">mA</code> si la lectura es menor a 400 mA.</li>
                 </ol>
               </div>
 
@@ -2392,15 +630,15 @@
             </article>
 
             <!-- TARJETA 3: MEDIR RESISTENCIA -->
-            <article class="card mode-card">
+            <article class="card wave-card">
               <div class="space-y-md">
-                <div class="mode-card-top">
-                  <span class="mode-pill">3. RESISTENCIA (Ω)</span>
+                <div class="wave-card-top">
+                  <span class="wave-tag">3. RESISTENCIA (Ω)</span>
                   <span style="font-size:12px;font-weight:700;color:var(--muted)">Sin Energía</span>
                 </div>
 
                 <!-- Diagrama SVG Resistor Aislado -->
-                <svg viewBox="0 0 240 100" class="mode-svg">
+                <svg viewBox="0 0 240 100" class="wave-svg-preview" style="height:108px">
                   <rect x="55" y="40" width="60" height="20" rx="4" fill="#1d4652" stroke="#82e3d2" stroke-width="2" />
                   <line x1="30" y1="50" x2="55" y2="50" stroke="#cee7e4" stroke-width="2" />
                   <line x1="115" y1="50" x2="140" y2="50" stroke="#cee7e4" stroke-width="2" />
@@ -2410,10 +648,10 @@
                   <polyline points="135,50 135,78 190,78 190,66" fill="none" stroke="#cee7e4" stroke-width="2" />
                 </svg>
 
-                <ol class="mode-steps">
+                <ol style="margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:8px">
                   <li><strong>Desconecta toda fuente de energía</strong> y retira al menos una pata del componente del circuito.</li>
                   <li>Conecta el cable negro en <strong>COM</strong> y el rojo en <strong>VΩmA</strong>, y selecciona la escala de <strong>Ω</strong>.</li>
-                  <li>Sujeta solo el plástico de las sondas y toca los dos terminales del resistor. Si muestra <code>OL</code>, sube la escala.</li>
+                  <li>Sujeta solo el plástico de las sondas y toca los dos terminales del resistor. Si muestra <code style="font-family:'Space Grotesk',monospace;font-weight:700">OL</code>, sube la escala.</li>
                 </ol>
               </div>
 
@@ -2504,7 +742,6 @@
               <span class="side-num">H</span>
               <div class="side-page-text">
                 <p class="side-page-title">Página de inicio</p>
-                <!-- <p class="side-page-file">index.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
@@ -2513,7 +750,6 @@
               <span class="side-num">01</span>
               <div class="side-page-text">
                 <p class="side-page-title">El multímetro - Medición de señales</p>
-                <!-- <p class="side-page-file">lab_multi_1.html</p> -->
               </div>
               <span class="side-arrow">●</span>
             </a>
@@ -2522,7 +758,6 @@
               <span class="side-num">02</span>
               <div class="side-page-text">
                 <p class="side-page-title">El osciloscopio - Visualizar señales</p>
-                <!-- <p class="side-page-file">lab_interact_osc_1.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
@@ -2531,7 +766,6 @@
               <span class="side-num">03</span>
               <div class="side-page-text">
                 <p class="side-page-title">Resistencias y código de colores</p>
-                <!-- <p class="side-page-file">lab_resist_1.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
@@ -2540,7 +774,6 @@
               <span class="side-num">04</span>
               <div class="side-page-text">
                 <p class="side-page-title">Capacitores, carga RC y reactancia</p>
-                <!-- <p class="side-page-file">SCR_1.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
@@ -2549,7 +782,6 @@
               <span class="side-num">05</span>
               <div class="side-page-text">
                 <p class="side-page-title">Bobinas, inductancia RL y reactancia</p>
-                <!-- <p class="side-page-file">basic_psd_1.html</p> -->
               </div>
               <span class="side-arrow">↗</span>
             </a>
@@ -2703,7 +935,7 @@
       const data = dmmAnatomyData[key];
       if (!data) return;
 
-      document.querySelectorAll('.dmm-zone').forEach(btn => btn.classList.remove('anatomy-zone-active'));
+      document.querySelectorAll('.anatomy-zone').forEach(btn => btn.classList.remove('anatomy-zone-active'));
       const active = document.getElementById('dmm-zone-' + key);
       if (active) active.classList.add('anatomy-zone-active');
 
@@ -2741,7 +973,7 @@
               </div>
               <div>
                 <h3 class="flip-en">${item.en}</h3>
-                <p class="flip-es">${item.es}</p>
+                <p class="flip-es" style="color:var(--orange)">${item.es}</p>
               </div>
               <div style="font-size:12px;color:var(--muted);font-weight:600">Ver definición →</div>
             </div>
@@ -2896,12 +1128,23 @@
       const vomaBtn = document.getElementById('btn-jack-voma');
       const jack10aBtn = document.getElementById('btn-jack-10a');
 
-      vomaBtn.className = 'choice-btn center' + (dmmState.redJack === 'voma' ? ' active-red' : '');
-      jack10aBtn.className = 'choice-btn center' + (dmmState.redJack === '10a' ? ' active-amber' : '');
+      vomaBtn.className = 'quiz-opt-btn' + (dmmState.redJack === 'voma' ? ' wrong' : '');
+      vomaBtn.style.textAlign = 'center';
+      jack10aBtn.className = 'quiz-opt-btn' + (dmmState.redJack === '10a' ? ' correct' : '');
+      jack10aBtn.style.textAlign = 'center';
+      if (dmmState.redJack === '10a') {
+        jack10aBtn.style.background = 'var(--pale)';
+        jack10aBtn.style.borderColor = 'var(--orange)';
+        jack10aBtn.style.color = 'var(--orange)';
+      } else {
+        jack10aBtn.style.background = '';
+        jack10aBtn.style.borderColor = '';
+        jack10aBtn.style.color = '';
+      }
 
       ['parallel', 'series', 'isolated'].forEach(c => {
         const btn = document.getElementById('btn-conn-' + c);
-        btn.className = 'choice-btn' + (dmmState.connType === c ? ' active' : '');
+        btn.className = 'quiz-opt-btn' + (dmmState.connType === c ? ' correct' : '');
       });
 
       const pBtn = document.getElementById('btn-circuit-power');
@@ -3108,21 +1351,21 @@
       const fbTitleEl = document.getElementById('dmm-feedback-title');
       const diagTag = document.getElementById('diagram-status-tag');
 
-      valEl.className = 'lcd-value';
       fbBox.className = 'callout';
-      diagTag.className = '';
 
       if (statusLevel === 'ok') {
+        valEl.style.color = 'var(--mint-bright)';
+        diagTag.style.color = 'var(--mint-bright)';
         diagTag.textContent = 'Conexión Válida';
       } else if (statusLevel === 'warn') {
-        valEl.classList.add('warn');
+        valEl.style.color = '#ffd29d';
         fbBox.classList.add('warning');
-        diagTag.classList.add('warn');
+        diagTag.style.color = '#ffd29d';
         diagTag.textContent = 'Revisar Ajuste';
       } else {
-        valEl.classList.add('danger');
+        valEl.style.color = '#ff9c94';
         fbBox.classList.add('danger');
-        diagTag.classList.add('danger');
+        diagTag.style.color = '#ff9c94';
         diagTag.textContent = '¡Alerta de Seguridad!';
       }
 

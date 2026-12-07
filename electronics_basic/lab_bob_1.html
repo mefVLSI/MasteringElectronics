@@ -1,0 +1,3860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>InductoLab — Aprende a Leer, Energizar y Usar Bobinas e Inductores</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía que lab_resist_1.html y lab_cap_1.html) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado (compartido con index.html, lab_resist_1.html y lab_cap_1.html) antes del renderizado
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    :root {
+      /* TEMA CLARO (Misma paleta base de lab_resist_1.html y lab_cap_1.html) */
+      --navy: #102c39;
+      --navy-panel: #1d4652;
+      --teal: #087d79;
+      --teal-dark: #075e5c;
+      --mint: #e5f5f0;
+      --mint-bright: #82e3d2;
+      --cream: #f7f8f3;
+      --white: #ffffff;
+      --line: #c9d9d8;
+      --text: #17323b;
+      --muted: #465f67;
+      --orange: #b85717;
+      --pale: #fff2df;
+
+      /* Variables auxiliares de superficies, textos y componentes */
+      --top-bg: #102c39;
+      --top-border: #234958;
+      --hero-bg: #102c39;
+      --hero-panel: #1d4652;
+      --hero-panel-border: #44717a;
+      --heading-color: #102c39;
+      --link-color: #075f64;
+      --btn-text: #075b59;
+      --tag-text: #075f5d;
+      --tag-border: #b5dfd5;
+      --tag-amber-border: #f0cfa4;
+      --math-box-bg: #edf6f3;
+      --slider-track: #d5e4e2;
+      --input-border: #718f91;
+      --callout-warn-text: #5c2d0c;
+      --callout-danger-bg: #fdeceb;
+      --callout-danger-border: #b42318;
+      --callout-danger-text: #7a1c15;
+      --card-shadow: 0 5px 24px #153b3b08;
+      --table-stripe: #f1f8f6;
+    }
+
+    /* TEMA OSCURO (Misma paleta oscura de lab_resist_1.html y lab_cap_1.html) */
+    html[data-theme="dark"] {
+      --navy: #e6f4f1;
+      --navy-panel: #10222b;
+      --teal: #17b89c;
+      --teal-dark: #119881;
+      --mint: #16343d;
+      --mint-bright: #82e3d2;
+      --cream: #0a1419;
+      --white: #102129;
+      --line: #213c47;
+      --text: #d7e7e6;
+      --muted: #8faab0;
+      --orange: #f4a261;
+      --pale: #2c2115;
+
+      --top-bg: #070f13;
+      --top-border: #1b323c;
+      --hero-bg: #081217;
+      --hero-panel: #10222b;
+      --hero-panel-border: #254654;
+      --heading-color: #eef8f6;
+      --link-color: #6ee7d4;
+      --btn-text: #7beadd;
+      --tag-text: #82e3d2;
+      --tag-border: #265459;
+      --tag-amber-border: #5c3d22;
+      --math-box-bg: #0d1d24;
+      --slider-track: #1f3c47;
+      --input-border: #2c515f;
+      --callout-warn-text: #ffd6a5;
+      --callout-danger-bg: #2f1415;
+      --callout-danger-border: #f87171;
+      --callout-danger-text: #fecaca;
+      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --table-stripe: #132832;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body,
+    button,
+    input,
+    select {
+      font-family: "DM Sans", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button,
+    input,
+    select {
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: var(--link-color);
+    }
+
+    :focus-visible {
+      outline: 3px solid #e17622;
+      outline-offset: 3px;
+    }
+
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--white);
+      color: var(--heading-color);
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      z-index: 100;
+    }
+
+    .skip:focus {
+      left: 8px;
+    }
+
+    /* ==================== BARRA SUPERIOR FIJA ==================== */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background: var(--top-bg);
+      color: #ffffff;
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--top-border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #1d4652;
+      border: 1px solid #44717a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mint-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font: 700 20px/1.15 "Space Grotesk", sans-serif;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .brand span {
+      color: var(--mint-bright);
+    }
+
+    .bilingual-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #85d9cc;
+      color: #d8fff4;
+      background: rgba(29, 70, 82, 0.7);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: #cee7e4;
+    }
+
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #d8fff4;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid #85d9cc;
+      background: rgba(29, 70, 82, 0.8);
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--teal);
+      border-color: #82e3d2;
+      color: #06181c;
+    }
+
+    .theme-toggle-btn svg {
+      flex-shrink: 0;
+    }
+
+    .mobile-score-badge {
+      display: none;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--pale);
+      color: var(--orange);
+      border: 1px solid var(--tag-amber-border);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #44717a;
+      background: #1d4652;
+      color: #ffffff;
+    }
+
+    .mobile-menu-btn:hover {
+      background: var(--teal);
+    }
+
+    /* Pestañas de navegación de InductoLab */
+    .tab-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid #44717a;
+      background: rgba(29, 70, 82, 0.55);
+      color: #d3e6e5;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: #1d4652;
+      color: #ffffff;
+      border-color: #85d9cc;
+    }
+
+    .nav-tab.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--mint-bright);
+    }
+
+    html[data-theme="dark"] .nav-tab.active {
+      color: #05181c;
+    }
+
+    .nav-tab-num {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11.5px;
+      opacity: 0.85;
+    }
+
+    /* ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== */
+    .layout-wrapper {
+      flex: 1;
+      display: flex;
+      width: 100%;
+    }
+
+    main {
+      flex: 1;
+      min-width: 0;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 26px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 44px;
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: "Space Grotesk", sans-serif;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+    }
+
+    h1 {
+      font-size: clamp(32px, 4.4vw, 52px);
+      margin: 12px 0 16px;
+      color: #ffffff;
+    }
+
+    h2 {
+      font-size: clamp(25px, 3.2vw, 36px);
+      margin: 4px 0 6px;
+      color: var(--heading-color);
+    }
+
+    h3 {
+      font-size: 20px;
+      margin: 0 0 8px;
+      color: var(--heading-color);
+    }
+
+    .num {
+      color: var(--teal);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      display: block;
+    }
+
+    .muted-sub {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.72em;
+    }
+
+    .section-view {
+      animation: fadeSlideIn 0.3s ease-out;
+    }
+
+    .section-view.hidden {
+      display: none;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .space-y-lg > * + * {
+      margin-top: 34px;
+    }
+
+    .space-y-md > * + * {
+      margin-top: 20px;
+    }
+
+    /* ==================== HERO DE SECCIÓN 1 ==================== */
+    .hero-box {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border: 1px solid var(--top-border);
+      border-radius: 24px;
+      padding: 36px 34px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #85d9cc;
+      color: #d8fff4;
+      border-radius: 30px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint-bright);
+    }
+
+    .hero-box h1 span {
+      color: var(--mint-bright);
+    }
+
+    .hero-box p {
+      color: #d3e6e5;
+      font-size: 16.5px;
+      margin: 0 0 20px;
+    }
+
+    .hero-box p strong {
+      color: #ffffff;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-analogies {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .analogy-card {
+      background: var(--hero-panel);
+      border: 1px solid var(--hero-panel-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .analogy-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(16, 44, 57, 0.75);
+      border: 1px solid #85d9cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .analogy-card h3 {
+      color: #ffffff;
+      font-size: 15.5px;
+      margin: 0 0 4px;
+    }
+
+    .analogy-card p {
+      color: #cee7e4;
+      font-size: 13px;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* ==================== TARJETAS, BOTONES Y PANELES ==================== */
+    .card,
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn {
+      border: 1px solid var(--teal);
+      background: var(--white);
+      color: var(--btn-text);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover,
+    .btn.active {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .btn:hover,
+    html[data-theme="dark"] .btn.active {
+      color: #05181c;
+    }
+
+    .btn.primary {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .btn.primary {
+      color: #05181c;
+    }
+
+    .btn.primary:hover {
+      background: var(--teal-dark);
+      border-color: var(--teal-dark);
+    }
+
+    .btn.dark {
+      background: #102c39;
+      border-color: #2c5563;
+      color: #ffffff;
+    }
+
+    .btn.dark:hover {
+      background: #1d4652;
+      border-color: #82e3d2;
+      color: #ffffff;
+    }
+
+    .btn.small {
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+
+    .callout {
+      background: var(--mint);
+      border-left: 5px solid var(--teal);
+      padding: 14px 18px;
+      border-radius: 0 12px 12px 0;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .callout.warning {
+      background: var(--pale);
+      border-left-color: var(--orange);
+      color: var(--callout-warn-text);
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header-row p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ==================== EJEMPLOS PRÁCTICOS DE UTILIDAD ==================== */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .app-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .app-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--mint);
+      border: 1px solid var(--tag-border);
+      color: var(--teal);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      color: var(--teal);
+    }
+
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .symbol-diagram-box {
+      background: #0b222b;
+      border: 1px solid #35606e;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ==================== SECCIÓN 2: DECODIFICADOR INTERACTIVO DE BOBINAS ==================== */
+    .decoder-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .ind-stage-card {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border: 1px solid #2c5563;
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .stage-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .ind-mode-switch {
+      display: inline-flex;
+      background: rgba(10, 25, 33, 0.75);
+      border: 1px solid #44717a;
+      border-radius: 10px;
+      padding: 3px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #cee7e4;
+      font-weight: 700;
+      font-size: 12.5px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .mode-btn.active {
+      color: #05181c;
+    }
+
+    .ind-svg-wrap {
+      background: #091d26;
+      border: 2px solid #44717a;
+      border-radius: 16px;
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 245px;
+    }
+
+    .ind-legend-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #cee7e4;
+    }
+
+    .band-chip-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(29, 70, 82, 0.8);
+      border: 1px solid #44717a;
+      font-weight: 600;
+    }
+
+    .color-dot-mini {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      display: inline-block;
+    }
+
+    .math-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .math-box {
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .math-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .math-formula {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .math-result {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-top: 4px;
+    }
+
+    .math-result.orange {
+      color: var(--orange);
+    }
+
+    .control-group-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--heading-color);
+    }
+
+    .control-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .lab-select,
+    .lab-input {
+      width: 100%;
+      background: var(--cream);
+      border: 1px solid var(--input-border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--heading-color);
+    }
+
+    /* ==================== TABLA DE CÓDIGOS DE BOBINAS ==================== */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+    }
+
+    .color-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+      background: var(--white);
+    }
+
+    .color-table th {
+      background: #102c39;
+      color: #ffffff;
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      padding: 12px 14px;
+      white-space: nowrap;
+      border-bottom: 2px solid #234958;
+    }
+
+    .color-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    .color-table tbody tr:nth-child(even) {
+      background: var(--table-stripe);
+    }
+
+    .color-table tbody tr:hover {
+      background: var(--mint);
+    }
+
+    .swatch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .swatch-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* ==================== LABORATORIOS INTERACTIVOS (ENERGIZACIÓN RL Y REACTANCIA XL) ==================== */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .scope-stage {
+      background: #081820;
+      border: 2px solid #35606e;
+      border-radius: 20px;
+      padding: 18px;
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .scope-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .scope-canvas-wrap {
+      width: 100%;
+      background: #06131a;
+      border: 1px solid #254854;
+      border-radius: 14px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    canvas.lab-canvas {
+      width: 100%;
+      height: 310px;
+      display: block;
+    }
+
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--cream);
+      border: 1px solid var(--line);
+    }
+
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--heading-color);
+    }
+
+    .slider-val-badge {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--teal);
+      background: var(--mint);
+      padding: 2px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--tag-border);
+    }
+
+    input[type="range"].lab-slider {
+      width: 100%;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    .tau-milestones {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .tau-pill-card {
+      background: rgba(16, 44, 57, 0.85);
+      border: 1px solid #35606e;
+      border-radius: 10px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .tau-pill-card strong {
+      display: block;
+      font-family: "Space Grotesk", sans-serif;
+      color: var(--mint-bright);
+      font-size: 13px;
+    }
+
+    .tau-pill-card span {
+      display: block;
+      font-size: 11px;
+      color: #cee7e4;
+    }
+
+    /* ==================== EJEMPLOS RESUELTOS Y EJERCICIOS ==================== */
+    .examples-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .example-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .example-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wave-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 30px;
+      background: var(--mint);
+      color: var(--tag-text);
+      border: 1px solid var(--tag-border);
+    }
+
+    .wave-tag.amber {
+      background: var(--pale);
+      color: var(--orange);
+      border-color: var(--tag-amber-border);
+    }
+
+    .mini-ind-box {
+      background: #0b222b;
+      border: 1px solid #35606e;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .step-breakdown {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+    }
+
+    .step-breakdown li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .score-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 15px;
+      border-radius: 10px;
+      background: var(--pale);
+      color: var(--orange);
+      border: 1px solid var(--tag-amber-border);
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .quiz-item-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .quiz-q-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--heading-color);
+      margin: 0;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--cream);
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--teal);
+      background: var(--mint);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--mint);
+      border-color: var(--teal);
+      color: var(--tag-text);
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--callout-danger-bg);
+      border-color: var(--callout-danger-border);
+      color: var(--callout-danger-text);
+    }
+
+    .quiz-opt-btn.dimmed {
+      opacity: 0.6;
+    }
+
+    .quiz-feedback {
+      font-size: 12.5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .section-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 10px;
+    }
+
+    /* ==================== BARRA INFERIOR PARA VOLVER A INDEX.HTML ==================== */
+    .back-home-bar {
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .back-home-bar p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* ==================== PANEL LATERAL DERECHO ==================== */
+    .side-panel {
+      width: 290px;
+      flex-shrink: 0;
+      background: var(--white);
+      border-left: 1px solid var(--line);
+      position: sticky;
+      top: 71px;
+      height: calc(100vh - 71px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .side-panel-inner {
+      padding: 20px 16px;
+    }
+
+    .side-mobile-head {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+      color: var(--heading-color);
+    }
+
+    .side-group {
+      margin-bottom: 22px;
+    }
+
+    .side-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 8px;
+    }
+
+    .side-group-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--teal);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .side-group-head .side-group-title {
+      margin-bottom: 0;
+    }
+
+    .side-page-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-page-link {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--cream);
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .side-page-link:hover {
+      background: var(--mint);
+      border-color: var(--teal);
+    }
+
+    .side-page-link.current {
+      background: var(--mint);
+      border-color: var(--teal);
+    }
+
+    .side-num {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      background: #102c39;
+      color: var(--mint-bright);
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .side-page-link.current .side-num {
+      background: var(--teal);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .side-page-link.current .side-num {
+      color: #05181c;
+    }
+
+    .side-page-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .side-page-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--heading-color);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-page-file {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin: 1px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .side-arrow {
+      font-size: 12px;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .side-sec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .side-sec-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .side-sec-link:hover,
+    .side-sec-link.active-sec {
+      background: var(--mint);
+      color: var(--heading-color);
+      font-weight: 700;
+    }
+
+    .side-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .side-dot.amber {
+      background: var(--orange);
+    }
+
+    .side-dot.navy {
+      background: var(--heading-color);
+    }
+
+    .side-panel-footer {
+      padding: 14px 18px;
+      border-top: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 700;
+      background: var(--cream);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .side-panel-footer a {
+      text-decoration: none;
+      color: var(--link-color);
+    }
+
+    .side-panel-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 20, 26, 0.65);
+      z-index: 40;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* ==================== RESPONSIVO ==================== */
+    @media (max-width: 1024px) {
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .side-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        height: 100vh;
+        z-index: 60;
+        transform: translateX(100%);
+        transition: transform 0.25s ease-out;
+        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.35);
+      }
+
+      .side-panel.open {
+        transform: translateX(0);
+      }
+
+      .side-mobile-head {
+        display: flex;
+      }
+
+      .decoder-layout,
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .apps-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .mobile-score-badge {
+        display: inline-block;
+      }
+
+      .hero-box,
+      .apps-grid,
+      .concepts-grid,
+      .examples-grid,
+      .quiz-grid,
+      .math-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tau-milestones {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .hero-box {
+        padding: 26px 20px;
+      }
+
+      main {
+        padding: 20px 18px 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al laboratorio</a>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Ícono SVG de bobina / inductor eléctrico -->
+          <svg width="28" height="24" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round">
+            <path d="M 2 14 L 6 14 A 3.3 4.5 0 0 1 12.6 14 A 3.3 4.5 0 0 1 19.2 14 A 3.3 4.5 0 0 1 25.8 14 L 30 14" />
+            <line x1="6" y1="6.5" x2="26" y2="6.5" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <span class="brand">Inducto<span>Lab</span></span>
+            <span class="bilingual-pill">Bilingüe ES / EN</span>
+          </div>
+          <p class="brand-sub">Guía Interactiva de Bobinas e Inductores, Lectura de Valores, Energización RL (τ), Reactancia (XL) y Ondas No Senoidales</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/6</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('conceptos')" id="tab-conceptos" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Conceptos y Utilidad</span>
+        </button>
+        <button type="button" onclick="switchSection('lectura')" id="tab-lectura" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Lectura y Ejercicios</span>
+        </button>
+        <button type="button" onclick="switchSection('energizacion-rl')" id="tab-energizacion-rl" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Energización DC y Constante τ</span>
+        </button>
+        <button type="button" onclick="switchSection('reactancia-xl')" id="tab-reactancia-xl" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Reactancia XL y Desfase AC</span>
+        </button>
+        <button type="button" onclick="switchSection('ondas-rl')" id="tab-ondas-rl" class="nav-tab">
+          <span class="nav-tab-num">05</span>
+          <span>Ondas Cuadrada y Triangular</span>
+        </button>
+      </nav>
+
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle-btn"
+        onclick="toggleTheme()"
+        aria-label="Cambiar entre tema claro y tema oscuro"
+        title="Cambiar tema de color"
+      >
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        onclick="toggleSidebar()"
+        aria-label="Abrir panel de navegación del sitio"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo oscuro para menú móvil -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== -->
+  <div class="layout-wrapper">
+
+    <main id="main">
+      <div>
+
+        <!-- =======================================================================
+             SECCIÓN 1: CONCEPTOS BÁSICOS Y UTILIDAD PRÁCTICA
+        ======================================================================== -->
+        <section id="section-conceptos" class="section-view space-y-lg">
+          <!-- Hero -->
+          <div class="hero-box">
+            <div>
+              <span class="pill">
+                <span class="pill-dot"></span>
+                Almacenamiento de Energía en Campo Magnético • Henrios (H)
+              </span>
+              <h1>
+                Domina el comportamiento de las <span>bobinas e inductores</span> en DC y AC
+              </h1>
+              <p>
+                La <strong>bobina o inductor (Inductor / Coil)</strong> almacena energía eléctrica en forma de campo magnético y se opone a los cambios bruscos de corriente. Aprende a <strong>leer su valor impreso</strong> (inductores axiales con bandas de colores y bobinas de núcleo de ferrita/SMD con código numérico), analiza su <strong>curva de energización RL (τ = L/R)</strong> y experimenta con el <strong>atraso de 90° de la corriente respecto al voltaje</strong> en corriente alterna.
+              </p>
+              <div class="hero-actions">
+                <button type="button" onclick="switchSection('lectura')" class="btn primary">
+                  <span>Decodificador de Bobinas</span>
+                  <span>→</span>
+                </button>
+                <button type="button" onclick="switchSection('energizacion-rl')" class="btn">
+                  Simulador Curva RL (τ = L/R)
+                </button>
+                <button type="button" onclick="switchSection('reactancia-xl')" class="btn">
+                  Lab Reactancia XL y Desfase AC
+                </button>
+              </div>
+            </div>
+
+            <!-- Analogías rápidas -->
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon">🎡</div>
+                <div>
+                  <h3>Como una rueda pesada de inercia (Flywheel)</h3>
+                  <p>
+                    Cuesta trabajo ponerla a girar desde cero (frena subidas bruscas de corriente), pero una vez que gira con fuerza, tiende a seguir girando e impulsa la corriente aunque intentes cortarla de golpe.
+                  </p>
+                </div>
+              </div>
+
+              <div class="analogy-card">
+                <div class="analogy-icon">🧲</div>
+                <div>
+                  <h3>Deja pasar DC y frena señales AC de alta frecuencia</h3>
+                  <p>
+                    En corriente continua estable (DC), se comporta casi como un cable conductor (cortocircuito). En corriente alterna (AC), cuanto mayor es la frecuencia, mayor es su oposición (reactancia XL).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Conceptos Fundamentales y Simbología -->
+          <div id="bloque-fundamentos">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Bases Teóricas</span>
+                <h2>
+                  ¿Qué es una Bobina o Inductor y Cómo Funciona?
+                </h2>
+              </div>
+              <p>
+                Unidad de medida: <strong>Henrio (H)</strong> • Submúltiplos: <strong>mH, µH, nH</strong>
+              </p>
+            </div>
+
+            <div class="concepts-grid">
+              <div class="card">
+                <h3>1. Estructura física, Inductancia y Submúltiplos</h3>
+                <p style="margin:0 0 12px;font-size:14.5px">
+                  Consiste en un <strong>conductor enrollado en espiras</strong> alrededor de un núcleo (aire, ferrita o hierro laminado). Al circular corriente, genera un <strong>flujo magnético (Φ)</strong>; si la corriente cambia, induce una fuerza contraelectromotriz (Ley de Faraday-Lenz) que se opone a esa variación.
+                </p>
+                <div class="callout">
+                  <strong>Fórmula fundamental:</strong> <code>VL = L · (dI / dt)</code> &nbsp;|&nbsp; <code>Φ = L · I</code><br />
+                  <strong>Conversiones clave:</strong> <code>1 H = 1,000 mH = 1,000,000 µH</code> &nbsp;|&nbsp; <code>1 µH = 1,000 nH</code>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>2. Simbología: Núcleo de Aire vs. Núcleo de Ferrita / Hierro</h3>
+                <p style="margin:0 0 8px;font-size:14.5px">
+                  El material del núcleo multiplica la inductancia <strong>L</strong>: el <strong>núcleo de aire</strong> se usa en radiofrecuencia (RF) de alta frecuencia, mientras que los núcleos de <strong>ferrita o hierro</strong> concentran el campo magnético para obtener inductancias mayores en menor tamaño.
+                </p>
+                <div class="symbol-diagram-box">
+                  <div style="text-align:center">
+                    <svg width="155" height="54" viewBox="0 0 155 54">
+                      <path d="M 14 34 L 36 34 A 10 13 0 0 1 56 34 A 10 13 0 0 1 76 34 A 10 13 0 0 1 96 34 A 10 13 0 0 1 116 34 L 140 34" fill="none" stroke="#82e3d2" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                    <div style="font-size:11.5px;color:#d8fff4;font-weight:700">Núcleo de Aire (Alta frecuencia / RF)</div>
+                  </div>
+                  <div style="text-align:center">
+                    <svg width="155" height="54" viewBox="0 0 155 54">
+                      <line x1="36" y1="12" x2="116" y2="12" stroke="#ffd29d" stroke-width="2.2"/>
+                      <line x1="36" y1="17" x2="116" y2="17" stroke="#ffd29d" stroke-width="2.2"/>
+                      <path d="M 14 36 L 36 36 A 10 13 0 0 1 56 36 A 10 13 0 0 1 76 36 A 10 13 0 0 1 96 36 A 10 13 0 0 1 116 36 L 140 36" fill="none" stroke="#ffd29d" stroke-width="2.6" stroke-linecap="round"/>
+                    </svg>
+                    <div style="font-size:11.5px;color:#ffd29d;font-weight:700">Núcleo de Hierro / Ferrita (Potencia / Filtros)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Utilidad y Ejemplos Prácticos -->
+          <div id="bloque-utilidad">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Aplicaciones en el Mundo Real</span>
+                <h2>
+                  ¿Para qué Sirven las Bobinas e Inductores? (Ejemplos Prácticos)
+                </h2>
+              </div>
+              <p>
+                6 usos esenciales en fuentes conmutadas, filtros EMI, telecomunicaciones y transformadores
+              </p>
+            </div>
+
+            <div class="apps-grid">
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">⚡</div>
+                  <h3 style="margin-top:12px">1. Convertidores DC-DC (Buck y Boost)</h3>
+                  <p style="margin:0;font-size:14px">
+                    En cargadores modernos y placas madre, una bobina de potencia almacena energía magnética cuando un transistor MOSFET conduce y la libera hacia la carga cuando se apaga, permitiendo elevar (Boost) o reducir (Buck) voltaje con eficiencia superior al 90%.
+                  </p>
+                </div>
+                <span class="formula-pill">Ejemplo: Inductor toroidale o SMD de 10 µH – 47 µH / 3 A</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">🔇</div>
+                  <h3 style="margin-top:12px">2. Filtros Choke y Supresión de Ruido EMI</h3>
+                  <p style="margin:0;font-size:14px">
+                    En cables USB, fuentes ATX y entradas de red eléctrica se colocan inductores de choque (chokes) o núcleos de ferrita para bloquear interferencias electromagnéticas de alta frecuencia sin afectar la corriente continua o de 60 Hz.
+                  </p>
+                </div>
+                <span class="formula-pill">Ejemplo: Choke de modo común o axial de 100 µH – 1 mH</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">📻</div>
+                  <h3 style="margin-top:12px">3. Sintonizadores de Radio y Circuitos Resonantes LC</h3>
+                  <p style="margin:0;font-size:14px">
+                    Combinada con un capacitor variable, una bobina forma un tanque resonante LC que selecciona una emisora específica (AM, FM, Wi-Fi o RFID) rechazando todas las demás frecuencias del espectro.
+                  </p>
+                </div>
+                <span class="formula-pill">Frecuencia de resonancia: f₀ = 1 / (2 · π · √(L · C))</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">🔊</div>
+                  <h3 style="margin-top:12px">4. Filtros Crossover para Altavoces Graves (Woofer)</h3>
+                  <p style="margin:0;font-size:14px">
+                    Conectada en serie con un parlante de graves (woofer), la bobina deja pasar libremente los sonidos bajos (baja frecuencia) y bloquea los agudos (alta frecuencia), protegiendo el altavoz y mejorando la fidelidad.
+                  </p>
+                </div>
+                <span class="formula-pill">Ejemplo: Bobina núcleo de aire de 1.5 mH – 4.7 mH en serie</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">🔌</div>
+                  <h3 style="margin-top:12px">5. Transformadores e Inducción Magnética</h3>
+                  <p style="margin:0;font-size:14px">
+                    Al acoplar dos bobinas (devanado primario y secundario) sobre un mismo núcleo magnético, se transfiere energía sin contacto físico para reducir 120/240 VAC a bajo voltaje o cargar teléfonos inalámbricamente (estándar Qi).
+                  </p>
+                </div>
+                <span class="formula-pill">Relación de transformación: Vp / Vs = Np / Ns</span>
+              </article>
+
+              <article class="card app-card">
+                <div>
+                  <div class="app-icon-badge">🧲</div>
+                  <h3 style="margin-top:12px">6. Relés, Solenoides y Motores Eléctricos</h3>
+                  <p style="margin:0;font-size:14px">
+                    Cuando la corriente atraviesa una bobina enrollada alrededor de un émbolo metálico, genera un campo magnético capaz de accionar interruptores mecánicos (relés), electroválvulas o hacer girar el rotor de un motor.
+                  </p>
+                </div>
+                <span class="formula-pill">Energía magnética almacenada: E = ½ · L · I²</span>
+              </article>
+            </div>
+          </div>
+
+          <div class="section-nav-footer" style="justify-content:flex-end">
+            <button type="button" onclick="switchSection('lectura')" class="btn primary">
+              <span>Siguiente: Cómo Leer Valores de Bobinas e Inductores</span>
+              <span>→</span>
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 2: CÓMO LEER EL VALOR DE LA BOBINA, EJEMPLOS Y EJERCICIOS
+        ======================================================================== -->
+        <section id="section-lectura" class="section-view hidden space-y-lg">
+          <!-- Parte A: Decodificador Interactivo -->
+          <div>
+            <div class="section-header-row">
+              <div>
+                <span class="num">Código de Colores y Código Numérico</span>
+                <h2>
+                  Decodificador Interactivo de Bobinas e Inductores
+                </h2>
+                <p>
+                  Elige entre <strong>Inductor Axial con Bandas de Colores</strong> (expresado en microhenrios <strong>µH</strong>) o <strong>Inductor de Potencia / SMD</strong> (código de 3 dígitos o notación con letra <code>R</code>).
+                </p>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span style="font-size:12.5px;font-weight:700;color:var(--muted)">Presets rápidos:</span>
+                <button type="button" onclick="applyIndPreset('axial', {b1: 'brown', b2: 'black', mult: 'brown', tol: 'gold'})" class="btn small">
+                  Axial 100 µH ±5%
+                </button>
+                <button type="button" onclick="applyIndPreset('axial', {b1: 'yellow', b2: 'violet', mult: 'black', tol: 'silver'})" class="btn small">
+                  Axial 47 µH ±10%
+                </button>
+                <button type="button" onclick="applyIndPreset('smd', {code: '470', tol: 'K'})" class="btn small">
+                  Núcleo "470" (47 µH)
+                </button>
+                <button type="button" onclick="applyIndPreset('smd', {code: '4R7', tol: 'M'})" class="btn small">
+                  Núcleo "4R7" (4.7 µH)
+                </button>
+              </div>
+            </div>
+
+            <div class="decoder-layout">
+              <!-- COLUMNA IZQUIERDA: VISUALIZACIÓN DEL INDUCTOR + RESULTADOS -->
+              <div class="space-y-md">
+                <div class="ind-stage-card">
+                  <div class="stage-top-bar">
+                    <div class="ind-mode-switch" role="group" aria-label="Tipo de inductor a leer">
+                      <button type="button" id="ind-mode-axial-btn" class="mode-btn active" onclick="setIndDecoderMode('axial')">
+                        Inductor Axial (4 Bandas de Color)
+                      </button>
+                      <button type="button" id="ind-mode-smd-btn" class="mode-btn" onclick="setIndDecoderMode('smd')">
+                        Inductor Núcleo / SMD (Código Impreso)
+                      </button>
+                    </div>
+
+                    <span id="ind-stage-badge" style="color:var(--mint-bright)">
+                      Unidad base: Microhenrios (µH) • Cuerpo verde/crema axial
+                    </span>
+                  </div>
+
+                  <!-- Dibujo SVG dinámico de la bobina seleccionada -->
+                  <div class="ind-svg-wrap" id="ind-svg-container">
+                    <!-- Renderizado dinámicamente por JS -->
+                  </div>
+
+                  <div id="ind-legend-strip" class="ind-legend-strip">
+                    <!-- Resumen de partes leídas -->
+                  </div>
+                </div>
+
+                <!-- Cajas de Resultado Numérico y Conversiones -->
+                <div class="card">
+                  <h3 style="margin-bottom:4px">
+                    Lectura e Interpretación Completa <span class="muted-sub">(Equivalencias)</span>
+                  </h3>
+                  <p id="ind-calc-explanation" style="margin:0 0 14px;font-size:13.5px;color:var(--muted)">
+                    Desglose paso a paso del código de colores o inscripción sobre la bobina
+                  </p>
+
+                  <div class="math-grid">
+                    <div class="math-box">
+                      <div class="math-label">1. Microhenrios (µH)</div>
+                      <div class="math-formula">1 µH = 10⁻⁶ H (Unidad estándar)</div>
+                      <div class="math-result" id="ind-res-uh">100 µH</div>
+                    </div>
+
+                    <div class="math-box">
+                      <div class="math-label">2. Milihenrios (mH)</div>
+                      <div class="math-formula">1 mH = 1,000 µH = 10⁻³ H</div>
+                      <div class="math-result" id="ind-res-mh">0.1 mH</div>
+                    </div>
+
+                    <div class="math-box">
+                      <div class="math-label">3. Nanohenrios / Tolerancia</div>
+                      <div class="math-formula" id="ind-res-third-sub">1 µH = 1,000 nH</div>
+                      <div class="math-result orange" id="ind-res-third-val">100,000 nH (±5%)</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- COLUMNA DERECHA: CONTROLES DE LECTURA -->
+              <div class="card">
+                <h3 style="margin-bottom:6px" id="ind-controls-title">Configura las 4 Bandas del Inductor Axial</h3>
+                <p style="margin:0 0 14px;font-size:13px;color:var(--muted)" id="ind-controls-desc">
+                  Los inductores axiales moldeados usan el mismo código de colores que las resistencias, pero el resultado base siempre se expresa en <strong>microhenrios (µH)</strong>.
+                </p>
+
+                <!-- Controles modo Axial 4 Bandas -->
+                <div id="controls-axial" class="control-group-stack">
+                  <div class="control-row">
+                    <div class="control-label">
+                      <span>1ra Banda (1er Dígito)</span>
+                      <span class="control-hint">Primera cifra significativa</span>
+                    </div>
+                    <select id="ax-b1-select" class="lab-select" onchange="updateIndDecoder()">
+                      <option value="brown" selected>Marrón / Café (1)</option>
+                      <option value="red">Rojo (2)</option>
+                      <option value="orange">Naranja (3)</option>
+                      <option value="yellow">Amarillo (4)</option>
+                      <option value="green">Verde (5)</option>
+                      <option value="blue">Azul (6)</option>
+                      <option value="violet">Violeta (7)</option>
+                      <option value="grey">Gris (8)</option>
+                      <option value="white">Blanco (9)</option>
+                    </select>
+                  </div>
+
+                  <div class="control-row">
+                    <div class="control-label">
+                      <span>2da Banda (2do Dígito)</span>
+                      <span class="control-hint">Segunda cifra significativa</span>
+                    </div>
+                    <select id="ax-b2-select" class="lab-select" onchange="updateIndDecoder()">
+                      <option value="black" selected>Negro (0)</option>
+                      <option value="brown">Marrón / Café (1)</option>
+                      <option value="red">Rojo (2)</option>
+                      <option value="orange">Naranja (3)</option>
+                      <option value="yellow">Amarillo (4)</option>
+                      <option value="green">Verde (5)</option>
+                      <option value="blue">Azul (6)</option>
+                      <option value="violet">Violeta (7)</option>
+                      <option value="grey">Gris (8)</option>
+                      <option value="white">Blanco (9)</option>
+                    </select>
+                  </div>
+
+                  <div class="control-row">
+                    <div class="control-label">
+                      <span>3ra Banda (Multiplicador en µH)</span>
+                      <span class="control-hint">Factor aplicado a las 2 cifras</span>
+                    </div>
+                    <select id="ax-mult-select" class="lab-select" onchange="updateIndDecoder()">
+                      <option value="silver">Plata (× 0.01 µH)</option>
+                      <option value="gold">Dorado (× 0.1 µH)</option>
+                      <option value="black">Negro (× 1 µH)</option>
+                      <option value="brown" selected>Marrón / Café (× 10 µH)</option>
+                      <option value="red">Rojo (× 100 µH)</option>
+                      <option value="orange">Naranja (× 1,000 µH = 1 mH)</option>
+                      <option value="yellow">Amarillo (× 10,000 µH = 10 mH)</option>
+                    </select>
+                  </div>
+
+                  <div class="control-row">
+                    <div class="control-label">
+                      <span>4ta Banda (Tolerancia)</span>
+                      <span class="control-hint">Margen de variación permitido</span>
+                    </div>
+                    <select id="ax-tol-select" class="lab-select" onchange="updateIndDecoder()">
+                      <option value="brown">Marrón (±1%)</option>
+                      <option value="red">Rojo (±2%)</option>
+                      <option value="gold" selected>Dorado (±5%)</option>
+                      <option value="silver">Plateado (±10%)</option>
+                      <option value="none">Sin banda (±20%)</option>
+                    </select>
+                  </div>
+
+                  <div class="callout warning" style="margin-top:6px">
+                    <strong>Diferencia clave con una resistencia:</strong><br />
+                    1. Los inductores axiales suelen tener un cuerpo <strong>verde menta o azulado</strong> más gordito en los extremos.<br />
+                    2. Mientras una resistencia Marrón-Negro-Marrón vale <code>100 Ω</code>, un inductor con esos mismos colores vale <strong>100 µH</strong>.
+                  </div>
+                </div>
+
+                <!-- Controles modo Núcleo / SMD -->
+                <div id="controls-smd" class="control-group-stack" style="display:none">
+                  <div class="control-row">
+                    <div class="control-label">
+                      <span>Código Impreso en el Encapsulado</span>
+                      <span class="control-hint">3 cifras (en µH) o punto decimal "R"</span>
+                    </div>
+                    <select id="smd-code-select" class="lab-select" onchange="updateIndDecoder()">
+                      <option value="1R0">1R0 → 1.0 µH (La R actúa como punto decimal)</option>
+                      <option value="2R2">2R2 → 2.2 µH</option>
+                      <option value="4R7">4R7 → 4.7 µH</option>
+                      <option value="100">100 → 10 × 10⁰ = 10 µH</option>
+                      <option value="220">220 → 22 × 10⁰ = 22 µH</option>
+                      <option value="470" selected>470 → 47 × 10⁰ = 47 µH</option>
+                      <option value="101">101 → 10 × 10¹ = 100 µH</option>
+                      <option value="221">221 → 22 × 10¹ = 220 µH</option>
+                      <option value="471">471 → 47 × 10¹ = 470 µH</option>
+                      <option value="102">102 → 10 × 10² = 1,000 µH (1 mH)</option>
+                      <option value="332">332 → 33 × 10² = 3,300 µH (3.3 mH)</option>
+                    </select>
+                  </div>
+
+                  <div class="control-row">
+                    <div class="control-label">
+                      <span>Letra de Tolerancia (si aparece)</span>
+                      <span class="control-hint">Estándar EIA para inductores</span>
+                    </div>
+                    <select id="smd-tol-select" class="lab-select" onchange="updateIndDecoder()">
+                      <option value="J">J (±5%)</option>
+                      <option value="K" selected>K (±10%)</option>
+                      <option value="M">M (±20%)</option>
+                    </select>
+                  </div>
+
+                  <div class="callout" style="margin-top:6px">
+                    <strong>Regla de oro en bobinas SMD / encapsuladas:</strong><br />
+                    • Si tiene <strong>3 números</strong> (ej. <code>101</code>), los 2 primeros son las cifras y el 3ro es la cantidad de ceros en <strong>microhenrios (µH)</strong>: <code>10 + 1 cero = 100 µH</code>.<br />
+                    • Si incluye la letra <strong>R</strong> (ej. <code>4R7</code>), la <code>R</code> reemplaza al punto decimal: <strong>4.7 µH</strong>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabla rápida de códigos de colores y códigos numéricos de bobinas -->
+          <div class="card">
+            <h3 style="margin-bottom:6px">Tabla de Referencia Rápida: Código de Colores de Inductores Axiales (en µH)</h3>
+            <p style="margin:0 0 14px;font-size:13.5px;color:var(--muted)">
+              Los colores tienen exactamente el mismo valor numérico que en las resistencias, pero el resultado final se lee en <strong>microhenrios (µH)</strong>.
+            </p>
+            <div class="table-responsive">
+              <table class="color-table">
+                <thead>
+                  <tr>
+                    <th>Color</th>
+                    <th>1ra Banda (Cifra)</th>
+                    <th>2da Banda (Cifra)</th>
+                    <th>3ra Banda (Multiplicador µH)</th>
+                    <th>4ta Banda (Tolerancia)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#15191c"></span>Negro</span></td>
+                    <td>0</td>
+                    <td>0</td>
+                    <td>× 1 µH</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#6e3b1e"></span>Marrón / Café</span></td>
+                    <td>1</td>
+                    <td>1</td>
+                    <td>× 10 µH</td>
+                    <td>±1%</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#c92a2a"></span>Rojo</span></td>
+                    <td>2</td>
+                    <td>2</td>
+                    <td>× 100 µH</td>
+                    <td>±2%</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#e67700"></span>Naranja</span></td>
+                    <td>3</td>
+                    <td>3</td>
+                    <td>× 1,000 µH (1 mH)</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#f59f00"></span>Amarillo</span></td>
+                    <td>4</td>
+                    <td>4</td>
+                    <td>× 10,000 µH (10 mH)</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#2b8a3e"></span>Verde</span></td>
+                    <td>5</td>
+                    <td>5</td>
+                    <td>—</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#1864ab"></span>Azul</span></td>
+                    <td>6</td>
+                    <td>6</td>
+                    <td>—</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#6741d9"></span>Violeta</span></td>
+                    <td>7</td>
+                    <td>7</td>
+                    <td>—</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#6c757d"></span>Gris</span></td>
+                    <td>8</td>
+                    <td>8</td>
+                    <td>—</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:#f8f9fa"></span>Blanco</span></td>
+                    <td>9</td>
+                    <td>9</td>
+                    <td>—</td>
+                    <td>—</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:linear-gradient(135deg,#f3d266,#b8860b)"></span>Dorado</span></td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>× 0.1 µH</td>
+                    <td>±5%</td>
+                  </tr>
+                  <tr>
+                    <td><span class="swatch-pill"><span class="swatch-box" style="background:linear-gradient(135deg,#e9ecef,#868e96)"></span>Plateado</span></td>
+                    <td>—</td>
+                    <td>—</td>
+                    <td>× 0.01 µH</td>
+                    <td>±10%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Parte B: Ejemplos de Lectura Resueltos -->
+          <div id="bloque-ejemplos-lectura">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Guía Paso a Paso</span>
+                <h2>
+                  Ejemplos de Lectura Resueltos <span class="muted-sub">(Axiales y Encapsulados SMD)</span>
+                </h2>
+              </div>
+              <p>
+                Observa cómo interpretar tanto bandas de colores como códigos numéricos en bobinas
+              </p>
+            </div>
+
+            <div id="ind-solved-examples-grid" class="examples-grid">
+              <!-- Renderizado dinámico por JS -->
+            </div>
+          </div>
+
+          <!-- Parte C: Ejercicios Interactivos para el Estudiante -->
+          <div id="bloque-ejercicios">
+            <div class="quiz-topbar" style="margin-bottom:18px">
+              <div>
+                <span class="num">Comprueba tu Aprendizaje</span>
+                <h2>
+                  Ejercicios Prácticos de Lectura de Bobinas
+                </h2>
+                <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                  Observa el inductor dibujado en cada ejercicio y selecciona su lectura correcta.
+                </p>
+              </div>
+
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <div class="score-pill" id="desktop-score-badge">
+                  Puntuación: 0 / 6
+                </div>
+                <button type="button" onclick="resetQuiz()" class="btn small">
+                  Reiniciar Ejercicios
+                </button>
+              </div>
+            </div>
+
+            <div id="quiz-container" class="quiz-grid">
+              <!-- Renderizado dinámico por JS -->
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('conceptos')" class="btn">
+              ← Anterior: Conceptos y Utilidad
+            </button>
+            <button type="button" onclick="switchSection('energizacion-rl')" class="btn primary">
+              Siguiente: Energización DC y Constante τ = L/R →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 3: ENERGIZACIÓN DC Y CONSTANTE DE TIEMPO TAU (τ = L / R)
+        ======================================================================== -->
+        <section id="section-energizacion-rl" class="section-view hidden space-y-lg">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Régimen Transitorio en Corriente Continua (DC)</span>
+              <h2>
+                Curva de Energización de una Bobina y Constante Tau (τ = L / R)
+              </h2>
+              <p>
+                Varía la <strong>inductancia (L)</strong>, la <strong>resistencia en serie (R)</strong> y el <strong>voltaje de la fuente (V<sub>cc</sub>)</strong> para comprobar cómo crece la corriente y decae el voltaje inducido.
+              </p>
+            </div>
+          </div>
+
+          <!-- Explicación del concepto de Tau en RL -->
+          <div class="concepts-grid">
+            <div class="card">
+              <h3>¿Qué es la constante de tiempo Tau (τ) en un circuito RL?</h3>
+              <p style="margin:0 0 12px;font-size:14.5px">
+                Cuando conectamos una bobina a una fuente DC a través de una resistencia <strong>R</strong>, la bobina frena el aumento repentino de corriente generando un voltaje opuesto. La corriente sube exponencialmente según la constante <strong>τ (tau)</strong>:
+              </p>
+              <div class="callout">
+                <strong>Fórmula de Tau en RL:</strong> <code>τ = L / R</code> (Henrios ÷ Ohmios = Segundos)<br />
+                • En <strong>1τ</strong>: la corriente alcanza el <strong>63.2%</strong> de su valor final (<code>Imax = Vcc / R</code>).<br />
+                • En <strong>5τ</strong>: la corriente alcanza el <strong>99.3%</strong> (la bobina queda energizada como un cable).
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Ecuaciones de Corriente y Voltaje Inducido durante la Energización</h3>
+              <p style="margin:0 0 12px;font-size:14.5px">
+                En el instante <code>t = 0</code> (al cerrar el interruptor), la corriente vale <strong>0 A</strong> y toda la tensión de la fuente cae en la bobina (<code>VL = Vcc</code>). Al llegar a <strong>5τ</strong>, la corriente es máxima y el voltaje en la bobina cae a <strong>0 V</strong>:
+              </p>
+              <div class="callout warning">
+                <strong>Corriente en la bobina:</strong> <code>IL(t) = (Vcc / R) · (1 − e<sup>−t / τ</sup>)</code><br />
+                <strong>Voltaje en la bobina:</strong> <code>VL(t) = Vcc · e<sup>−t / τ</sup></code><br />
+                <em>A mayor inductancia (L), mayor será τ y más tiempo tardará la corriente en estabilizarse.</em>
+              </div>
+            </div>
+          </div>
+
+          <!-- Laboratorio Interactivo de Energización RL -->
+          <div class="lab-grid">
+            <!-- Osciloscopio / Gráfica de Energización -->
+            <div class="scope-stage">
+              <div class="scope-header">
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                  <span style="display:inline-flex;align-items:center;gap:6px;color:#82e3d2">
+                    <span style="width:12px;height:3px;background:#82e3d2;display:inline-block"></span>
+                    Corriente Bobina IL(t)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;color:#f4a261">
+                    <span style="width:12px;height:3px;background:#f4a261;display:inline-block"></span>
+                    Voltaje Inducido VL(t)
+                  </span>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px">
+                  <button type="button" id="rl-anim-btn" onclick="toggleRlAnimation()" class="btn small primary">
+                    ▶ Animar Energización en Vivo
+                  </button>
+                  <button type="button" onclick="resetRlAnimation()" class="btn small dark">
+                    Reiniciar (t = 0)
+                  </button>
+                </div>
+              </div>
+
+              <div class="scope-canvas-wrap">
+                <canvas id="rl-canvas" class="lab-canvas" width="760" height="310"></canvas>
+              </div>
+
+              <!-- Hitos de 1τ a 5τ -->
+              <div class="tau-milestones" id="tau-milestones-grid">
+                <!-- Generado por JS -->
+              </div>
+            </div>
+
+            <!-- Controles de L, R y Vcc -->
+            <div class="card space-y-md">
+              <h3 style="margin:0">Parámetros del Circuito RL</h3>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Inductancia de la Bobina (L)</span>
+                  <span class="slider-val-badge" id="rl-l-label">500 mH (0.50 H)</span>
+                </div>
+                <input type="range" id="rl-l-slider" class="lab-slider" min="50" max="2000" step="50" value="500" oninput="updateRlLab()" />
+                <span style="font-size:11.5px;color:var(--muted)">50 mH (energización rápida) → 2,000 mH / 2 H (lenta)</span>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Resistencia en Serie (R)</span>
+                  <span class="slider-val-badge" id="rl-r-label">5 Ω</span>
+                </div>
+                <input type="range" id="rl-r-slider" class="lab-slider" min="1" max="25" step="1" value="5" oninput="updateRlLab()" />
+                <span style="font-size:11.5px;color:var(--muted)">1 Ω → 25 Ω (A menor R, mayor τ = L/R)</span>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Fuente DC (Vcc)</span>
+                  <span class="slider-val-badge" id="rl-v-label">10 V</span>
+                </div>
+                <input type="range" id="rl-v-slider" class="lab-slider" min="3" max="24" step="1" value="10" oninput="updateRlLab()" />
+                <span style="font-size:11.5px;color:var(--muted)">3 V → 24 V DC</span>
+              </div>
+
+              <!-- Resumen calculado -->
+              <div class="math-box">
+                <div class="math-label">Constante de Tiempo (τ = L / R)</div>
+                <div class="math-result" id="rl-tau-result">0.10 s (100 ms)</div>
+                <div class="math-formula" id="rl-5tau-result" style="margin-top:4px">
+                  Energización completa (5τ): 0.50 s • Corriente final Imax: 2.00 A
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('lectura')" class="btn">
+              ← Anterior: Lectura y Ejercicios
+            </button>
+            <button type="button" onclick="switchSection('reactancia-xl')" class="btn primary">
+              Siguiente: Reactancia Inductiva XL y Desfase AC →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 4: REACTANCIA INDUCTIVA (XL) Y LAB DE DESFASE VOLTAJE-CORRIENTE
+        ======================================================================== -->
+        <section id="section-reactancia-xl" class="section-view hidden space-y-lg">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Comportamiento en Corriente Alterna (AC)</span>
+              <h2>
+                Reactancia Inductiva (X<sub>L</sub>) y Desfase entre Voltaje y Corriente
+              </h2>
+              <p>
+                Comprueba cómo la frecuencia y la inductancia determinan la oposición en AC y observa por qué <strong>el voltaje adelanta a la corriente en 90°</strong> (la corriente se atrasa).
+              </p>
+            </div>
+          </div>
+
+          <!-- Conceptos de Reactancia Inductiva y Desfase -->
+          <div class="concepts-grid">
+            <div class="card">
+              <h3>1. ¿Qué es la Reactancia Inductiva (X<sub>L</sub>)?</h3>
+              <p style="margin:0 0 12px;font-size:14.5px">
+                Es la oposición que ofrece una bobina al paso de la <strong>corriente alterna (AC)</strong>, medida en <strong>Ohmios (Ω)</strong>. A diferencia del capacitor, <strong>X<sub>L</sub> es directamente proporcional a la frecuencia (f)</strong> y a la inductancia (L):
+              </p>
+              <div class="callout">
+                <strong>Fórmula de Reactancia Inductiva:</strong> <code>XL = 2 · π · f · L</code><br />
+                • En <strong>DC o baja frecuencia</strong> (<code>f → 0 Hz</code>): <strong>X<sub>L</sub> es casi 0 Ω</strong> (deja pasar la corriente libremente).<br />
+                • A <strong>alta frecuencia</strong>: <strong>X<sub>L</sub> aumenta mucho</strong> (bloquea las señales rápidas).
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>2. ¿Por qué el Voltaje Adelanta a la Corriente en una Bobina?</h3>
+              <p style="margin:0 0 12px;font-size:14.5px">
+                Como <code>VL = L · (dI / dt)</code>, primero debe aplicarse tensión para vencer la inercia magnética y lograr que la corriente comience a crecer. Cuando la corriente alcanza su pico, su tasa de cambio es cero y el voltaje cruza por 0 V:
+              </p>
+              <div class="callout warning">
+                <strong>En una bobina ideal (AC puro):</strong> El voltaje <strong>adelanta a la corriente en 90°</strong> (o dicho igual: <strong>la corriente se atrasa 90°</strong> respecto al voltaje).<br />
+                <strong>En un circuito serie R-L real:</strong> El ángulo de desfase total <strong>φ</strong> varía entre <strong>0° y 90°</strong> según la relación entre X<sub>L</sub> y R: <code>φ = arctan(XL / R)</code>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Laboratorio Interactivo de Reactancia Inductiva y Desfase -->
+          <div class="lab-grid">
+            <!-- Osciloscopio de Ondas Senoidales Desfasadas -->
+            <div class="scope-stage">
+              <div class="scope-header">
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                  <span style="display:inline-flex;align-items:center;gap:6px;color:#82e3d2">
+                    <span style="width:12px;height:3px;background:#82e3d2;display:inline-block"></span>
+                    Voltaje Aplicado V(t)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;color:#f4a261">
+                    <span style="width:12px;height:3px;background:#f4a261;display:inline-block"></span>
+                    Corriente I(t) (Atrasada φ°)
+                  </span>
+                </div>
+
+                <span id="ac-phase-badge" style="color:#ffd29d;background:rgba(244,162,97,0.15);padding:4px 10px;border-radius:8px;border:1px solid #f4a261">
+                  Desfase: I atrasada respecto a V en 90.0°
+                </span>
+              </div>
+
+              <div class="scope-canvas-wrap">
+                <canvas id="ac-canvas" class="lab-canvas" width="760" height="310"></canvas>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;color:#cee7e4">
+                <span>💡 Prueba variar <strong>f</strong>, <strong>L</strong> o añadir <strong>R serie</strong> para ver cómo disminuye la corriente al subir XL y cambia el ángulo φ.</span>
+                <button type="button" id="ac-pause-btn" onclick="toggleAcAnimation()" class="btn small dark">
+                  ⏸ Pausar Onda
+                </button>
+              </div>
+            </div>
+
+            <!-- Controles de Frecuencia, Inductancia y Resistencia Serie -->
+            <div class="card space-y-md">
+              <h3 style="margin:0">Controles del Laboratorio AC</h3>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Frecuencia de la Señal (f)</span>
+                  <span class="slider-val-badge" id="ac-f-label">60 Hz</span>
+                </div>
+                <input type="range" id="ac-f-slider" class="lab-slider" min="10" max="1000" step="10" value="60" oninput="updateAcLab()" />
+                <span style="font-size:11.5px;color:var(--muted)">10 Hz (baja frecuencia) → 1,000 Hz (1 kHz)</span>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Inductancia (L)</span>
+                  <span class="slider-val-badge" id="ac-l-label">250 mH</span>
+                </div>
+                <input type="range" id="ac-l-slider" class="lab-slider" min="10" max="1000" step="10" value="250" oninput="updateAcLab()" />
+                <span style="font-size:11.5px;color:var(--muted)">10 mH → 1,000 mH (1 H)</span>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Resistencia en Serie (R)</span>
+                  <span class="slider-val-badge" id="ac-r-label">0 Ω (Bobina ideal)</span>
+                </div>
+                <input type="range" id="ac-r-slider" class="lab-slider" min="0" max="500" step="10" value="0" oninput="updateAcLab()" />
+                <span style="font-size:11.5px;color:var(--muted)">0 Ω (desfase puro 90°) → 500 Ω (circuito RL)</span>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Voltaje Pico AC (Vp)</span>
+                  <span class="slider-val-badge" id="ac-v-label">12 Vp</span>
+                </div>
+                <input type="range" id="ac-v-slider" class="lab-slider" min="5" max="50" step="1" value="12" oninput="updateAcLab()" />
+              </div>
+
+              <!-- Resultados en vivo de XL, Impedancia Z, Corriente Pico Ip y Desfase -->
+              <div class="math-box">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <div>
+                    <div class="math-label">Reactancia (XL)</div>
+                    <div class="math-result" id="ac-xl-val">94.25 Ω</div>
+                  </div>
+                  <div>
+                    <div class="math-label">Ángulo de Desfase (φ)</div>
+                    <div class="math-result orange" id="ac-phi-val">90.0°</div>
+                  </div>
+                  <div>
+                    <div class="math-label">Impedancia Total (Z)</div>
+                    <div class="math-formula" id="ac-z-val">94.25 Ω</div>
+                  </div>
+                  <div>
+                    <div class="math-label">Corriente Pico (Ip)</div>
+                    <div class="math-formula" id="ac-ip-val">127.32 mA</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('energizacion-rl')" class="btn">
+              ← Anterior: Energización DC y Constante τ
+            </button>
+            <button type="button" onclick="switchSection('ondas-rl')" class="btn primary">
+              Siguiente: Ondas Cuadrada y Triangular en RL →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 5: RESPUESTA DE LA BOBINA ANTE ONDAS CUADRADA Y TRIANGULAR
+        ======================================================================== -->
+        <section id="section-ondas-rl" class="section-view hidden space-y-lg">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Análisis de Señales No Senoidales en Circuitos RL</span>
+              <h2>
+                ¿Cómo Afecta una Bobina a una Onda Cuadrada y a una Onda Triangular?
+              </h2>
+              <p>
+                Experimenta con la relación entre el <strong>período de la señal (T)</strong> y la <strong>constante de tiempo (τ = L / R)</strong>, y alterna entre medir el voltaje en la <strong>resistencia (Integrador / Pasa-Bajos)</strong> o en la <strong>bobina (Derivador / Pasa-Altos)</strong>.
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:12.5px;font-weight:700;color:var(--muted)">Casos Clásicos:</span>
+              <button type="button" onclick="applyWavePreset('square', 'res', 100, 100, 500)" class="btn small">
+                Cuadrada → Aleta de Tiburón (T/2 ≈ τ)
+              </button>
+              <button type="button" onclick="applyWavePreset('square', 'res', 500, 50, 1000)" class="btn small">
+                Cuadrada → Integrador Triangular (τ ≫ T)
+              </button>
+              <button type="button" onclick="applyWavePreset('square', 'ind', 50, 500, 200)" class="btn small">
+                Cuadrada → Picos Inducidos VL (τ ≪ T)
+              </button>
+              <button type="button" onclick="applyWavePreset('triangle', 'ind', 50, 500, 200)" class="btn small">
+                Triangular → Onda Cuadrada en VL (Derivador)
+              </button>
+            </div>
+          </div>
+
+          <!-- Laboratorio Interactivo de Onda Cuadrada y Triangular -->
+          <div class="lab-grid">
+            <!-- Osciloscopio de Entrada vs Salida -->
+            <div class="scope-stage">
+              <div class="scope-header">
+                <div class="ind-mode-switch" role="group" aria-label="Tipo de señal de entrada">
+                  <button type="button" id="wave-type-sq-btn" class="mode-btn active" onclick="setWaveInputType('square')">
+                    Entrada: Onda Cuadrada
+                  </button>
+                  <button type="button" id="wave-type-tri-btn" class="mode-btn" onclick="setWaveInputType('triangle')">
+                    Entrada: Onda Triangular
+                  </button>
+                </div>
+
+                <div class="ind-mode-switch" role="group" aria-label="Punto de medición de salida">
+                  <button type="button" id="wave-out-res-btn" class="mode-btn active" onclick="setWaveOutputNode('res')">
+                    Salida en Resistencia Vr (Integrador)
+                  </button>
+                  <button type="button" id="wave-out-ind-btn" class="mode-btn" onclick="setWaveOutputNode('ind')">
+                    Salida en Bobina VL (Derivador)
+                  </button>
+                </div>
+              </div>
+
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12.5px;font-weight:700">
+                <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                  <span style="display:inline-flex;align-items:center;gap:6px;color:#82e3d2">
+                    <span style="width:12px;height:3px;background:#82e3d2;display:inline-block"></span>
+                    Señal de Entrada Vin(t)
+                  </span>
+                  <span style="display:inline-flex;align-items:center;gap:6px;color:#f4a261">
+                    <span style="width:12px;height:3px;background:#f4a261;display:inline-block"></span>
+                    <span id="wave-out-legend-text">Voltaje en Resistencia Vr(t)</span>
+                  </span>
+                </div>
+                <span id="wave-regime-badge" style="color:#ffd29d;background:rgba(244,162,97,0.15);padding:4px 10px;border-radius:8px;border:1px solid #f4a261">
+                  Régimen: Intermedio (T/2 ≈ τ)
+                </span>
+              </div>
+
+              <div class="scope-canvas-wrap">
+                <canvas id="wave-canvas" class="lab-canvas" width="760" height="310"></canvas>
+              </div>
+
+              <div class="callout" id="wave-live-explanation" style="margin:0;background:rgba(22,52,61,0.85);color:#e6f4f1">
+                <!-- Explicación dinámica en vivo según forma de onda y relación tau vs T -->
+              </div>
+            </div>
+
+            <!-- Controles de Frecuencia, R y L -->
+            <div class="card space-y-md">
+              <h3 style="margin:0">Parámetros de la Señal y del Circuito</h3>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Frecuencia de la Onda (f)</span>
+                  <span class="slider-val-badge" id="wave-f-label">100 Hz (T = 10.0 ms)</span>
+                </div>
+                <input type="range" id="wave-f-slider" class="lab-slider" min="20" max="1000" step="10" value="100" oninput="updateWaveLab()" />
+                <span style="font-size:11.5px;color:var(--muted)">20 Hz (período largo) → 1,000 Hz (período corto)</span>
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Resistencia en Serie (R)</span>
+                  <span class="slider-val-badge" id="wave-r-label">100 Ω</span>
+                </div>
+                <input type="range" id="wave-r-slider" class="lab-slider" min="20" max="1000" step="20" value="100" oninput="updateWaveLab()" />
+              </div>
+
+              <div class="slider-block">
+                <div class="slider-header">
+                  <span>Inductancia (L)</span>
+                  <span class="slider-val-badge" id="wave-l-label">500 mH (0.50 H)</span>
+                </div>
+                <input type="range" id="wave-l-slider" class="lab-slider" min="50" max="1500" step="50" value="500" oninput="updateWaveLab()" />
+              </div>
+
+              <div class="math-box">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                  <div>
+                    <div class="math-label">Constante τ = L / R</div>
+                    <div class="math-result" id="wave-tau-val">5.00 ms</div>
+                  </div>
+                  <div>
+                    <div class="math-label">Semiperíodo (T / 2)</div>
+                    <div class="math-result orange" id="wave-half-t-val">5.00 ms</div>
+                  </div>
+                </div>
+                <div class="math-formula" id="wave-ratio-text" style="margin-top:6px">
+                  Relación τ / (T/2) = 1.00
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Explicación Teórica Detallada: ¿Por qué se comportan así? -->
+          <div id="bloque-explicacion-ondas">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Fundamento Físico y Matemático</span>
+                <h2>
+                  ¿Por qué la Bobina Transforma Estas Ondas?
+                </h2>
+              </div>
+              <p>
+                Todo nace de la ecuación fundamental del inductor: <strong>VL(t) = L · (dIL / dt)</strong>
+              </p>
+            </div>
+
+            <div class="concepts-grid">
+              <div class="card">
+                <h3>1. Comportamiento ante una Onda Cuadrada</h3>
+                <p style="margin:0 0 10px;font-size:14px">
+                  Una onda cuadrada alterna entre dos niveles fijos de voltaje (<strong>+Vp</strong> y <strong>−Vp</strong>) mediante saltos instantáneos. Como la bobina <strong>no puede cambiar su corriente de golpe</strong>, la corriente crece y decrece exponencialmente en cada semiciclo:
+                </p>
+                <ul class="step-breakdown">
+                  <li>• <strong>En la Resistencia Vr (Pasa-Bajos / Integrador):</strong> Como <code>Vr = I · R</code>, la tensión en R es una imagen fiel de la corriente. Si <code>τ ≈ T/2</code>, toma forma de <strong>"aleta de tiburón"</strong> exponencial. Si <code>τ ≫ T/2</code>, la corriente solo recorre el tramo inicial lineal y se convierte en una <strong>onda triangular</strong>.</li>
+                  <li>• <strong>En la Bobina VL (Pasa-Altos / Derivador):</strong> Como <code>VL = Vin − Vr</code>, cuando <code>τ ≪ T/2</code> la corriente cambia muy rápido en cada flanco vertical, generando <strong>picos inductivos (agujas de voltaje)</strong> positivos y negativos en cada transición.</li>
+                </ul>
+              </div>
+
+              <div class="card">
+                <h3>2. Comportamiento ante una Onda Triangular</h3>
+                <p style="margin:0 0 10px;font-size:14px">
+                  Una onda triangular tiene <strong>pendientes constantes</strong> (ramas que suben y bajan a velocidad fija: <code>dI/dt = +k</code> al subir y <code>−k</code> al bajar):
+                </p>
+                <ul class="step-breakdown">
+                  <li>• <strong>En la Bobina VL (Derivador):</strong> Dado que <code>VL = L · (dI/dt)</code>, cuando <code>τ ≪ T/2</code> la corriente sigue la forma triangular de la entrada; su derivada <code>dI/dt</code> es constante positiva durante la rampa ascendente y constante negativa durante la descendente. ¡Por eso <strong>el voltaje en la bobina convierte una onda triangular en una onda cuadrada</strong>!</li>
+                  <li>• <strong>En la Resistencia Vr (Integrador):</strong> Cuando <code>τ ≫ T/2</code>, integrar rampas lineales produce arcos parabólicos suaves, redondeando los picos de la onda triangular hasta parecerse a una <strong>onda cuasi-senoidal</strong> desfasada.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('reactancia-xl')" class="btn">
+              ← Anterior: Reactancia XL y Desfase AC
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =======================================================================
+           BOTÓN INFERIOR PARA VOLVER A INDEX.HTML
+      ======================================================================== -->
+      <div class="back-home-bar">
+        <p>
+          ¿Deseas explorar otro módulo de <strong>Aprendizaje electrónico interactivo</strong>?
+        </p>
+        <a href="../index.html" class="btn dark">
+          <span>←</span>
+          <span>Volver a la Página Principal (index.html)</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio">
+      <div class="side-panel-inner">
+        <!-- Encabezado móvil -->
+        <div class="side-mobile-head">
+          <span>Navegación</span>
+          <button type="button" onclick="toggleSidebar()" aria-label="Cerrar navegación" style="background:none;border:0;font-size:18px;color:var(--heading-color)">✕</button>
+        </div>
+
+        <!-- Bloque 1: Páginas del sitio -->
+        <div class="side-group">
+          <span class="side-group-title">Páginas del sitio</span>
+
+          <nav class="side-page-list">
+            <a href="../index.html" class="side-page-link">
+              <span class="side-num">H</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Página de inicio</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="lab_multi_1.html" class="side-page-link">
+              <span class="side-num">01</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El multímetro - Medición de señales</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="lab_interact_osc_1.html" class="side-page-link">
+              <span class="side-num">02</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El osciloscopio - Visualizar señales</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="lab_resist_1.html" class="side-page-link">
+              <span class="side-num">03</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Resistencias y código de colores</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="lab_cap_1.html" class="side-page-link">
+              <span class="side-num">04</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Capacitores, carga RC y reactancia</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="lab_bob_1.html" class="side-page-link current" aria-current="page">
+              <span class="side-num">05</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Bobinas, inductancia RL y reactancia</p>
+              </div>
+              <span class="side-arrow">●</span>
+            </a>
+
+            <a href="SCR_1.html" class="side-page-link">
+              <span class="side-num">06</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El tiristor SCR - Control de potencia</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="basic_psd_1.html" class="side-page-link">
+              <span class="side-num">07</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Procesamiento digital de señales</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Bloque 2: Secciones internas de lab_bob_1.html -->
+        <div class="side-group">
+          <div class="side-group-head">
+            <span class="side-group-title">Secciones de InductoLab</span>
+          </div>
+
+          <nav class="side-sec-list">
+            <a href="#bloque-fundamentos" onclick="navigateToIndSection('conceptos', 'bloque-fundamentos')" class="side-sec-link active-sec" id="side-sec-conceptos">
+              <span class="side-dot"></span>
+              <span>Conceptos básicos de bobinas</span>
+            </a>
+            <a href="#bloque-utilidad" onclick="navigateToIndSection('conceptos', 'bloque-utilidad')" class="side-sec-link" id="side-sec-utilidad">
+              <span class="side-dot"></span>
+              <span>Utilidad y ejemplos prácticos</span>
+            </a>
+            <a href="#section-lectura" onclick="navigateToIndSection('lectura')" class="side-sec-link" id="side-sec-lectura">
+              <span class="side-dot amber"></span>
+              <span>Lectura: Axiales y Núcleo/SMD</span>
+            </a>
+            <a href="#bloque-ejercicios" onclick="navigateToIndSection('lectura', 'bloque-ejercicios')" class="side-sec-link" id="side-sec-ejercicios">
+              <span class="side-dot navy"></span>
+              <span>Ejercicios de lectura de valor</span>
+            </a>
+            <a href="#section-energizacion-rl" onclick="navigateToIndSection('energizacion-rl')" class="side-sec-link" id="side-sec-energizacion-rl">
+              <span class="side-dot"></span>
+              <span>Energización DC y constante τ</span>
+            </a>
+            <a href="#section-reactancia-xl" onclick="navigateToIndSection('reactancia-xl')" class="side-sec-link" id="side-sec-reactancia-xl">
+              <span class="side-dot amber"></span>
+              <span>Reactancia XL y desfase AC</span>
+            </a>
+            <a href="#section-ondas-rl" onclick="navigateToIndSection('ondas-rl')" class="side-sec-link" id="side-sec-ondas-rl">
+              <span class="side-dot navy"></span>
+              <span>Ondas cuadrada y triangular</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Pie del Panel Lateral -->
+      <div class="side-panel-footer">
+        <a href="../index.html">← Volver a Inicio</a>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    // 0. CONTROL DEL SELECTOR DE TEMA CLARO / TEMA OSCURO (SINCRONIZADO CON INDEX.HTML)
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+
+      if (nextTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      try {
+        localStorage.setItem('site-theme', nextTheme);
+      } catch (e) {}
+
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    // 1. CONTROL DEL PANEL LATERAL DERECHO EN MÓVIL
+    function toggleSidebar() {
+      const sidebar = document.getElementById('side-panel');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      sidebar.classList.toggle('open');
+      backdrop.classList.toggle('open');
+    }
+
+    // 2. NAVEGACIÓN ENTRE PESTAÑAS Y SECCIONES DE INDUCTOLAB
+    function switchSection(sectionId, targetAnchorId) {
+      const sections = ['conceptos', 'lectura', 'energizacion-rl', 'reactancia-xl', 'ondas-rl'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      document.querySelectorAll('.side-sec-link').forEach(link => link.classList.remove('active-sec'));
+      const activeSideLink = document.getElementById('side-sec-' + sectionId);
+      if (activeSideLink) activeSideLink.classList.add('active-sec');
+
+      if (sectionId === 'energizacion-rl') {
+        setTimeout(drawRlCanvas, 30);
+      } else if (sectionId === 'reactancia-xl') {
+        setTimeout(drawAcCanvas, 30);
+      } else if (sectionId === 'ondas-rl') {
+        setTimeout(drawWaveCanvas, 30);
+      }
+
+      if (targetAnchorId) {
+        setTimeout(() => {
+          const anchor = document.getElementById(targetAnchorId);
+          if (anchor) anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 45);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function navigateToIndSection(tabId, anchorId) {
+      switchSection(tabId, anchorId);
+      if (anchorId === 'bloque-utilidad') {
+        document.querySelectorAll('.side-sec-link').forEach(l => l.classList.remove('active-sec'));
+        document.getElementById('side-sec-utilidad').classList.add('active-sec');
+      } else if (anchorId === 'bloque-ejercicios') {
+        document.querySelectorAll('.side-sec-link').forEach(l => l.classList.remove('active-sec'));
+        document.getElementById('side-sec-ejercicios').classList.add('active-sec');
+      }
+      const sidebar = document.getElementById('side-panel');
+      if (sidebar.classList.contains('open')) {
+        toggleSidebar();
+      }
+    }
+
+    // 3. DECODIFICADOR INTERACTIVO DE BOBINAS E INDUCTORES (AXIAL 4 BANDAS Y NÚCLEO/SMD)
+    const IND_COLORS = {
+      black:  { name: 'Negro',    digit: 0, mult: 1,     hex: '#181c20' },
+      brown:  { name: 'Marrón',   digit: 1, mult: 10,    hex: '#743d1e', tol: '±1%' },
+      red:    { name: 'Rojo',     digit: 2, mult: 100,   hex: '#d62828', tol: '±2%' },
+      orange: { name: 'Naranja',  digit: 3, mult: 1000,  hex: '#f77f00' },
+      yellow: { name: 'Amarillo', digit: 4, mult: 10000, hex: '#fcbf49' },
+      green:  { name: 'Verde',    digit: 5, mult: null,  hex: '#2b9348' },
+      blue:   { name: 'Azul',     digit: 6, mult: null,  hex: '#1d63b8' },
+      violet: { name: 'Violeta',  digit: 7, mult: null,  hex: '#7209b7' },
+      grey:   { name: 'Gris',     digit: 8, mult: null,  hex: '#6c757d' },
+      white:  { name: 'Blanco',   digit: 9, mult: null,  hex: '#f8f9fa' },
+      gold:   { name: 'Dorado',   digit: null, mult: 0.1,  hex: '#d4af37', tol: '±5%' },
+      silver: { name: 'Plateado', digit: null, mult: 0.01, hex: '#adb5bd', tol: '±10%' },
+      none:   { name: 'Sin banda',digit: null, mult: null, hex: 'transparent', tol: '±20%' }
+    };
+
+    const SMD_TOL_MAP = {
+      J: '±5%',
+      K: '±10%',
+      M: '±20%'
+    };
+
+    let currentIndMode = 'axial';
+
+    function setIndDecoderMode(mode) {
+      currentIndMode = mode;
+      document.getElementById('ind-mode-axial-btn').classList.toggle('active', mode === 'axial');
+      document.getElementById('ind-mode-smd-btn').classList.toggle('active', mode === 'smd');
+
+      document.getElementById('controls-axial').style.display = mode === 'axial' ? 'flex' : 'none';
+      document.getElementById('controls-smd').style.display = mode === 'smd' ? 'flex' : 'none';
+
+      if (mode === 'axial') {
+        document.getElementById('ind-stage-badge').textContent = 'Unidad base: Microhenrios (µH) • Cuerpo verde/crema axial';
+        document.getElementById('ind-controls-title').textContent = 'Configura las 4 Bandas del Inductor Axial';
+        document.getElementById('ind-controls-desc').textContent = 'Los inductores axiales moldeados usan el mismo código de colores que las resistencias, pero el resultado base siempre se expresa en microhenrios (µH).';
+      } else {
+        document.getElementById('ind-stage-badge').textContent = 'Inductor de Potencia / SMD • Código numérico de 3 cifras o "R" en µH';
+        document.getElementById('ind-controls-title').textContent = 'Configura el Código Impreso en el Núcleo / SMD';
+        document.getElementById('ind-controls-desc').textContent = 'Los 2 primeros dígitos forman el número base y el 3er dígito es el multiplicador de ceros en microhenrios (µH). La letra R representa el punto decimal.';
+      }
+
+      updateIndDecoder();
+    }
+
+    function applyIndPreset(mode, params) {
+      if (mode === 'axial') {
+        document.getElementById('ax-b1-select').value = params.b1;
+        document.getElementById('ax-b2-select').value = params.b2;
+        document.getElementById('ax-mult-select').value = params.mult;
+        document.getElementById('ax-tol-select').value = params.tol;
+      } else {
+        document.getElementById('smd-code-select').value = params.code;
+        document.getElementById('smd-tol-select').value = params.tol;
+      }
+      setIndDecoderMode(mode);
+    }
+
+    function buildAxialInductorSVG(b1Key, b2Key, multKey, tolKey) {
+      const c1 = IND_COLORS[b1Key];
+      const c2 = IND_COLORS[b2Key];
+      const c3 = IND_COLORS[multKey];
+      const c4 = IND_COLORS[tolKey];
+
+      return `
+        <svg width="390" height="205" viewBox="0 0 390 205" role="img" aria-label="Inductor axial con bandas ${c1.name}, ${c2.name}, ${c3.name} y ${c4.name}">
+          <defs>
+            <linearGradient id="indLead" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#8d99ae" />
+              <stop offset="50%" stop-color="#edf2f4" />
+              <stop offset="100%" stop-color="#6c757d" />
+            </linearGradient>
+            <linearGradient id="indBodyGreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#52b788" />
+              <stop offset="35%" stop-color="#74c69d" />
+              <stop offset="75%" stop-color="#40916c" />
+              <stop offset="100%" stop-color="#1b4332" />
+            </linearGradient>
+          </defs>
+
+          <!-- Terminales axiales metálicos -->
+          <rect x="24" y="96" width="342" height="8" rx="4" fill="url(#indLead)" />
+
+          <!-- Cuerpo moldeado típico de inductor axial (extremos más anchos y cintura suave) -->
+          <path d="M 92 64 C 92 54, 126 54, 134 62 L 256 62 C 264 54, 298 54, 298 64 L 298 136 C 298 146, 264 146, 256 138 L 134 138 C 126 146, 92 146, 92 136 Z"
+                fill="url(#indBodyGreen)" stroke="#95d5b2" stroke-width="1.5" />
+
+          <!-- Bandas de colores -->
+          <rect x="116" y="59" width="14" height="82" rx="2" fill="${c1.hex}" stroke="rgba(0,0,0,0.25)" />
+          <rect x="148" y="62" width="14" height="76" rx="2" fill="${c2.hex}" stroke="rgba(0,0,0,0.25)" />
+          <rect x="180" y="62" width="14" height="76" rx="2" fill="${c3.hex}" stroke="rgba(0,0,0,0.25)" />
+          ${tolKey !== 'none' ? `<rect x="246" y="60" width="14" height="80" rx="2" fill="${c4.hex}" stroke="rgba(0,0,0,0.25)" />` : ''}
+
+          <!-- Etiquetas superiores e inferiores -->
+          <line x1="123" y1="34" x2="123" y2="57" stroke="#82e3d2" stroke-dasharray="3 3" />
+          <text x="123" y="27" fill="#82e3d2" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" text-anchor="middle">1ra (${c1.digit})</text>
+
+          <line x1="155" y1="140" x2="155" y2="167" stroke="#82e3d2" stroke-dasharray="3 3" />
+          <text x="155" y="182" fill="#82e3d2" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" text-anchor="middle">2da (${c2.digit})</text>
+
+          <line x1="187" y1="34" x2="187" y2="60" stroke="#ffd29d" stroke-dasharray="3 3" />
+          <text x="195" y="27" fill="#ffd29d" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Mult. (×${c3.mult})</text>
+
+          <line x1="253" y1="142" x2="253" y2="167" stroke="#ffd29d" stroke-dasharray="3 3" />
+          <text x="258" y="182" fill="#ffd29d" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700" text-anchor="middle">Tol. (${c4.tol})</text>
+        </svg>
+      `;
+    }
+
+    function buildSmdInductorSVG(codeText) {
+      return `
+        <svg width="390" height="205" viewBox="0 0 390 205" role="img" aria-label="Bobina encapsulada de núcleo de ferrita con código ${codeText}">
+          <defs>
+            <linearGradient id="ferriteShield" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3c464f" />
+              <stop offset="55%" stop-color="#22282e" />
+              <stop offset="100%" stop-color="#121619" />
+            </linearGradient>
+            <linearGradient id="ferriteDrum" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#49535c" />
+              <stop offset="100%" stop-color="#1d2227" />
+            </linearGradient>
+            <linearGradient id="copperWire" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#b85d19" />
+              <stop offset="50%" stop-color="#f4a261" />
+              <stop offset="100%" stop-color="#9c480e" />
+            </linearGradient>
+          </defs>
+
+          <!-- Pads metálicos SMD laterales -->
+          <rect x="96" y="62" width="22" height="82" rx="5" fill="#ced4da" stroke="#6c757d" stroke-width="1.5" />
+          <rect x="272" y="62" width="22" height="82" rx="5" fill="#ced4da" stroke="#6c757d" stroke-width="1.5" />
+
+          <!-- Espiras de cobre visibles en los costados -->
+          <rect x="114" y="54" width="162" height="98" rx="14" fill="url(#copperWire)" stroke="#7f3b0a" stroke-width="1.5" />
+          <line x1="122" y1="54" x2="122" y2="152" stroke="#7f3b0a" stroke-width="2" />
+          <line x1="268" y1="54" x2="268" y2="152" stroke="#7f3b0a" stroke-width="2" />
+
+          <!-- Núcleo cuadrado de ferrita apantallado -->
+          <rect x="128" y="42" width="134" height="122" rx="16" fill="url(#ferriteShield)" stroke="#6c757d" stroke-width="2" />
+          <!-- Tambor circular interno -->
+          <circle cx="195" cy="103" r="49" fill="url(#ferriteDrum)" stroke="#5c6770" stroke-width="1.5" />
+
+          <!-- Marcado blanco láser -->
+          <text x="195" y="111" fill="#f8f9fa" font-family="Space Grotesk, sans-serif" font-size="28" font-weight="700" text-anchor="middle" letter-spacing="1.5">${codeText}</text>
+
+          <!-- Etiquetas explicativas -->
+          <text x="195" y="188" fill="#82e3d2" font-family="Space Grotesk, sans-serif" font-size="12" font-weight="700" text-anchor="middle">Núcleo de ferrita apantallado • Sin polaridad</text>
+          <line x1="246" y1="88" x2="296" y2="42" stroke="#ffd29d" stroke-dasharray="3 3" />
+          <text x="300" y="45" fill="#ffd29d" font-family="Space Grotesk, sans-serif" font-size="11.5" font-weight="700">Código en µH</text>
+        </svg>
+      `;
+    }
+
+    function formatIndUnits(uH) {
+      const mH = uH / 1000;
+      const nH = uH * 1000;
+      return {
+        uHStr: `${uH.toLocaleString('es-ES', { maximumFractionDigits: 4 })} µH`,
+        mHStr: `${mH.toLocaleString('es-ES', { maximumFractionDigits: 6 })} mH`,
+        nHStr: `${nH.toLocaleString('es-ES', { maximumFractionDigits: 2 })} nH`
+      };
+    }
+
+    function updateIndDecoder() {
+      const svgWrap = document.getElementById('ind-svg-container');
+      const legendStrip = document.getElementById('ind-legend-strip');
+
+      if (currentIndMode === 'axial') {
+        const b1 = document.getElementById('ax-b1-select').value;
+        const b2 = document.getElementById('ax-b2-select').value;
+        const mult = document.getElementById('ax-mult-select').value;
+        const tol = document.getElementById('ax-tol-select').value;
+
+        svgWrap.innerHTML = buildAxialInductorSVG(b1, b2, mult, tol);
+
+        const c1 = IND_COLORS[b1];
+        const c2 = IND_COLORS[b2];
+        const c3 = IND_COLORS[mult];
+        const c4 = IND_COLORS[tol];
+
+        const baseNum = c1.digit * 10 + c2.digit;
+        const uH = parseFloat((baseNum * c3.mult).toPrecision(6));
+        const formatted = formatIndUnits(uH);
+
+        document.getElementById('ind-calc-explanation').textContent =
+          `Bandas ${c1.name} (${c1.digit}), ${c2.name} (${c2.digit}) y ${c3.name} (×${c3.mult} µH): ${baseNum} × ${c3.mult} = ${formatted.uHStr} con tolerancia ${c4.tol}.`;
+        document.getElementById('ind-res-uh').textContent = formatted.uHStr;
+        document.getElementById('ind-res-mh').textContent = formatted.mHStr;
+        document.getElementById('ind-res-third-sub').textContent = `Tolerancia ${c4.name} (${c4.tol})`;
+        document.getElementById('ind-res-third-val').textContent = `${formatted.nHStr} (${c4.tol})`;
+
+        legendStrip.innerHTML = `
+          <span class="band-chip-pill"><span class="color-dot-mini" style="background:${c1.hex}"></span>1ra: <strong>${c1.name} (${c1.digit})</strong></span>
+          <span class="band-chip-pill"><span class="color-dot-mini" style="background:${c2.hex}"></span>2da: <strong>${c2.name} (${c2.digit})</strong></span>
+          <span class="band-chip-pill"><span class="color-dot-mini" style="background:${c3.hex}"></span>Mult: <strong>×${c3.mult} µH</strong></span>
+          <span class="band-chip-pill"><span class="color-dot-mini" style="background:${c4.hex}"></span>Tol: <strong>${c4.tol}</strong></span>
+        `;
+      } else {
+        const code = document.getElementById('smd-code-select').value;
+        const tol = document.getElementById('smd-tol-select').value;
+
+        svgWrap.innerHTML = buildSmdInductorSVG(code);
+
+        let uH = 0;
+        let detail = '';
+        if (code.includes('R')) {
+          uH = parseFloat(code.replace('R', '.'));
+          detail = `La letra "R" funciona como punto decimal → ${uH} µH`;
+        } else {
+          const digits = parseInt(code.slice(0, 2), 10);
+          const zeros = parseInt(code.slice(2, 3), 10);
+          uH = digits * Math.pow(10, zeros);
+          detail = `Cifras ${digits} × 10^${zeros} µH = ${uH} µH`;
+        }
+
+        const formatted = formatIndUnits(uH);
+
+        document.getElementById('ind-calc-explanation').textContent =
+          `Código "${code}": ${detail} = ${formatted.mHStr} = ${formatted.nHStr} (Tolerancia ${tol}: ${SMD_TOL_MAP[tol]}).`;
+        document.getElementById('ind-res-uh').textContent = formatted.uHStr;
+        document.getElementById('ind-res-mh').textContent = formatted.mHStr;
+        document.getElementById('ind-res-third-sub').textContent = `Letra ${tol} = ${SMD_TOL_MAP[tol]}`;
+        document.getElementById('ind-res-third-val').textContent = `${formatted.nHStr} (${SMD_TOL_MAP[tol]})`;
+
+        legendStrip.innerHTML = `
+          <span class="band-chip-pill">Código impreso: <strong>${code}</strong></span>
+          <span class="band-chip-pill">Interpretación: <strong>${detail}</strong></span>
+          <span class="band-chip-pill">Tolerancia ${tol}: <strong>${SMD_TOL_MAP[tol]}</strong></span>
+        `;
+      }
+    }
+
+    // 4. EJEMPLOS DE LECTURA RESUELTOS
+    const indSolvedExamples = [
+      {
+        title: 'Ejemplo 1: Inductor axial Marrón - Negro - Marrón - Dorado',
+        tag: 'Axial 4 Bandas',
+        tagClass: 'wave-tag',
+        svgHtml: buildAxialInductorSVG('brown', 'black', 'brown', 'gold'),
+        result: '100 µH = 0.1 mH (±5%)',
+        steps: [
+          '1ra banda (Marrón): Primer dígito = 1',
+          '2da banda (Negro): Segundo dígito = 0 → Número base 10',
+          '3ra banda (Marrón): Multiplicador × 10 µH → 10 × 10 = 100 µH',
+          '4ta banda (Dorado): Tolerancia de ±5%'
+        ],
+        preset: () => applyIndPreset('axial', { b1: 'brown', b2: 'black', mult: 'brown', tol: 'gold' })
+      },
+      {
+        title: 'Ejemplo 2: Bobina de potencia SMD con código "470"',
+        tag: 'Núcleo Ferrita / SMD',
+        tagClass: 'wave-tag amber',
+        svgHtml: buildSmdInductorSVG('470'),
+        result: '47 µH = 0.047 mH = 47,000 nH',
+        steps: [
+          '1er y 2do dígito (4 y 7): Forman el número base 47',
+          '3er dígito (0): Indica cero ceros adicionales (× 1 µH) → 47 µH (¡No son 470 µH!)',
+          'Uso típico: Etapa de salida en reguladores conmutados Step-Down (LM2596)',
+          'Conversión a milihenrios: 47 µH ÷ 1,000 = 0.047 mH'
+        ],
+        preset: () => applyIndPreset('smd', { code: '470', tol: 'K' })
+      },
+      {
+        title: 'Ejemplo 3: Inductor SMD de bajo valor con notación "2R2"',
+        tag: 'Núcleo Ferrita / SMD',
+        tagClass: 'wave-tag amber',
+        svgHtml: buildSmdInductorSVG('2R2'),
+        result: '2.2 µH = 2,200 nH',
+        steps: [
+          'Identificación de la letra "R": En inductores menores a 10 µH, la R sustituye al punto decimal',
+          'Lectura directa: 2R2 equivale a 2.2 µH (microhenrios)',
+          'Conversión a nanohenrios: 2.2 µH × 1,000 = 2,200 nH',
+          'Uso típico: Convertidores DC-DC de alta frecuencia (1 MHz – 3 MHz)'
+        ],
+        preset: () => applyIndPreset('smd', { code: '2R2', tol: 'M' })
+      },
+      {
+        title: 'Ejemplo 4: Inductor axial Rojo - Rojo - Rojo - Plateado',
+        tag: 'Axial 4 Bandas',
+        tagClass: 'wave-tag',
+        svgHtml: buildAxialInductorSVG('red', 'red', 'red', 'silver'),
+        result: '2,200 µH = 2.2 mH (±10%)',
+        steps: [
+          '1ra banda (Rojo): Primer dígito = 2',
+          '2da banda (Rojo): Segundo dígito = 2 → Número base 22',
+          '3ra banda (Rojo): Multiplicador × 100 µH → 22 × 100 = 2,200 µH = 2.2 mH',
+          '4ta banda (Plateado): Tolerancia de ±10%'
+        ],
+        preset: () => applyIndPreset('axial', { b1: 'red', b2: 'red', mult: 'red', tol: 'silver' })
+      }
+    ];
+
+    function renderIndExamples() {
+      const grid = document.getElementById('ind-solved-examples-grid');
+      grid.innerHTML = indSolvedExamples.map((ex, i) => `
+        <article class="card example-card">
+          <div>
+            <div class="example-header">
+              <h3 style="margin:0;font-size:17.5px">${ex.title}</h3>
+              <span class="${ex.tagClass}">${ex.tag}</span>
+            </div>
+
+            <div class="mini-ind-box" style="margin:12px 0">
+              ${ex.svgHtml}
+            </div>
+
+            <ul class="step-breakdown">
+              ${ex.steps.map(s => `<li>• ${s}</li>`).join('')}
+            </ul>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding-top:10px;border-top:1px solid var(--line)">
+            <strong style="color:var(--teal);font-family:'Space Grotesk',sans-serif;font-size:15px">
+              Resultado: ${ex.result}
+            </strong>
+            <button type="button" class="btn small" onclick="loadIndExample(${i})">
+              Cargar en decodificador ↑
+            </button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function loadIndExample(idx) {
+      indSolvedExamples[idx].preset();
+      document.getElementById('section-lectura').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 5. EJERCICIOS INTERACTIVOS DE LECTURA DE BOBINAS (6 PREGUNTAS)
+    const indQuizQuestions = [
+      {
+        q: '1. ¿Cuál es el valor de este inductor axial con bandas Amarillo - Violeta - Negro - Dorado?',
+        svgHtml: buildAxialInductorSVG('yellow', 'violet', 'black', 'gold'),
+        options: ['470 µH ±5%', '47 µH ±5%', '4.7 mH ±5%'],
+        answer: 1,
+        explanation: 'Amarillo (4) y Violeta (7) forman 47. La 3ra banda Negro multiplica por × 1 µH, dando 47 µH con tolerancia Dorado (±5%).'
+      },
+      {
+        q: '2. Observa esta bobina encapsulada con el código "101": ¿cuál es su inductancia?',
+        svgHtml: buildSmdInductorSVG('101'),
+        options: ['101 µH', '100 µH (0.1 mH)', '10 µH'],
+        answer: 1,
+        explanation: 'Los 2 primeros dígitos (10) se multiplican por 10^1 µH (un cero adicional): 100 µH = 0.1 mH.'
+      },
+      {
+        q: '3. Interpreta la inscripción "4R7" impresa sobre este inductor de potencia SMD:',
+        svgHtml: buildSmdInductorSVG('4R7'),
+        options: ['47 µH', '4.7 µH (4,700 nH)', '4.7 Ω de resistencia'],
+        answer: 1,
+        explanation: 'En bobinas SMD, la letra R indica el punto decimal en microhenrios (µH): 4R7 = 4.7 µH.'
+      },
+      {
+        q: '4. ¿Qué inductancia tiene este inductor axial con bandas Marrón - Negro - Rojo - Plateado?',
+        svgHtml: buildAxialInductorSVG('brown', 'black', 'red', 'silver'),
+        options: ['1,000 µH (1 mH) ±10%', '100 µH ±10%', '10 mH ±10%'],
+        answer: 0,
+        explanation: 'Marrón (1) y Negro (0) = 10. La 3ra banda Rojo multiplica por × 100 µH → 1,000 µH = 1 mH (±10%).'
+      },
+      {
+        q: '5. Si un inductor SMD tiene impreso el código "220", ¿cuál es su valor real?',
+        svgHtml: buildSmdInductorSVG('220'),
+        options: ['220 µH', '22 µH (22,000 nH)', '2.2 mH'],
+        answer: 1,
+        explanation: 'El 3er dígito (0) significa cero ceros adicionales (× 1 µH), por lo tanto 220 equivale a 22 µH.'
+      },
+      {
+        q: '6. ¿Cómo se comporta una bobina ideal cuando ya ha alcanzado el régimen permanente (5τ) en corriente continua (DC)?',
+        svgHtml: buildAxialInductorSVG('orange', 'orange', 'brown', 'gold'),
+        options: [
+          'Bloquea completamente la corriente como un circuito abierto',
+          'Se comporta casi como un conductor cerrado (cortocircuito) con voltaje inducido VL ≈ 0 V',
+          'Duplica el voltaje de la batería'
+        ],
+        answer: 1,
+        explanation: 'En DC estable (dI/dt = 0), la reactancia inductiva XL es 0 Ω y la bobina deja pasar la corriente limitada solo por la resistencia del circuito.'
+      }
+    ];
+
+    const userQuizAnswers = new Array(indQuizQuestions.length).fill(null);
+
+    function renderIndQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = indQuizQuestions.map((item, qIdx) => {
+        const answered = userQuizAnswers[qIdx] !== null;
+        return `
+          <div class="quiz-item-card">
+            <div>
+              <p class="quiz-q-title">${item.q}</p>
+              <div class="mini-ind-box" style="margin:12px 0">
+                ${item.svgHtml}
+              </div>
+              <div class="quiz-options">
+                ${item.options.map((opt, oIdx) => {
+                  let btnClass = 'quiz-opt-btn';
+                  if (answered) {
+                    if (oIdx === item.answer) {
+                      btnClass += ' correct';
+                    } else if (oIdx === userQuizAnswers[qIdx]) {
+                      btnClass += ' wrong';
+                    } else {
+                      btnClass += ' dimmed';
+                    }
+                  }
+                  return `<button type="button" onclick="answerIndQuiz(${qIdx}, ${oIdx})" class="${btnClass}">${opt}</button>`;
+                }).join('')}
+              </div>
+            </div>
+            ${answered ? `<div class="quiz-feedback"><strong>Explicación:</strong> ${item.explanation}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = userQuizAnswers.reduce((acc, ans, idx) => acc + (ans === indQuizQuestions[idx].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${indQuizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${indQuizQuestions.length}`;
+    }
+
+    function answerIndQuiz(qIdx, oIdx) {
+      userQuizAnswers[qIdx] = oIdx;
+      renderIndQuiz();
+    }
+
+    function resetQuiz() {
+      userQuizAnswers.fill(null);
+      renderIndQuiz();
+    }
+
+    // 6. LABORATORIO INTERACTIVO: ENERGIZACIÓN DC Y CONSTANTE TAU (τ = L / R)
+    let rlAnimFrame = null;
+    let rlSimProgress = 1.0;
+    let rlIsAnimating = false;
+
+    function updateRlLab() {
+      const l_mH = parseFloat(document.getElementById('rl-l-slider').value);
+      const r_Ohm = parseFloat(document.getElementById('rl-r-slider').value);
+      const vcc = parseFloat(document.getElementById('rl-v-slider').value);
+
+      const L = l_mH * 1e-3;
+      document.getElementById('rl-l-label').textContent = `${l_mH} mH (${L.toFixed(2)} H)`;
+      document.getElementById('rl-r-label').textContent = `${r_Ohm} Ω`;
+      document.getElementById('rl-v-label').textContent = `${vcc} V`;
+
+      const tau = L / r_Ohm; // en segundos
+      const fullTime = 5 * tau;
+      const iMax = vcc / r_Ohm;
+
+      document.getElementById('rl-tau-result').textContent = `${tau.toFixed(3)} s (${(tau * 1000).toFixed(0)} ms)`;
+      document.getElementById('rl-5tau-result').textContent =
+        `Energización completa (5τ): ${fullTime.toFixed(2)} s • Corriente final Imax: ${iMax.toFixed(2)} A`;
+
+      // Actualizar tarjetas de hitos 1τ a 5τ
+      const percentages = [63.2, 86.5, 95.0, 98.2, 99.3];
+      const milestonesGrid = document.getElementById('tau-milestones-grid');
+      milestonesGrid.innerHTML = percentages.map((pct, idx) => {
+        const n = idx + 1;
+        const tVal = (n * tau).toFixed(2);
+        const iVal = ((pct / 100) * iMax).toFixed(2);
+        return `
+          <div class="tau-pill-card">
+            <strong>${n}τ = ${tVal}s</strong>
+            <span>${pct}% (${iVal} A)</span>
+          </div>
+        `;
+      }).join('');
+
+      drawRlCanvas();
+    }
+
+    function toggleRlAnimation() {
+      if (rlIsAnimating) {
+        rlIsAnimating = false;
+        cancelAnimationFrame(rlAnimFrame);
+        document.getElementById('rl-anim-btn').textContent = '▶ Animar Energización en Vivo';
+      } else {
+        if (rlSimProgress >= 0.99) rlSimProgress = 0.0;
+        rlIsAnimating = true;
+        document.getElementById('rl-anim-btn').textContent = '⏸ Pausar';
+        stepRlAnimation();
+      }
+    }
+
+    function resetRlAnimation() {
+      rlIsAnimating = false;
+      cancelAnimationFrame(rlAnimFrame);
+      rlSimProgress = 0.0;
+      document.getElementById('rl-anim-btn').textContent = '▶ Animar Energización en Vivo';
+      drawRlCanvas();
+    }
+
+    function stepRlAnimation() {
+      if (!rlIsAnimating) return;
+      rlSimProgress += 0.008;
+      if (rlSimProgress >= 1.0) {
+        rlSimProgress = 1.0;
+        rlIsAnimating = false;
+        document.getElementById('rl-anim-btn').textContent = '▶ Animar Energización en Vivo';
+      }
+      drawRlCanvas();
+      if (rlIsAnimating) {
+        rlAnimFrame = requestAnimationFrame(stepRlAnimation);
+      }
+    }
+
+    function drawRlCanvas() {
+      const canvas = document.getElementById('rl-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const l_mH = parseFloat(document.getElementById('rl-l-slider').value);
+      const r_Ohm = parseFloat(document.getElementById('rl-r-slider').value);
+      const vcc = parseFloat(document.getElementById('rl-v-slider').value);
+      const L = l_mH * 1e-3;
+      const tau = L / r_Ohm;
+      const iMax = vcc / r_Ohm;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 62;
+      const padR = 26;
+      const padT = 26;
+      const padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Eje fijo de tiempo de 0 a 2.5 segundos para comparar visualmente cómo L alarga la curva
+      const maxTimeAxis = 2.5;
+
+      // Cuadrícula
+      ctx.strokeStyle = '#16323d';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = padT + (plotH * i) / 5;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+
+        const pctTick = Math.round((100 * (5 - i)) / 5);
+        ctx.fillStyle = '#8faab0';
+        ctx.font = '11px Space Grotesk, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${pctTick}%`, padL - 8, y + 4);
+      }
+
+      for (let s = 0; s <= 5; s++) {
+        const tVal = (s * 0.5).toFixed(1);
+        const x = padL + (plotW * s) / 5;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, H - padB);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.font = '11px Space Grotesk, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${tVal}s`, x, H - padB + 18);
+      }
+
+      // Marcadores verticales de 1τ y 5τ si caben en el eje de 2.5 s
+      [1, 5].forEach(mult => {
+        const tMark = mult * tau;
+        if (tMark <= maxTimeAxis) {
+          const xMark = padL + (tMark / maxTimeAxis) * plotW;
+          ctx.save();
+          ctx.strokeStyle = mult === 1 ? 'rgba(244, 162, 97, 0.75)' : 'rgba(130, 227, 210, 0.65)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(xMark, padT);
+          ctx.lineTo(xMark, H - padB);
+          ctx.stroke();
+
+          ctx.fillStyle = mult === 1 ? '#ffd29d' : '#82e3d2';
+          ctx.font = 'bold 11.5px Space Grotesk, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(mult === 1 ? `1τ (${tMark.toFixed(2)}s)` : `5τ (${tMark.toFixed(2)}s)`, xMark, padT - 8);
+          ctx.restore();
+        }
+      });
+
+      const currentMaxT = maxTimeAxis * rlSimProgress;
+
+      // Curva de Voltaje Inducido VL(t) = Vcc * exp(-t/tau) (normalizado 0..100% de Vcc)
+      ctx.strokeStyle = '#f4a261';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW * rlSimProgress; px += 2) {
+        const t = (px / plotW) * maxTimeAxis;
+        const normV = Math.exp(-t / tau);
+        const y = padT + plotH * (1 - normV);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // Curva de Corriente de la Bobina IL(t) = Imax * (1 - exp(-t/tau)) (normalizado 0..100% de Imax)
+      ctx.strokeStyle = '#82e3d2';
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      let lastX = padL;
+      let lastY = padT + plotH;
+      for (let px = 0; px <= plotW * rlSimProgress; px += 2) {
+        const t = (px / plotW) * maxTimeAxis;
+        const normI = 1 - Math.exp(-t / tau);
+        const y = padT + plotH * (1 - normI);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+        lastX = padL + px;
+        lastY = y;
+      }
+      ctx.stroke();
+
+      // Punto actual en la curva de corriente
+      const iNow = iMax * (1 - Math.exp(-currentMaxT / tau));
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#d8fff4';
+      ctx.font = 'bold 12px Space Grotesk, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`t = ${currentMaxT.toFixed(2)} s | IL = ${iNow.toFixed(2)} A (de ${iMax.toFixed(2)} A)`, W - padR - 6, H - padB - 10);
+    }
+
+    // 7. LABORATORIO INTERACTIVO: REACTANCIA INDUCTIVA (XL) Y DESFASE VOLTAJE-CORRIENTE
+    let acAnimPhase = 0;
+    let acRunning = true;
+    let acAnimId = null;
+
+    function updateAcLab() {
+      const f = parseFloat(document.getElementById('ac-f-slider').value);
+      const l_mH = parseFloat(document.getElementById('ac-l-slider').value);
+      const r_Ohm = parseFloat(document.getElementById('ac-r-slider').value);
+      const vp = parseFloat(document.getElementById('ac-v-slider').value);
+
+      document.getElementById('ac-f-label').textContent = `${f} Hz`;
+      document.getElementById('ac-l-label').textContent = `${l_mH} mH`;
+      document.getElementById('ac-r-label').textContent = r_Ohm === 0 ? '0 Ω (Bobina ideal)' : `${r_Ohm} Ω`;
+      document.getElementById('ac-v-label').textContent = `${vp} Vp`;
+
+      const L = l_mH * 1e-3;
+      const xl = 2 * Math.PI * f * L;
+      const z = Math.sqrt(r_Ohm * r_Ohm + xl * xl);
+      const ip_mA = (vp / z) * 1000;
+      const phiRad = r_Ohm === 0 ? Math.PI / 2 : Math.atan(xl / r_Ohm);
+      const phiDeg = (phiRad * 180) / Math.PI;
+
+      document.getElementById('ac-xl-val').textContent = `${xl.toFixed(2)} Ω`;
+      document.getElementById('ac-phi-val').textContent = `${phiDeg.toFixed(1)}°`;
+      document.getElementById('ac-z-val').textContent = `${z.toFixed(2)} Ω`;
+      document.getElementById('ac-ip-val').textContent = `${ip_mA.toFixed(2)} mA`;
+      document.getElementById('ac-phase-badge').textContent = `Desfase: I atrasada respecto a V en ${phiDeg.toFixed(1)}°`;
+
+      drawAcCanvas();
+    }
+
+    function toggleAcAnimation() {
+      acRunning = !acRunning;
+      document.getElementById('ac-pause-btn').textContent = acRunning ? '⏸ Pausar Onda' : '▶ Reanudar Onda';
+      if (acRunning) animateAcLoop();
+    }
+
+    function animateAcLoop() {
+      if (!acRunning) return;
+      const f = parseFloat(document.getElementById('ac-f-slider').value);
+      acAnimPhase += 0.02 + (f / 1000) * 0.09;
+      if (!document.getElementById('section-reactancia-xl').classList.contains('hidden')) {
+        drawAcCanvas();
+      }
+      acAnimId = requestAnimationFrame(animateAcLoop);
+    }
+
+    function drawAcCanvas() {
+      const canvas = document.getElementById('ac-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const f = parseFloat(document.getElementById('ac-f-slider').value);
+      const l_mH = parseFloat(document.getElementById('ac-l-slider').value);
+      const r_Ohm = parseFloat(document.getElementById('ac-r-slider').value);
+      const vp = parseFloat(document.getElementById('ac-v-slider').value);
+
+      const L = l_mH * 1e-3;
+      const xl = 2 * Math.PI * f * L;
+      const z = Math.sqrt(r_Ohm * r_Ohm + xl * xl);
+      const ip_mA = (vp / z) * 1000;
+      const phiRad = r_Ohm === 0 ? Math.PI / 2 : Math.atan(xl / r_Ohm);
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 52;
+      const padR = 24;
+      const midY = H / 2;
+      const plotW = W - padL - padR;
+      const maxAmpPx = (H - 64) / 2;
+
+      // Ejes centrales y cuadrícula
+      ctx.strokeStyle = '#16323d';
+      ctx.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) {
+        const y = midY + (i * maxAmpPx) / 2;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+      }
+
+      // Eje cero resaltado
+      ctx.strokeStyle = '#35606e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(W - padR, midY);
+      ctx.stroke();
+
+      const vAmpPx = (vp / 50) * maxAmpPx;
+      const iAmpPx = Math.min(maxAmpPx, Math.max(14, (ip_mA / 400) * maxAmpPx));
+
+      const cycles = 1.5 + (f / 1000) * 2.5;
+
+      // 1. Onda de Voltaje V(t) = Vp * sin(wt)
+      ctx.strokeStyle = '#82e3d2';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const theta = (px / plotW) * cycles * 2 * Math.PI - acAnimPhase;
+        const y = midY - Math.sin(theta) * vAmpPx;
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // 2. Onda de Corriente I(t) = Ip * sin(wt - phi) -> ATRASADA en phi
+      ctx.strokeStyle = '#f4a261';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 2) {
+        const theta = (px / plotW) * cycles * 2 * Math.PI - acAnimPhase - phiRad;
+        const y = midY - Math.sin(theta) * iAmpPx;
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // Etiquetas laterales de ejes
+      ctx.fillStyle = '#82e3d2';
+      ctx.font = 'bold 11.5px Space Grotesk, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`+${vp}V`, padL - 8, midY - vAmpPx + 4);
+      ctx.fillText(`0`, padL - 8, midY + 4);
+      ctx.fillText(`-${vp}V`, padL - 8, midY + vAmpPx + 4);
+
+      // Etiqueta superior informativa dentro del osciloscopio
+      ctx.fillStyle = '#d8fff4';
+      ctx.textAlign = 'left';
+      ctx.fillText(`f = ${f} Hz | L = ${l_mH} mH | XL = ${xl.toFixed(1)} Ω`, padL + 8, 22);
+    }
+
+    // 8. LABORATORIO INTERACTIVO: ONDA CUADRADA Y TRIANGULAR EN CIRCUITO RL
+    let waveInputType = 'square'; // 'square' | 'triangle'
+    let waveOutputNode = 'res';   // 'res' (Vr, integrador) | 'ind' (VL, derivador)
+
+    function setWaveInputType(type) {
+      waveInputType = type;
+      document.getElementById('wave-type-sq-btn').classList.toggle('active', type === 'square');
+      document.getElementById('wave-type-tri-btn').classList.toggle('active', type === 'triangle');
+      updateWaveLab();
+    }
+
+    function setWaveOutputNode(node) {
+      waveOutputNode = node;
+      document.getElementById('wave-out-res-btn').classList.toggle('active', node === 'res');
+      document.getElementById('wave-out-ind-btn').classList.toggle('active', node === 'ind');
+      document.getElementById('wave-out-legend-text').textContent =
+        node === 'res' ? 'Voltaje en Resistencia Vr(t)' : 'Voltaje en Bobina VL(t)';
+      updateWaveLab();
+    }
+
+    function applyWavePreset(type, node, freq, rOhm, lMh) {
+      document.getElementById('wave-f-slider').value = freq;
+      document.getElementById('wave-r-slider').value = rOhm;
+      document.getElementById('wave-l-slider').value = lMh;
+      waveInputType = type;
+      waveOutputNode = node;
+      document.getElementById('wave-type-sq-btn').classList.toggle('active', type === 'square');
+      document.getElementById('wave-type-tri-btn').classList.toggle('active', type === 'triangle');
+      document.getElementById('wave-out-res-btn').classList.toggle('active', node === 'res');
+      document.getElementById('wave-out-ind-btn').classList.toggle('active', node === 'ind');
+      document.getElementById('wave-out-legend-text').textContent =
+        node === 'res' ? 'Voltaje en Resistencia Vr(t)' : 'Voltaje en Bobina VL(t)';
+      updateWaveLab();
+    }
+
+    function updateWaveLab() {
+      const f = parseFloat(document.getElementById('wave-f-slider').value);
+      const rOhm = parseFloat(document.getElementById('wave-r-slider').value);
+      const lMh = parseFloat(document.getElementById('wave-l-slider').value);
+
+      const T_ms = 1000 / f;
+      const halfT_ms = T_ms / 2;
+      const tau_ms = ((lMh * 1e-3) / rOhm) * 1000;
+      const ratio = tau_ms / halfT_ms;
+
+      document.getElementById('wave-f-label').textContent = `${f} Hz (T = ${T_ms.toFixed(2)} ms)`;
+      document.getElementById('wave-r-label').textContent = `${rOhm} Ω`;
+      document.getElementById('wave-l-label').textContent = `${lMh} mH (${(lMh / 1000).toFixed(2)} H)`;
+      document.getElementById('wave-tau-val').textContent = `${tau_ms.toFixed(2)} ms`;
+      document.getElementById('wave-half-t-val').textContent = `${halfT_ms.toFixed(2)} ms`;
+      document.getElementById('wave-ratio-text').textContent = `Relación τ / (T/2) = ${ratio.toFixed(2)}`;
+
+      let regime = '';
+      let explanation = '';
+
+      if (ratio < 0.25) {
+        regime = 'Régimen: τ ≪ T/2 (Constante rápida)';
+        if (waveInputType === 'square' && waveOutputNode === 'res') {
+          explanation = '<strong>Onda Cuadrada en Vr (τ ≪ T/2):</strong> La corriente de la bobina alcanza rápidamente su máximo en cada semiciclo; solo se redondean ligeramente los flancos verticales.';
+        } else if (waveInputType === 'square' && waveOutputNode === 'ind') {
+          explanation = '<strong>Derivador de Onda Cuadrada en VL (τ ≪ T/2):</strong> La bobina solo induce voltaje durante los saltos bruscos de corriente, generando <strong>picos inductivos estrechos positivos y negativos</strong> en cada flanco.';
+        } else if (waveInputType === 'triangle' && waveOutputNode === 'res') {
+          explanation = '<strong>Onda Triangular en Vr (τ ≪ T/2):</strong> La corriente sigue casi sin retraso la rampa triangular con un pequeño desfase temporal igual a τ.';
+        } else {
+          explanation = '<strong>Derivador de Onda Triangular en VL (τ ≪ T/2):</strong> La pendiente de corriente de una onda triangular es constante (+k al subir, −k al bajar). Como VL = L·(dI/dt), la salida en la bobina se transforma en una <strong>onda cuadrada</strong>.';
+        }
+      } else if (ratio <= 2.2) {
+        regime = 'Régimen: τ ≈ T/2 (Transición exponencial)';
+        if (waveInputType === 'square' && waveOutputNode === 'res') {
+          explanation = '<strong>Onda Cuadrada en Vr (τ ≈ T/2):</strong> A la corriente de la bobina no le da tiempo a estabilizarse antes de que la entrada invierta su polaridad, creando la curva exponencial en forma de <strong>"aleta de tiburón"</strong>.';
+        } else if (waveInputType === 'square' && waveOutputNode === 'ind') {
+          explanation = '<strong>Onda Cuadrada en VL (τ ≈ T/2):</strong> Se observa caída exponencial en los techos planos a medida que la corriente sube y la fuerza contraelectromotriz disminuye.';
+        } else if (waveInputType === 'triangle' && waveOutputNode === 'res') {
+          explanation = '<strong>Onda Triangular en Vr (τ ≈ T/2):</strong> Los vértices afilados de la onda triangular comienzan a suavizarse y su amplitud se atenúa.';
+        } else {
+          explanation = '<strong>Onda Triangular en VL (τ ≈ T/2):</strong> Se forma una onda cuadrada con esquinas exponenciales redondeadas en cada cambio de pendiente.';
+        }
+      } else {
+        regime = 'Régimen: τ ≫ T/2 (Integrador / Pasa-Bajos)';
+        if (waveInputType === 'square' && waveOutputNode === 'res') {
+          explanation = '<strong>Integrador de Onda Cuadrada en Vr (τ ≫ T/2):</strong> La corriente solo recorre el tramo inicial lineal de su curva exponencial (pendiente constante), transformando la onda cuadrada en una <strong>onda triangular</strong> de menor amplitud.';
+        } else if (waveInputType === 'square' && waveOutputNode === 'ind') {
+          explanation = '<strong>Bloqueo de Alta Frecuencia en VL (τ ≫ T/2):</strong> La reactancia inductiva XL es muy alta para esta frecuencia, por lo que casi toda la onda cuadrada cae directamente sobre los bornes de la bobina.';
+        } else if (waveInputType === 'triangle' && waveOutputNode === 'res') {
+          explanation = '<strong>Integrador de Onda Triangular en Vr (τ ≫ T/2):</strong> Al integrar rampas lineales se obtienen arcos parabólicos suaves: los picos triangulares se redondean formando una onda <strong>cuasi-senoidal</strong> atenuada.';
+        } else {
+          explanation = '<strong>Onda Triangular en VL (τ ≫ T/2):</strong> La bobina presenta una reactancia muy elevada (XL ≫ R) y absorbe la señal triangular casi sin distorsión.';
+        }
+      }
+
+      document.getElementById('wave-regime-badge').textContent = regime;
+      document.getElementById('wave-live-explanation').innerHTML = explanation;
+      drawWaveCanvas();
+    }
+
+    function drawWaveCanvas() {
+      const canvas = document.getElementById('wave-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      const f = parseFloat(document.getElementById('wave-f-slider').value);
+      const rOhm = parseFloat(document.getElementById('wave-r-slider').value);
+      const lMh = parseFloat(document.getElementById('wave-l-slider').value);
+
+      const T = 1 / f;
+      const tau = (lMh * 1e-3) / rOhm;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 52;
+      const padR = 24;
+      const midY = H / 2;
+      const plotW = W - padL - padR;
+      const maxAmpPx = (H - 64) / 2;
+
+      // Cuadrícula de osciloscopio
+      ctx.strokeStyle = '#16323d';
+      ctx.lineWidth = 1;
+      for (let i = -2; i <= 2; i++) {
+        const y = midY + (i * maxAmpPx) / 2;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(W - padR, y);
+        ctx.stroke();
+      }
+      for (let c = 0; c <= 6; c++) {
+        const x = padL + (plotW * c) / 6;
+        ctx.beginPath();
+        ctx.moveTo(x, 22);
+        ctx.lineTo(x, H - 22);
+        ctx.stroke();
+      }
+
+      // Eje 0V
+      ctx.strokeStyle = '#35606e';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padL, midY);
+      ctx.lineTo(W - padR, midY);
+      ctx.stroke();
+
+      // Simulación numérica de 6 ciclos (mostramos los últimos 3 ciclos en estado estacionario)
+      const totalCycles = 6;
+      const displayCycles = 3;
+      const steps = 1800;
+      const totalTime = totalCycles * T;
+      const dt = totalTime / steps;
+
+      function getVin(t) {
+        const phase = (t % T) / T;
+        if (waveInputType === 'square') {
+          return phase < 0.5 ? 1.0 : -1.0;
+        } else {
+          if (phase < 0.25) return phase * 4;
+          if (phase < 0.75) return 2 - phase * 4;
+          return -4 + phase * 4;
+        }
+      }
+
+      // vr_norm representa (I * R) / Vp; vL_norm = vin - vr_norm
+      let vr = 0;
+      const vinPts = [];
+      const voutPts = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const t = i * dt;
+        const vin = getVin(t);
+        const alpha = Math.exp(-dt / tau);
+        vr = vin + (vr - vin) * alpha;
+        const vL = vin - vr;
+
+        if (t >= (totalCycles - displayCycles) * T) {
+          const normX = (t - (totalCycles - displayCycles) * T) / (displayCycles * T);
+          vinPts.push({ x: padL + normX * plotW, y: midY - vin * (maxAmpPx * 0.65) });
+          const outVal = waveOutputNode === 'res' ? vr : vL;
+          voutPts.push({ x: padL + normX * plotW, y: midY - outVal * (maxAmpPx * 0.65) });
+        }
+      }
+
+      // Dibujar entrada Vin(t)
+      ctx.strokeStyle = '#82e3d2';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      vinPts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      // Dibujar salida Vr(t) o VL(t)
+      ctx.strokeStyle = '#f4a261';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      voutPts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+
+      // Etiquetas laterales
+      ctx.fillStyle = '#82e3d2';
+      ctx.font = 'bold 11.5px Space Grotesk, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('+Vp', padL - 8, midY - maxAmpPx * 0.65 + 4);
+      ctx.fillText('0V', padL - 8, midY + 4);
+      ctx.fillText('−Vp', padL - 8, midY + maxAmpPx * 0.65 + 4);
+
+      ctx.fillStyle = '#d8fff4';
+      ctx.textAlign = 'left';
+      ctx.fillText(`3 Ciclos • T = ${(T * 1000).toFixed(2)} ms | τ = ${(tau * 1000).toFixed(2)} ms`, padL + 8, 18);
+    }
+
+    // Inicialización al cargar la página
+    setIndDecoderMode('axial');
+    renderIndExamples();
+    renderIndQuiz();
+    updateRlLab();
+    updateAcLab();
+    updateWaveLab();
+    animateAcLoop();
+  </script>
+</body>
+</html>

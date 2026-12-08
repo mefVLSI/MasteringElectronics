@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DiodoLab — Guía Interactiva de Semiconductores y Diodos</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía del sitio) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado (compartido con index.html) antes del renderizado
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Hoja de estilos compartida sin modificaciones -->
+  <link rel="stylesheet" href="../css/lab-styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al laboratorio</a>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Símbolo esquemático de Diodo -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="12" x2="8" y2="12" />
+            <polygon points="8,6 16,12 8,18" />
+            <line x1="16" y1="6" x2="16" y2="18" />
+            <line x1="16" y1="12" x2="22" y2="12" />
+          </svg>
+        </div>
+        <div>
+          <p class="brand-sub">Guía Interactiva de Diodos y Semiconductores (Diode & Semiconductor Guide)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/6</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('semiconductors')" id="tab-semiconductors" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Semiconductores y Juntura PN</span>
+        </button>
+        <button type="button" onclick="switchSection('curve')" id="tab-curve" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Curva I-V y Ecuación de Shockley</span>
+        </button>
+        <button type="button" onclick="switchSection('applications')" id="tab-applications" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Aplicaciones, Datasheet y Cálculos</span>
+        </button>
+        <button type="button" onclick="switchSection('exercises')" id="tab-exercises" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Ejercicios Prácticos</span>
+        </button>
+      </nav>
+
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle-btn"
+        onclick="toggleTheme()"
+        aria-label="Cambiar entre tema claro y tema oscuro"
+        title="Cambiar tema de color"
+      >
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        onclick="toggleSidebar()"
+        aria-label="Abrir panel de navegación del sitio"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo oscuro para menú móvil -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== -->
+  <div class="layout-wrapper">
+
+    <main id="main">
+      <div>
+
+        <!-- =======================================================================
+             SECCIÓN 1: SEMICONDUCTORES, UNIÓN PN Y SIMULADOR DE REGIÓN DE JUNTURA
+        ======================================================================== -->
+        <section id="section-semiconductors" class="section-view space-y-lg">
+          <!-- Hero -->
+          <div class="hero-box">
+            <div>
+              <span class="pill">
+                <span class="pill-dot"></span>
+                Electrónica Analógica • Física de Estado Sólido
+              </span>
+              <h1>
+                La válvula unidireccional de la <span>electricidad</span>
+              </h1>
+              <p>
+                Un <strong>Diodo (Diode)</strong> es un componente semiconductor de dos terminales —<strong>Ánodo (Anode)</strong> y <strong>Cátodo (Cathode)</strong>— que permite el paso de la corriente eléctrica en un solo sentido y la bloquea en el sentido contrario. Descubre cómo nace a partir de la unión de dos materiales semiconductores dopados (contaminados).
+              </p>
+              <div class="hero-actions">
+                <a href="#simulador-juntura" class="btn primary">
+                  <span>Simular Región de Agotamiento</span>
+                  <span>↓</span>
+                </a>
+                <button type="button" onclick="switchSection('curve')" class="btn">
+                  Ver Curva Característica I-V →
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjetas de Conceptos Base de Semiconductores -->
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon">⚛️</div>
+                <div>
+                  <h3>Semiconductores Intrínsecos (Intrinsic Semiconductors)</h3>
+                  <p>
+                    Materiales como el <strong>Silicio (Silicon - Si)</strong> o el <strong>Germanio (Germanium - Ge)</strong> poseen 4 electrones de valencia. A temperatura ambiente tienen una conductividad intermedia entre un aislante y un conductor.
+                  </p>
+                </div>
+              </div>
+
+              <div class="analogy-card">
+                <div class="analogy-icon">🧪</div>
+                <div>
+                  <h3>Dopaje Tipo P y Tipo N (P-Type & N-Type Doping)</h3>
+                  <p>
+                    Al añadir impurezas controladas (<strong>Dopaje / Doping</strong>): el <strong>Tipo N</strong> gana electrones libres (portadores mayoritarios negativos), mientras que el <strong>Tipo P</strong> genera <strong>Huecos (Holes)</strong> (portadores mayoritarios positivos).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CÓMO LA UNIÓN DE DOS SEMICONDUCTORES PRODUCE UN DIODO -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Formación del Dispositivo</span>
+              <h2>
+                ¿Cómo la unión de dos semiconductores produce un diodo? <span class="muted-sub">(PN Junction Formation)</span>
+              </h2>
+            </div>
+
+            <div class="math-grid">
+              <div class="math-box">
+                <div class="math-label">Paso 1 • Difusión Inicial (Diffusion)</div>
+                <div class="math-formula">Cristal P + Cristal N en contacto</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Al unir un material <strong>Tipo P</strong> con uno <strong>Tipo N</strong>, los electrones libres del lado N cruzan la frontera para recombinarse con los huecos del lado P.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">Paso 2 • Región de Agotamiento (Depletion Region)</div>
+                <div class="math-formula">Zona libre de portadores móviles</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Cerca de la unión desaparecen las cargas móviles, dejando iones fijos positivos en el lado N e iones fijos negativos en el lado P. Esta zona aislante es la <strong>Región de Juntura o Agotamiento (Depletion Region)</strong>.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">Paso 3 • Barrera de Potencial (Barrier Potential)</div>
+                <div class="math-formula">V<sub>B</sub> ≈ 0.7 V (Si) | 0.3 V (Ge)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Los iones fijos crean un campo eléctrico interno que frena la difusión. Para que circule corriente, una fuente externa debe superar este <strong>Potencial de Barrera (Barrier Potential)</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SIMULADOR INTERACTIVO DE LA REGIÓN DE JUNTURA PN -->
+          <div id="simulador-juntura">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Visualización Microscópica Interactiva</span>
+                <h2>
+                  Comportamiento de la Región de Juntura <span class="muted-sub">(PN Junction & Depletion Width)</span>
+                </h2>
+                <p>
+                  Varía el <strong>Voltaje Aplicado (Applied Bias Voltage)</strong> para observar cómo se ensancha o estrecha la <strong>Región de Agotamiento (Depletion Region)</strong>.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="setBiasPreset(-3.0)" class="btn small">Polarización Inversa (-3 V)</button>
+                <button type="button" onclick="setBiasPreset(0.0)" class="btn small">Equilibrio (0 V)</button>
+                <button type="button" onclick="setBiasPreset(0.75)" class="btn small">Polarización Directa (+0.75 V)</button>
+              </div>
+            </div>
+
+            <div class="anatomy-grid">
+              <!-- Canvas de la Juntura PN -->
+              <div class="scope-hardware-box">
+                <div class="scope-hardware-top">
+                  <span id="pn-state-label">● EQUILIBRIO TÉRMICO (Zero Bias • V<sub>D</sub> = 0.00 V)</span>
+                  <span id="pn-width-badge">Anchura W: 100% (Nominal)</span>
+                </div>
+
+                <div class="canvas-wrap" style="aspect-ratio: 16 / 9;">
+                  <canvas id="pn-canvas"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span><strong style="color:#ffd29d">●</strong> Huecos (Holes +) | <strong style="color:#82e3d2">●</strong> Electrones (Electrons −)</span>
+                  <span>Zona sombreada: Región de Agotamiento (Depletion Zone)</span>
+                </div>
+              </div>
+
+              <!-- Controles y Explicación Física en Tiempo Real -->
+              <div class="card anatomy-detail-card">
+                <div>
+                  <span class="anatomy-tag" id="pn-mode-tag">ESTADO DE EQUILIBRIO (ZERO BIAS)</span>
+                  <h3 id="pn-mode-title">Sin voltaje externo aplicado (V<sub>D</sub> = 0 V)</h3>
+                  <p id="pn-mode-desc" style="margin:0 0 14px;font-size:14px">
+                    La barrera de potencial interna de <strong>0.7 V (Silicio)</strong> mantiene en equilibrio la difusión de portadores. No existe corriente neta a través de la juntura.
+                  </p>
+
+                  <div class="slider-block" style="margin-top:16px">
+                    <div class="slider-label-row">
+                      <span>Voltaje Aplicado V<sub>D</sub> (Applied Voltage)</span>
+                      <span class="slider-val" id="val-pn-voltage">0.00 V</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="ctrl-pn-voltage"
+                      min="-5.0"
+                      max="1.0"
+                      step="0.05"
+                      value="0.0"
+                      oninput="updatePnJunction()"
+                      class="lab-slider"
+                    />
+                  </div>
+                </div>
+
+                <div id="pn-callout" class="callout">
+                  <strong>Efecto en la anchura (Depletion Width):</strong> En equilibrio, la anchura de la zona de agotamiento depende únicamente de la concentración de dopaje de los cristales P y N.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GLOSARIO BILINGÜE DE SEMICONDUCTORES Y DIODOS -->
+          <div>
+            <div class="glossary-header">
+              <div>
+                <span class="num">Terminología Técnica ES / EN</span>
+                <h2>
+                  Glosario Bilingüe de Diodos <span class="muted-sub">(Bilingual Diode Glossary)</span>
+                </h2>
+                <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                  Haz clic en cada tarjeta para voltearla y repasar su traducción al inglés y definición.
+                </p>
+              </div>
+
+              <div class="search-wrap">
+                <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input
+                  type="text"
+                  id="glossary-search"
+                  class="search-input"
+                  oninput="filterGlossary()"
+                  placeholder="Buscar (ej. Breakdown, Forward, Ánodo)..."
+                />
+              </div>
+            </div>
+
+            <div id="glossary-grid" class="glossary-grid">
+              <!-- Renderizado dinámico por JS -->
+            </div>
+          </div>
+
+          <div class="section-nav-footer" style="justify-content:flex-end">
+            <button type="button" onclick="switchSection('curve')" class="btn primary">
+              <span>Siguiente: Curva I-V y Ecuación de Shockley</span>
+              <span>→</span>
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 2: CURVA CARACTERÍSTICA DE SILICIO Y ECUACIÓN DEL DIODO
+        ======================================================================== -->
+        <section id="section-curve" class="section-view hidden space-y-lg">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Caracterización Eléctrica y Modelo Matemático</span>
+              <h2>
+                Curva Característica del Diodo de Silicio <span class="muted-sub">(Silicon Diode I-V Curve)</span>
+              </h2>
+              <p>
+                Explora las 4 regiones de operación de un diodo real de silicio e interactúa con la <strong>Ecuación de Shockley (Shockley Diode Equation)</strong>.
+              </p>
+            </div>
+
+            <div class="presets-bar">
+              <button type="button" onclick="highlightZone('breakdown')" id="btn-zone-breakdown" class="btn small">💥 Ruptura (Breakdown)</button>
+              <button type="button" onclick="highlightZone('reverse')" id="btn-zone-reverse" class="btn small">🛡️ Bloqueo Inverso</button>
+              <button type="button" onclick="highlightZone('subthreshold')" id="btn-zone-subthreshold" class="btn small">⏳ Sub-umbral (0–0.7 V)</button>
+              <button type="button" onclick="highlightZone('forward')" id="btn-zone-forward" class="btn small active">⚡ Conducción (&gt; 0.7 V)</button>
+              
+            </div>
+          </div>
+
+          <!-- GRÁFICA INTERACTIVA DE LAS ZONAS DEL DIODO DE SILICIO -->
+          <div class="sim-layout">
+            <div class="sim-left-col">
+              <div class="scope-screen-card">
+                <div class="osd-bar">
+                  <div class="osd-group">
+                    <span class="osd-ch1">DIODO DE SILICIO (Si)</span>
+                    <span id="iv-zone-osd" style="color:var(--mint-bright)">Zona: Conducción Directa (VD &gt; 0.7 V)</span>
+                  </div>
+                  <div class="osd-group">
+                    <span class="osd-trig">V<sub>γ</sub> ≈ 0.7 V | V<sub>BR</sub> = -50 V</span>
+                  </div>
+                </div>
+
+                <div class="canvas-wrap" style="aspect-ratio: 10 / 7;">
+                  <canvas id="iv-zones-canvas" style="width:100%;height:100%;display:block;"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span id="iv-cursor-info">Selecciona un botón superior o inferior para inspeccionar cada región</span>
+                  <span>Nota: Ejes no lineales para visualizar mA y µA juntos</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Explicación de las 4 Zonas -->
+            <div class="sim-right-col">
+              <div class="card">
+                <span class="anatomy-tag" id="zone-detail-tag">2. ZONA DE CONDUCCIÓN DIRECTA (VD &gt; 0.7 V)</span>
+                <h3 id="zone-detail-title">Conducción Directa Activa (Forward Conduction Region)</h3>
+                <p id="zone-detail-text" style="font-size:14px;margin:0 0 12px">
+                  Una vez superado el <strong>Voltaje de Umbral o Rodilla (Knee / Threshold Voltage, V<sub>γ</sub> ≈ 0.7 V)</strong>, la barrera de potencial desaparece casi por completo y la corriente <strong>I<sub>D</sub></strong> aumenta exponencialmente con muy poca resistencia dinámica.
+                </p>
+                <div class="callout" id="zone-detail-tip">
+                  <strong>En el diseño práctico:</strong> Se aproxima la caída de tensión de un diodo de silicio en esta zona como constante: <strong>V<sub>D</sub> ≈ 0.7 V</strong>.
+                </div>
+
+                <div class="anatomy-tabs-footer">
+                  <button type="button" onclick="highlightZone('subthreshold')" class="btn small">1. Sub-umbral (0–0.7 V)</button>
+                  <button type="button" onclick="highlightZone('forward')" class="btn small">2. Conducción (&gt; 0.7 V)</button>
+                  <button type="button" onclick="highlightZone('reverse')" class="btn small">3. Bloqueo Inverso</button>
+                  <button type="button" onclick="highlightZone('breakdown')" class="btn small">4. Ruptura (Breakdown)</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3 style="font-size:16px">Resumen de Regiones (Operating Regions)</h3>
+                <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+                  <li><strong>Zona Sub-umbral en Directa (Sub-threshold / Cut-in, 0 V &lt; V<sub>D</sub> &lt; 0.7 V):</strong> El voltaje aplicado empieza a reducir la barrera de potencial, pero aún no vence los 0.7 V; la corriente es muy baja (orden de µA).</li>
+                  <li><strong>Conducción Directa (Forward Conduction, V<sub>D</sub> ≥ 0.7 V):</strong> Superada la rodilla (<em>Knee Voltage</em>), el diodo conduce alta corriente (mA a A) con caída casi fija de ~0.7 V.</li>
+                  <li><strong>Bloqueo Inverso (Reverse Blocking, -V<sub>BR</sub> &lt; V<sub>D</sub> &lt; 0 V):</strong> Bloquea el paso; solo circula una diminuta <strong>Corriente de Fuga (Reverse Saturation Current, I<sub>S</sub>)</strong> de nA o µA.</li>
+                  <li><strong>Región de Ruptura (Breakdown Region, V<sub>D</sub> ≤ -V<sub>BR</sub>):</strong> Al alcanzar el <strong>Voltaje de Ruptura (Breakdown Voltage)</strong>, ocurre una avalancha y la corriente inversa crece bruscamente.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- ECUACIÓN DE CONDUCCIÓN DEL DIODO (ECUACIÓN DE SHOCKLEY) + GRAFICADOR INTERACTIVO -->
+          <div class="card space-y-md">
+            <div class="math-header" style="margin-bottom:0">
+              <span class="fx-badge">I<sub>D</sub></span>
+              <div>
+                <h3 style="margin:0;font-size:19px">
+                  Ecuación de Conducción del Diodo <span class="muted-sub">(Shockley Diode Equation)</span>
+                </h3>
+                <p style="margin:2px 0 0;font-size:13.5px;color:var(--muted)">
+                  Modela matemáticamente la corriente que atraviesa la juntura PN en función del voltaje y la temperatura
+                </p>
+              </div>
+            </div>
+
+            <!-- Fórmula destacada -->
+            <div class="math-box" style="text-align:center;padding:18px">
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:clamp(20px,2.8vw,28px);font-weight:700;color:var(--teal)">
+                I<sub>D</sub> = I<sub>S</sub> · ( e<sup>V<sub>D</sub> / (n · V<sub>T</sub>)</sup> − 1 )
+              </div>
+              <div style="font-size:13px;color:var(--muted);margin-top:6px">
+                Donde el Voltaje Térmico (Thermal Voltage) es: <strong>V<sub>T</sub> = (k · T) / q ≈ 25.85 mV</strong> a 27 °C (300 K)
+              </div>
+            </div>
+
+            <!-- Explicación de cada término de la ecuación -->
+            <div class="math-grid">
+              <div class="math-box">
+                <div class="math-label">I<sub>D</sub> • Corriente del Diodo (Diode Current)</div>
+                <div class="math-formula">Unidad: Amperios (A)</div>
+                <p style="margin:6px 0 0;font-size:13px">
+                  Corriente neta que circula desde el ánodo hacia el cátodo para un voltaje aplicado V<sub>D</sub>.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">I<sub>S</sub> • Corriente de Saturación Inversa (Reverse Saturation Current)</div>
+                <div class="math-formula">Orden típico: 10<sup>-12</sup> A a 10<sup>-9</sup> A</div>
+                <p style="margin:6px 0 0;font-size:13px">
+                  Corriente mínima debida a portadores minoritarios. Depende del área de la juntura y se duplica cada ~10 °C de aumento de temperatura.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">V<sub>D</sub> • Voltaje en el Diodo (Diode Voltage)</div>
+                <div class="math-formula">Unidad: Voltios (V)</div>
+                <p style="margin:6px 0 0;font-size:13px">
+                  Diferencia de potencial entre ánodo y cátodo (V<sub>A</sub> − V<sub>K</sub>). Positivo en directa, negativo en inversa.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">n • Factor de Idealidad (Ideality / Emission Coefficient)</div>
+                <div class="math-formula">Adimensional: 1 ≤ n ≤ 2</div>
+                <p style="margin:6px 0 0;font-size:13px">
+                  Mide qué tan cerca está el diodo real del modelo ideal (n = 1 para Germanio o diodos ideales; n ≈ 1.5 a 2 para Silicio discreto).
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">V<sub>T</sub> • Voltaje Térmico (Thermal Voltage)</div>
+                <div class="math-formula">V<sub>T</sub> = k·T / q ≈ 25.85 mV (a 300 K)</div>
+                <p style="margin:6px 0 0;font-size:13px">
+                  Relaciona la energía térmica con la carga del electrón (k = constante de Boltzmann, T = temperatura en Kelvin, q = carga del electrón).
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">T • Temperatura Absoluta (Absolute Temperature)</div>
+                <div class="math-formula">T(K) = T(°C) + 273.15</div>
+                <p style="margin:6px 0 0;font-size:13px">
+                  Al aumentar la temperatura, V<sub>T</sub> e I<sub>S</sub> suben, desplazando la curva hacia la izquierda (~ -2 mV/°C en el voltaje de umbral).
+                </p>
+              </div>
+            </div>
+
+            <!-- GRAFICADOR INTERACTIVO DE LA ECUACIÓN DE SHOCKLEY -->
+            <div class="sim-layout" style="margin-top:16px">
+              <div class="scope-screen-card">
+                <div class="osd-bar">
+                  <div class="osd-group">
+                    <span class="osd-ch1">GRAFICADOR SHOCKLEY</span>
+                    <span id="shockley-osd-vt">V<sub>T</sub> = 25.85 mV</span>
+                  </div>
+                  <div class="osd-group">
+                    <span class="osd-trig" id="shockley-osd-point">Punto: (0.70 V, 19.1 mA)</span>
+                  </div>
+                </div>
+
+                <div class="canvas-wrap" style="aspect-ratio: 10 / 7;">
+                  <canvas id="shockley-canvas" style="width:100%;height:100%;display:block;"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span>Curva verde: I<sub>D</sub>(V<sub>D</sub>) en tiempo real</span>
+                  <span>Punto naranja: Voltaje de prueba seleccionado</span>
+                </div>
+              </div>
+
+              <div class="sim-right-col">
+                <div class="card" style="background:var(--cream)">
+                  <h3 style="font-size:16px;margin-bottom:12px">Parámetros de la Ecuación</h3>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Voltaje de Prueba V<sub>D</sub></span>
+                      <span class="slider-val orange" id="val-sh-vd">0.70 V</span>
+                    </div>
+                    <input type="range" id="ctrl-sh-vd" min="0.00" max="0.85" step="0.01" value="0.70" oninput="updateShockleyPlot()" class="lab-slider amber-slider" />
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Corriente de Saturación I<sub>S</sub></span>
+                      <span class="slider-val" id="val-sh-is">10 nA (1e-8 A)</span>
+                    </div>
+                    <select id="ctrl-sh-is" onchange="updateShockleyPlot()" class="lab-select">
+                      <option value="1e-12">1 pA (1×10⁻¹² A) — Silicio pequeña señal</option>
+                      <option value="1e-10">100 pA (1×10⁻¹⁰ A) — Silicio estándar</option>
+                      <option value="1e-8" selected>10 nA (1×10⁻⁸ A) — Silicio rectificador</option>
+                      <option value="1e-6">1 µA (1×10⁻⁶ A) — Germanio / Schottky</option>
+                    </select>
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Factor de Idealidad (n)</span>
+                      <span class="slider-val" id="val-sh-n">1.50</span>
+                    </div>
+                    <input type="range" id="ctrl-sh-n" min="1.0" max="2.0" step="0.1" value="1.5" oninput="updateShockleyPlot()" class="lab-slider" />
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Temperatura (T)</span>
+                      <span class="slider-val" id="val-sh-temp">27 °C (300.15 K)</span>
+                    </div>
+                    <input type="range" id="ctrl-sh-temp" min="0" max="100" step="5" value="27" oninput="updateShockleyPlot()" class="lab-slider" />
+                  </div>
+
+                  <div class="math-box" style="margin-top:14px">
+                    <div class="math-label">Resultado Evaluado (Calculated Current I<sub>D</sub>)</div>
+                    <div class="math-result" id="shockley-result-id">19.14 mA</div>
+                    <div class="math-formula" id="shockley-result-vt">V<sub>T</sub> = 25.86 mV</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('semiconductors')" class="btn">
+              ← Anterior: Semiconductores y Juntura
+            </button>
+            <button type="button" onclick="switchSection('applications')" class="btn primary">
+              Siguiente: Aplicaciones, Datasheet y Cálculos →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 3: APLICACIONES TÍPICAS, HOJA DE DATOS, CÁLCULOS Y ONDAS
+        ======================================================================== -->
+        <section id="section-applications" class="section-view hidden space-y-lg">
+          <!-- APLICACIONES TÍPICAS DE LOS DIODOS -->
+          <div>
+            <span class="num">Circuitos Prácticos con Diodos</span>
+            <h2>
+              Aplicaciones Típicas de los Diodos <span class="muted-sub">(Typical Diode Applications)</span>
+            </h2>
+            <p style="margin:4px 0 18px;color:var(--muted);font-size:14px">
+              Los diodos cumplen funciones esenciales en fuentes de alimentación, acondicionamiento de señales y protección de circuitos.
+            </p>
+
+            <div class="waves-grid">
+              <!-- 1. Rectificador de Media Onda -->
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">1. Rectificador de Media Onda <span class="muted-sub">(Half-Wave Rectifier)</span></h3>
+                  <span class="wave-tag">Conversión AC → DC</span>
+                </div>
+                <svg viewBox="0 0 260 85" class="wave-svg-preview">
+                  <line x1="0" y1="45" x2="260" y2="45" stroke="#82e3d2" stroke-opacity="0.3" stroke-dasharray="3 3" />
+                  <!-- Entrada AC tenue -->
+                  <path d="M 10 45 Q 35 5, 60 45 T 110 45 T 160 45 T 210 45" fill="none" stroke="#8faab0" stroke-width="1.4" stroke-dasharray="3 3" />
+                  <!-- Salida rectificada -->
+                  <path d="M 10 45 Q 35 12, 60 45 L 110 45 Q 135 12, 160 45 L 210 45" fill="none" stroke="#82e3d2" stroke-width="2.6" />
+                </svg>
+                <p style="margin:0;font-size:14px">
+                  Un único diodo en serie bloquea el semiciclo negativo de una señal alterna (AC) y deja pasar únicamente el semiciclo positivo (con una caída de ~0.7 V).
+                </p>
+              </article>
+
+              <!-- 2. Rectificador de Onda Completa (Puente de Diodos) -->
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">2. Puente Rectificador <span class="muted-sub">(Full-Wave Bridge Rectifier)</span></h3>
+                  <span class="wave-tag">Fuentes de Poder</span>
+                </div>
+                <svg viewBox="0 0 260 85" class="wave-svg-preview">
+                  <line x1="0" y1="55" x2="260" y2="55" stroke="#82e3d2" stroke-opacity="0.3" stroke-dasharray="3 3" />
+                  <path d="M 10 55 Q 35 15, 60 55 Q 85 15, 110 55 Q 135 15, 160 55 Q 185 15, 210 55" fill="none" stroke="#d8fff4" stroke-width="2.6" />
+                </svg>
+                <p style="margin:0;font-size:14px">
+                  Cuatro diodos en puente invierten el semiciclo negativo para aprovechar ambos semiciclos de la red AC, duplicando la frecuencia de rizado (100/120 Hz) y cayendo 2 × 0.7 V = 1.4 V.
+                </p>
+              </article>
+
+              <!-- 3. Recortador / Limitador de Voltaje -->
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">3. Recortador / Limitador <span class="muted-sub">(Clipper / Limiter Circuit)</span></h3>
+                  <span class="wave-tag amber">Protección de Señal</span>
+                </div>
+                <svg viewBox="0 0 260 85" class="wave-svg-preview">
+                  <line x1="0" y1="45" x2="260" y2="45" stroke="#82e3d2" stroke-opacity="0.3" stroke-dasharray="3 3" />
+                  <line x1="0" y1="24" x2="260" y2="24" stroke="#ffb347" stroke-opacity="0.5" stroke-dasharray="4 3" />
+                  <path d="M 10 45 L 22 24 L 48 24 L 60 45 Q 85 80, 110 45 L 122 24 L 148 24 L 160 45 Q 185 80, 210 45" fill="none" stroke="#ffd29d" stroke-width="2.6" />
+                </svg>
+                <p style="margin:0;font-size:14px">
+                  Recorta los picos de una onda que superan un umbral específico (ej. +0.7 V o +V<sub>bias</sub> + 0.7 V), protegiendo entradas sensibles de microcontroladores y amplificadores.
+                </p>
+              </article>
+
+              <!-- 4. Protección contra Polaridad Inversa y Flyback -->
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">4. Diodo Volante / Protección <span class="muted-sub">(Flyback & Reverse Protection)</span></h3>
+                  <span class="wave-tag">Cargas Inductivas</span>
+                </div>
+                <svg viewBox="0 0 260 85" class="wave-svg-preview">
+                  <rect x="30" y="25" width="55" height="35" rx="6" fill="none" stroke="#82e3d2" stroke-width="2" />
+                  <text x="43" y="46" fill="#d8fff4" font-size="10" font-family="sans-serif">BOBINA</text>
+                  <line x1="120" y1="25" x2="120" y2="60" stroke="#ffb347" stroke-width="2" />
+                  <polygon points="112,48 120,34 128,48" fill="none" stroke="#ffb347" stroke-width="2" />
+                  <line x1="112" y1="34" x2="128" y2="34" stroke="#ffb347" stroke-width="2" />
+                  <text x="142" y="40" fill="#ffd29d" font-size="9.5" font-family="sans-serif">Disipa picos inductivos</text>
+                  <text x="142" y="54" fill="#cee7e4" font-size="9" font-family="sans-serif">al apagar relés/motores</text>
+                </svg>
+                <p style="margin:0;font-size:14px">
+                  En paralelo inverso con bobinas o relés (<strong>Flyback Diode</strong>), absorbe los picos de alto voltaje generados al interrumpir la corriente inductiva, evitando destruir transistores.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <!-- HOJA DE DATOS (DATASHEET) DE UN DIODO TÍPICO (1N4007) -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Lectura de Documentación Técnica</span>
+              <h2>
+                Interpretación de Hoja de Datos: Diodo 1N4007 <span class="muted-sub">(Typical Diode Datasheet)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                El <strong>1N4007</strong> es uno de los diodos rectificadores de silicio más utilizados en el mundo. Haz clic en cualquier parámetro de la tabla para ver cómo interpretarlo en un diseño real.
+              </p>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Tabla de Parámetros del Datasheet -->
+              <div style="overflow-x:auto">
+                <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+                  <thead>
+                    <tr style="background:var(--mint);color:var(--heading-color);text-align:left">
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Símbolo</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Parámetro (ES / EN)</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Valor 1N4007</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>RRM</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Voltaje Inverso Repetitivo Máximo <em>(Max Repetitive Peak Reverse Voltage)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">1000 V</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('vrrm')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>F(AV)</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Corriente Directa Promedio Máxima <em>(Max Average Forward Current)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">1.0 A</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ifav')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>FSM</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Corriente Pico No Repetitiva <em>(Peak Forward Surge Current, 8.3 ms)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">30 A</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ifsm')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>F</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Caída de Voltaje Directa <em>(Forward Voltage Drop @ 1.0 A)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">1.1 V máx (0.7 V típ.)</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('vf')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>R</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Corriente de Fuga Inversa <em>(Max Reverse Leakage Current @ 25 °C)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">5.0 µA</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ir')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">t<sub>rr</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Tiempo de Recuperación Inversa <em>(Reverse Recovery Time)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">~ 2 µs (Baja freq.)</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('trr')" class="btn small">Analizar</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Panel de Interpretación para el Estudiante -->
+              <div class="card" style="background:var(--cream)" id="datasheet-inspector-box">
+                <span class="anatomy-tag">GUÍA DE INTERPRETACIÓN • V<sub>RRM</sub></span>
+                <h3>Voltaje Inverso Repetitivo Máximo (1000 V)</h3>
+                <p style="font-size:14px;margin:0 0 12px">
+                  Es el voltaje inverso pico máximo que el diodo puede soportar ciclo tras ciclo sin entrar en <strong>Ruptura (Breakdown)</strong> y destruirse.
+                </p>
+                <div class="callout warning">
+                  <strong>Regla de diseño:</strong> Si rectificas una red de 120 V<sub>RMS</sub>, el voltaje pico es 120 × √2 ≈ 170 V. El 1N4007 (1000 V) ofrece un amplio margen de seguridad.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- EJEMPLOS DE CÁLCULO Y FORMAS DE ONDA AL UTILIZAR DIODOS -->
+          <div class="card space-y-md">
+            <div class="section-header-row" style="margin-bottom:0">
+              <div>
+                <span class="num">Análisis de Circuitos y Oscilogramas</span>
+                <h2>
+                  Ejemplos de Cálculo y Formas de Onda <span class="muted-sub">(Calculation Examples & Waveforms)</span>
+                </h2>
+                <p>
+                  Selecciona un circuito ejemplo para ver su resolución paso a paso y comparar la onda de entrada <strong>V<sub>in</sub></strong> frente a la salida <strong>V<sub>out</sub></strong>.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="selectCalcExample('dc_resistor')" id="ex-btn-dc_resistor" class="btn small active">Ejemplo 1: Diodo + Resistencia DC</button>
+                <button type="button" onclick="selectCalcExample('half_wave')" id="ex-btn-half_wave" class="btn small">Ejemplo 2: Rectificador Media Onda</button>
+                <button type="button" onclick="selectCalcExample('clipper')" id="ex-btn-clipper" class="btn small">Ejemplo 3: Recortador Polarizado</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Procedimiento Matemático -->
+              <div id="calc-example-steps" class="space-y-md">
+                <!-- Rellenado dinámicamente por JS -->
+              </div>
+
+              <!-- Oscilograma Vin vs Vout -->
+              <div class="scope-screen-card">
+                <div class="osd-bar">
+                  <div class="osd-group">
+                    <span class="osd-ch1">CH1: V<sub>in</sub> (Entrada)</span>
+                    <span class="osd-trig">CH2: V<sub>out</sub> (Salida)</span>
+                  </div>
+                </div>
+
+                <div class="canvas-wrap" style="aspect-ratio: 10 / 7;">
+                  <canvas id="example-wave-canvas" style="width:100%;height:100%;display:block;"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span style="color:#8faab0">Línea punteada: Señal de entrada V<sub>in</sub></span>
+                  <span style="color:#30FF00;font-weight:700">Trazo sólido: Salida V<sub>out</sub></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('curve')" class="btn">
+              ← Anterior: Curva I-V y Ecuación
+            </button>
+            <button type="button" onclick="switchSection('exercises')" class="btn primary">
+              Siguiente: Ejercicios Prácticos →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 4: EJERCICIOS PRÁCTICOS DE CÁLCULO Y COMPRENSIÓN
+        ======================================================================== -->
+        <section id="section-exercises" class="section-view hidden space-y-md">
+          <div class="quiz-topbar">
+            <div>
+              <span class="num">Evaluación Interactiva</span>
+              <h2>
+                Ejercicios Prácticos sobre Diodos <span class="muted-sub">(Diode Practice Problems)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Resuelve los siguientes problemas sobre región de juntura, ecuación de conducción, hojas de datos y rectificadores.
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="score-pill" id="desktop-score-badge">
+                Puntuación: 0 / 6
+              </div>
+              <button type="button" onclick="resetQuiz()" class="btn small">
+                Reiniciar
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="quiz-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('applications')" class="btn">
+              ← Anterior: Aplicaciones y Cálculos
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =======================================================================
+           BOTÓN INFERIOR PARA VOLVER A INDEX.HTML
+      ======================================================================== -->
+      <div class="back-home-bar">
+        <p>
+          ¿Deseas explorar otro módulo de <strong>Aprendizaje electrónico interactivo</strong>?
+        </p>
+        <a href="../index.html" class="btn dark">
+          <span>←</span>
+          <span>Volver a la Página Principal (index.html)</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio">
+      <div class="side-panel-inner">
+        <!-- Encabezado móvil -->
+        <div class="side-mobile-head">
+          <span>Navegación</span>
+          <button type="button" onclick="toggleSidebar()" aria-label="Cerrar navegación" style="background:none;border:0;font-size:18px;color:var(--heading-color)">✕</button>
+        </div>
+
+          <nav class="side-page-list">
+            <a href="../index.html" class="side-page-link">
+              <span class="side-num">H</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Página de inicio</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+          </nav>
+
+        <!-- Bloque 1: Páginas del sitio -->
+        <div class="side-group">
+          <span class="side-group-title">Conocimientos electrónicos básicos</span>
+
+          <nav class="side-page-list">
+            <a href="/electronics_basic/lab_multi_1.html" class="side-page-link">
+              <span class="side-num">1.1</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El multímetro - Medición de señales</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="/electronics_basic/lab_interact_osc_1.html" class="side-page-link">
+              <span class="side-num">1.2</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El osciloscopio - Visualizar señales</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="/electronics_basic/lab_resist_1.html" class="side-page-link">
+              <span class="side-num">1.3</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Resistencias y código de colores</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="/electronics_basic/lab_cap_1.html" class="side-page-link">
+              <span class="side-num">1.4</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Capacitores, carga RC y reactancia</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+            <a href="/electronics_basic/lab_bob_1.html" class="side-page-link">
+              <span class="side-num">1.5</span>
+              <div class="side-page-text">
+                <p class="side-page-title">Bobinas, inductancia RL y reactancia</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+
+          </nav>
+        </div>
+<!-- Bloque 2: Páginas DEA -->
+        <div class="side-group">
+          <div class="side-group-head">
+            <span class="side-group-title">Diseño Electrónico Analógico</span>
+          </div>
+
+          <nav class="side-page-list">
+            <a href="/dea/lab_diodo_1.html" class="side-page-link current" aria-current="page">
+              <span class="side-num">2.1</span>
+              <div class="side-page-text">
+                <p class="side-page-title">El diodo, la válvula unidireccional de la electricidad</p>
+              </div>
+              <span class="side-arrow">●</span>
+            </a>
+
+            <a href="electronics_basic/lab_bob_1.html" class="side-page-link">
+              <span class="side-num">2.2</span>
+              <div class="side-page-text">
+                <p class="side-page-title">WIP</p>
+              </div>
+              <span class="side-arrow">↗</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Bloque 3: Secciones en index.html -->
+        <div class="side-group">
+          <div class="side-group-head">
+            <span class="side-group-title">Secciones</span>
+          </div>
+
+          <nav class="side-sec-list">
+            <a href="../index.html" class="side-sec-link">
+              <span class="side-dot"></span>
+              <span>Conocimientos electrónicos básicos</span>
+            </a>
+            <a href="../index.html#sec-analogica" class="side-sec-link">
+              <span class="side-dot"></span>
+              <span>Diseño electrónico analógico</span>
+            </a>
+            <a href="../index.html#sec-digital" class="side-sec-link">
+              <span class="side-dot"></span>
+              <span>Diseño electrónico digital</span>
+            </a>
+            <a href="../index.html#sec-potencia" class="side-sec-link">
+              <span class="side-dot amber"></span>
+              <span>Electrónica de potencia</span>
+            </a>
+            <a href="../index.html#sec-dsp" class="side-sec-link">
+              <span class="side-dot"></span>
+              <span>Procesamiento digital de señales</span>
+            </a>
+            <a href="../index.html#autor" class="side-sec-link">
+              <span class="side-dot navy"></span>
+              <span>Autor</span>
+            </a>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Pie del Panel Lateral -->
+      <div class="side-panel-footer">
+        <a href="../index.html">← Volver a Inicio</a>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    // 0. CONTROL DEL SELECTOR DE TEMA CLARO / TEMA OSCURO
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+
+      if (nextTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      try {
+        localStorage.setItem('site-theme', nextTheme);
+      } catch (e) {}
+
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    // 1. PANEL LATERAL MÓVIL
+    function toggleSidebar() {
+      document.getElementById('side-panel').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    }
+
+    // 2. NAVEGACIÓN ENTRE PESTAÑAS
+    function switchSection(sectionId) {
+      const sections = ['semiconductors', 'curve', 'applications', 'exercises'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      if (sectionId === 'semiconductors') updatePnJunction();
+      if (sectionId === 'curve') {
+        drawIvZonesChart();
+        updateShockleyPlot();
+      }
+      // if (sectionId === 'applications') {
+      //   drawExampleWaveform(currentCalcExample);
+      // }
+      if (sectionId === 'applications') {
+      requestAnimationFrame(() => {
+        selectCalcExample(currentCalcExample);
+      });
+    }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 3. SIMULADOR DE LA REGIÓN DE JUNTURA PN Y ANCHURA DE AGOTAMIENTO
+    let pnAnimPhase = 0;
+
+    function setBiasPreset(v) {
+      document.getElementById('ctrl-pn-voltage').value = v;
+      updatePnJunction();
+    }
+
+    function updatePnJunction() {
+      const vd = parseFloat(document.getElementById('ctrl-pn-voltage').value);
+      document.getElementById('val-pn-voltage').textContent = `${vd >= 0 ? '+' : ''}${vd.toFixed(2)} V`;
+
+      const stateLabel = document.getElementById('pn-state-label');
+      const widthBadge = document.getElementById('pn-width-badge');
+      const modeTag = document.getElementById('pn-mode-tag');
+      const modeTitle = document.getElementById('pn-mode-title');
+      const modeDesc = document.getElementById('pn-mode-desc');
+      const callout = document.getElementById('pn-callout');
+
+      // Anchura relativa W ~ sqrt(V_bi - V_d), con V_bi = 0.7 V
+      const vbi = 0.7;
+      const effectiveBarrier = Math.max(0.04, vbi - vd);
+      const relWidth = Math.sqrt(effectiveBarrier / vbi); // 1.0 en equilibrio (vd = 0)
+      const pctWidth = Math.round(relWidth * 100);
+
+      widthBadge.textContent = `Anchura W: ${pctWidth}%`;
+
+      if (vd < -0.05) {
+        stateLabel.innerHTML = `● POLARIZACIÓN INVERSA (Reverse Bias • V<sub>D</sub> = ${vd.toFixed(2)} V)`;
+        modeTag.textContent = 'POLARIZACIÓN INVERSA (REVERSE BIAS)';
+        modeTitle.textContent = 'La región de agotamiento se ensancha';
+        modeDesc.innerHTML = `El terminal negativo atrae los huecos (P) y el positivo atrae los electrones (N) lejos de la unión. La <strong>Región de Agotamiento (Depletion Region)</strong> crece al <strong>${pctWidth}%</strong>, bloqueando el paso de corriente.`;
+        callout.className = 'callout warning';
+        callout.innerHTML = '<strong>Relación física:</strong> W ∝ √(V<sub>bi</sub> + |V<sub>R</sub>|). A mayor voltaje inverso, mayor anchura de barrera y menor capacitancia de juntura.';
+      } else if (vd >= -0.05 && vd < 0.65) {
+        stateLabel.innerHTML = `● EQUILIBRIO / SUB-UMBRAL (V<sub>D</sub> = +${Math.abs(vd).toFixed(2)} V)`;
+        modeTag.textContent = vd > 0.05 ? 'DIRECTA SUB-UMBRAL (BELOW KNEE VOLTAGE)' : 'EQUILIBRIO TÉRMICO (ZERO BIAS)';
+        modeTitle.textContent = vd > 0.05 ? 'La barrera se estrecha, pero aún no vence los 0.7 V' : 'Sin voltaje externo aplicado (VD = 0 V)';
+        modeDesc.innerHTML = `La anchura de la zona de agotamiento se reduce al <strong>${pctWidth}%</strong>. Como V<sub>D</sub> aún es menor al <strong>Potencial de Barrera (Barrier Potential ≈ 0.7 V)</strong>, la corriente de difusión sigue siendo muy pequeña.`;
+        callout.className = 'callout';
+        callout.innerHTML = '<strong>Efecto en la anchura (Depletion Width):</strong> El voltaje positivo aplicado empieza a empujar huecos y electrones hacia la frontera PN.';
+      } else {
+        stateLabel.innerHTML = `● CONDUCCIÓN DIRECTA (Forward Conduction • V<sub>D</sub> = +${vd.toFixed(2)} V)`;
+        modeTag.textContent = 'POLARIZACIÓN DIRECTA ACTIVA (FORWARD BIAS)';
+        modeTitle.textContent = 'Barrera vencida: flujo continuo de portadores';
+        modeDesc.innerHTML = `Al superar los <strong>0.7 V</strong>, la <strong>Región de Agotamiento (Depletion Region)</strong> se comprime al mínimo (<strong>${pctWidth}%</strong>). Electrones y huecos cruzan continuamente la juntura produciendo una alta corriente directa.`;
+        callout.className = 'callout';
+        callout.innerHTML = '<strong>Conducción establecida:</strong> El diodo actúa como un interruptor cerrado con una caída casi constante de ~0.7 V.';
+      }
+    }
+
+    function drawPnCanvas() {
+      const canvas = document.getElementById('pn-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(rect.width * dpr)) {
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const w = rect.width;
+        const h = rect.height;
+        const vd = parseFloat(document.getElementById('ctrl-pn-voltage').value);
+        const vbi = 0.7;
+        const relWidth = Math.sqrt(Math.max(0.04, vbi - vd) / vbi);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Fondo cristal P (izquierda) y cristal N (derecha)
+        const midX = w / 2;
+        ctx.fillStyle = '#142f3a';
+        ctx.fillRect(0, 0, midX, h);
+        ctx.fillStyle = '#0d242e';
+        ctx.fillRect(midX, 0, midX, h);
+
+        // Etiquetas P y N
+        ctx.font = '700 13px "Space Grotesk", sans-serif';
+        ctx.fillStyle = '#ffd29d';
+        ctx.fillText('REGIÓN P (Ánodo / Anode)', 16, 24);
+        ctx.fillStyle = '#82e3d2';
+        ctx.fillText('REGIÓN N (Cátodo / Cathode)', w - 205, 24);
+
+        // Zona de Agotamiento (Depletion Region)
+        const baseHalfW = w * 0.11;
+        const depHalfW = Math.min(w * 0.42, Math.max(10, baseHalfW * relWidth));
+        ctx.fillStyle = 'rgba(255, 179, 71, 0.16)';
+        ctx.fillRect(midX - depHalfW, 34, depHalfW * 2, h - 56);
+
+        ctx.strokeStyle = '#ffb347';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(midX - depHalfW, 34);
+        ctx.lineTo(midX - depHalfW, h - 22);
+        ctx.moveTo(midX + depHalfW, 34);
+        ctx.lineTo(midX + depHalfW, h - 22);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Cota de anchura W
+        ctx.fillStyle = '#ffd29d';
+        ctx.font = '700 11.5px "DM Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`← Anchura W (${Math.round(relWidth * 100)}%) →`, midX, h - 8);
+        ctx.textAlign = 'left';
+
+        // Iones fijos dentro de la zona de agotamiento
+        const ionCols = Math.max(1, Math.floor(depHalfW / 24));
+        for (let c = 1; c <= ionCols; c++) {
+          const offset = (c - 0.5) * (depHalfW / ionCols);
+          for (let r = 0; r < 4; r++) {
+            const iy = 56 + r * ((h - 92) / 3);
+            // Iones negativos fijos en lado P
+            ctx.strokeStyle = 'rgba(255, 210, 157, 0.55)';
+            ctx.strokeRect(midX - offset - 7, iy - 7, 14, 14);
+            ctx.fillStyle = '#ffd29d';
+            ctx.fillText('−', midX - offset - 3.5, iy + 4);
+
+            // Iones positivos fijos en lado N
+            ctx.strokeStyle = 'rgba(130, 227, 210, 0.55)';
+            ctx.strokeRect(midX + offset - 7, iy - 7, 14, 14);
+            ctx.fillStyle = '#82e3d2';
+            ctx.fillText('+', midX + offset - 3.5, iy + 4);
+          }
+        }
+
+        // Portadores mayoritarios móviles (Huecos en P, Electrones en N)
+        const isConducting = vd >= 0.65;
+        if (isConducting) pnAnimPhase += 1.8;
+
+        // Huecos (+) en lado P
+        const pLimit = isConducting ? w - 20 : midX - depHalfW - 14;
+        for (let i = 0; i < 12; i++) {
+          const row = i % 4;
+          const col = Math.floor(i / 4);
+          const py = 58 + row * ((h - 95) / 3);
+          let px = 28 + col * 42;
+          if (isConducting) {
+            px = 20 + ((px + pnAnimPhase) % (w - 40));
+          } else {
+            px = Math.min(pLimit, px);
+          }
+          ctx.beginPath();
+          ctx.arc(px, py, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#f4a261';
+          ctx.fill();
+          ctx.fillStyle = '#081217';
+          ctx.font = '700 11px sans-serif';
+          ctx.fillText('+', px - 3.2, py + 3.8);
+        }
+
+        // Electrones (-) en lado N
+        const nMin = isConducting ? 20 : midX + depHalfW + 14;
+        for (let i = 0; i < 12; i++) {
+          const row = i % 4;
+          const col = Math.floor(i / 4);
+          const ey = 66 + row * ((h - 95) / 3);
+          let ex = w - 34 - col * 42;
+          if (isConducting) {
+            ex = w - 20 - (((w - ex) + pnAnimPhase) % (w - 40));
+          } else {
+            ex = Math.max(nMin, ex);
+          }
+          ctx.beginPath();
+          ctx.arc(ex, ey, 7, 0, Math.PI * 2);
+          ctx.fillStyle = '#82e3d2';
+          ctx.fill();
+          ctx.fillStyle = '#081217';
+          ctx.font = '700 11px sans-serif';
+          ctx.fillText('−', ex - 3.2, ey + 3.8);
+        }
+      }
+      requestAnimationFrame(drawPnCanvas);
+    }
+
+    // 4. GLOSARIO BILINGÜE INTERACTIVO
+    const glossaryTerms = [
+      { en: 'Forward Bias', es: 'Polarización Directa', def: 'Conexión donde el ánodo es más positivo que el cátodo, reduciendo la barrera de potencial y permitiendo el paso de corriente.' },
+      { en: 'Reverse Bias', es: 'Polarización Inversa', def: 'Conexión donde el cátodo es más positivo que el ánodo, ensanchando la región de agotamiento y bloqueando la corriente.' },
+      { en: 'Breakdown Voltage (VBR)', es: 'Voltaje de Ruptura', def: 'Tensión inversa crítica a partir de la cual el diodo pierde su capacidad de bloqueo y conduce una avalancha de corriente.' },
+      { en: 'Depletion Region', es: 'Región de Agotamiento / Juntura', def: 'Zona cercana a la unión PN libre de portadores móviles donde reside el campo eléctrico de la barrera de potencial.' },
+      { en: 'Barrier Potential (Vγ)', es: 'Potencial de Barrera / Umbral', def: 'Voltaje mínimo necesario para iniciar la conducción directa (~0.7 V en Silicio y ~0.3 V en Germanio).' },
+      { en: 'Reverse Saturation Current (IS)', es: 'Corriente de Saturación Inversa', def: 'Pequeña corriente de fuga (nA o µA) que circula en polarización inversa debido a portadores minoritarios térmicos.' },
+      { en: 'Rectifier', es: 'Rectificador', def: 'Circuito con diodos que convierte corriente alterna (AC) en corriente continua pulsante (DC).' },
+      { en: 'Anode & Cathode', es: 'Ánodo y Cátodo', def: 'Terminales del diodo: el Ánodo (+) corresponde al material tipo P y el Cátodo (−, marcado con una banda) al tipo N.' }
+    ];
+
+    function renderGlossary(list) {
+      const grid = document.getElementById('glossary-grid');
+      grid.innerHTML = list.map(item => `
+        <div class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <div class="flip-top">
+                <span class="flip-lang-badge">ES / EN</span>
+                <span class="flip-hint">Clic para voltear ↻</span>
+              </div>
+              <div>
+                <h3 class="flip-en">${item.es}</h3>
+                <p class="flip-es">${item.en}</p>
+              </div>
+              <div style="font-size:12px;color:var(--muted);font-weight:600">Ver definición →</div>
+            </div>
+            <div class="flip-card-back">
+              <span class="flip-back-title">${item.es} (${item.en})</span>
+              <p class="flip-back-def">${item.def}</p>
+              <span class="flip-back-return">Clic para regresar ↺</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterGlossary() {
+      const q = document.getElementById('glossary-search').value.toLowerCase().trim();
+      const filtered = glossaryTerms.filter(t =>
+        t.en.toLowerCase().includes(q) ||
+        t.es.toLowerCase().includes(q) ||
+        t.def.toLowerCase().includes(q)
+      );
+      renderGlossary(filtered);
+    }
+
+    // 5. GRÁFICA DE ZONAS DEL DIODO DE SILICIO (CON DISTINCIÓN SUB-UMBRAL vs CONDUCCIÓN)
+    let selectedIvZone = 'forward';
+
+    const ivZoneDescriptions = {
+      subthreshold: {
+        tag: '1. ZONA SUB-UMBRAL EN DIRECTA (0 V < VD < 0.7 V)',
+        title: 'Polarización Directa por Debajo del Umbral (Sub-threshold / Cut-in Region)',
+        text: 'Aunque el ánodo es positivo respecto al cátodo (0 V < VD < 0.7 V), el voltaje aplicado todavía no logra vencer por completo el Potencial de Barrera (Barrier Potential ≈ 0.7 V) del silicio. La región de agotamiento se estrecha, pero la corriente ID sigue siendo diminuta (apenas unos microamperios).',
+        tip: 'En modelos simplificados (como el modelo ideal o el de caída constante), esta zona se aproxima como circuito abierto (ID ≈ 0 A) hasta alcanzar exactamente 0.7 V.',
+        osd: 'Zona: Sub-umbral Directa (0 V < VD < 0.7 V)'
+      },
+      forward: {
+        tag: '2. ZONA DE CONDUCCIÓN DIRECTA (VD ≥ 0.7 V)',
+        title: 'Conducción Directa Activa (Forward Conduction Region)',
+        text: 'Una vez superado el Voltaje de Rodilla o Umbral (Knee / Threshold Voltage, Vγ ≈ 0.7 V), la barrera de potencial es vencida y la corriente ID crece exponencialmente (de mA a varios Amperios) ante incrementos muy pequeños de voltaje.',
+        tip: 'En análisis de circuitos prácticos, un diodo de silicio operando en esta región se modela como una caída de tensión constante de VD ≈ 0.7 V.',
+        osd: 'Zona: Conducción Directa (VD ≥ 0.7 V)'
+      },
+      reverse: {
+        tag: '3. ZONA DE BLOQUEO INVERSO (-VBR < VD < 0 V)',
+        title: 'Polarización Inversa / Bloqueo (Reverse Blocking Region)',
+        text: 'Para voltajes negativos entre 0 V y -VBR, la región de agotamiento se ensancha y bloquea el paso de portadores mayoritarios. Solo circula una diminuta Corriente de Fuga Inversa (Reverse Saturation Current, IS) del orden de nanoamperios o microamperios.',
+        tip: 'En condiciones normales de trabajo, el diodo actúa aquí como un interruptor abierto (ID ≈ 0 A).',
+        osd: 'Zona: Bloqueo Inverso (-VBR < VD < 0 V)'
+      },
+      breakdown: {
+        tag: '4. ZONA DE RUPTURA / AVALANCHA (VD ≤ -VBR)',
+        title: 'Región de Ruptura Inversa (Breakdown Region)',
+        text: 'Si el voltaje inverso alcanza o supera el Voltaje de Ruptura (Breakdown Voltage, VBR), el intenso campo eléctrico acelera los portadores generando una avalancha. La corriente inversa crece bruscamente manteniendo el voltaje casi constante.',
+        tip: 'Un diodo rectificador estándar se destruye en esta zona por exceso de calor; los diodos Zener están diseñados específicamente para trabajar aquí.',
+        osd: 'Zona: Ruptura Inversa (Breakdown Region)'
+      }
+    };
+
+    function highlightZone(zone) {
+      selectedIvZone = zone;
+      const info = ivZoneDescriptions[zone];
+      document.getElementById('zone-detail-tag').textContent = info.tag;
+      document.getElementById('zone-detail-title').textContent = info.title;
+      document.getElementById('zone-detail-text').textContent = info.text;
+      document.getElementById('zone-detail-tip').innerHTML = `<strong>Nota clave:</strong> ${info.tip}`;
+      document.getElementById('iv-zone-osd').textContent = info.osd;
+
+      ['subthreshold', 'forward', 'reverse', 'breakdown'].forEach(z => {
+        const btn = document.getElementById('btn-zone-' + z);
+        if (btn) btn.classList.toggle('active', z === zone);
+      });
+
+      drawIvZonesChart();
+    }
+
+    function drawIvZonesChart() {
+      const canvas = document.getElementById('iv-zones-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 26;
+      const padR = 24;
+      const padT = 22;
+      const padB = 26;
+
+      // Posición del origen y puntos clave proporcionales a todo el panel
+      const ox = w * 0.56;
+      const oy = h * 0.58;
+      const vbrX = padL + (ox - padL) * 0.28;
+      const kneeX = ox + (w - padR - ox) * 0.48;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula de fondo tenue que cubre todo el panel
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.10)';
+      ctx.lineWidth = 1;
+      for (let gx = padL; gx <= w - padR; gx += (w - padL - padR) / 10) {
+        ctx.beginPath();
+        ctx.moveTo(gx, padT);
+        ctx.lineTo(gx, h - padB);
+        ctx.stroke();
+      }
+      for (let gy = padT; gy <= h - padB; gy += (h - padT - padB) / 8) {
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+      }
+
+      // Resaltado sombreado de la zona seleccionada
+      if (selectedIvZone === 'subthreshold') {
+        ctx.fillStyle = 'rgba(255, 210, 157, 0.16)';
+        ctx.fillRect(ox, padT, kneeX - ox, oy - padT);
+      } else if (selectedIvZone === 'forward') {
+        ctx.fillStyle = 'rgba(48, 255, 0, 0.13)';
+        ctx.fillRect(kneeX, padT, w - padR - kneeX, oy - padT);
+      } else if (selectedIvZone === 'reverse') {
+        ctx.fillStyle = 'rgba(130, 227, 210, 0.13)';
+        ctx.fillRect(vbrX, oy - 22, ox - vbrX, 52);
+      } else if (selectedIvZone === 'breakdown') {
+        ctx.fillStyle = 'rgba(255, 110, 110, 0.16)';
+        ctx.fillRect(padL, oy, vbrX - padL, h - padB - oy);
+      }
+
+      // Ejes principales (X: Voltaje, Y: Corriente)
+      ctx.strokeStyle = 'rgba(216, 255, 244, 0.65)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(padL, oy);
+      ctx.lineTo(w - padR, oy);
+      ctx.moveTo(ox, padT);
+      ctx.lineTo(ox, h - padB);
+      ctx.stroke();
+
+      // Etiquetas de ejes
+      ctx.fillStyle = '#d8fff4';
+      ctx.font = '700 12px "Space Grotesk", sans-serif';
+      ctx.fillText('+ID (mA) Conducción', ox + 10, padT + 14);
+      ctx.fillText('-ID (µA / mA) Inversa', ox + 10, h - padB - 6);
+      ctx.fillText('+VD (V)', w - padR - 46, oy - 8);
+      ctx.fillText('-VD (V)', padL + 4, oy - 8);
+
+      // Etiquetas de las 2 zonas en directa (Sub-umbral vs Conducción)
+      ctx.font = '700 11px "DM Sans", sans-serif';
+      ctx.fillStyle = selectedIvZone === 'subthreshold' ? '#ffd29d' : 'rgba(255, 210, 157, 0.7)';
+      ctx.textAlign = 'center';
+      ctx.fillText('Sub-umbral', (ox + kneeX) / 2, padT + 34);
+      ctx.fillText('(0–0.7 V)', (ox + kneeX) / 2, padT + 48);
+
+      ctx.fillStyle = selectedIvZone === 'forward' ? '#82e3d2' : 'rgba(130, 227, 210, 0.7)';
+      ctx.fillText('Conducción', (kneeX + (w - padR)) / 2, padT + 34);
+      ctx.fillText('(VD > 0.7 V)', (kneeX + (w - padR)) / 2, padT + 48);
+      ctx.textAlign = 'left';
+
+      // Curva característica del Diodo de Silicio
+      ctx.strokeStyle = '#30FF00';
+      ctx.lineWidth = 3.2;
+      ctx.shadowColor = 'rgba(48, 255, 0, 0.5)';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+
+      // 1. Ruptura (Breakdown)
+      ctx.moveTo(vbrX - 14, h - padB - 4);
+      ctx.quadraticCurveTo(vbrX - 2, oy + 16, vbrX + 16, oy + 8);
+
+      // 2. Bloqueo Inverso (Reverse Bias) hasta el origen
+      ctx.lineTo(ox, oy + 4);
+
+      // 3. Zona Sub-umbral (0 a 0.7 V: subida muy suave cerca del eje X)
+      ctx.quadraticCurveTo((ox + kneeX) / 2, oy + 1, kneeX, oy - 12);
+
+      // 4. Zona de Conducción (> 0.7 V: subida exponencial pronunciada)
+      ctx.quadraticCurveTo(kneeX + (w - padR - kneeX) * 0.25, oy - (oy - padT) * 0.45, kneeX + (w - padR - kneeX) * 0.42, padT + 8);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Líneas guía verticales en Vγ = 0.7 V y -VBR
+      ctx.strokeStyle = '#ffb347';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(kneeX, padT + 18);
+      ctx.lineTo(kneeX, oy + 20);
+      ctx.moveTo(vbrX, oy - 22);
+      ctx.lineTo(vbrX, h - padB - 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rótulos de Vγ y -VBR
+      ctx.fillStyle = '#ffd29d';
+      ctx.font = '700 11.5px "DM Sans", sans-serif';
+      ctx.fillText('Vγ ≈ 0.7 V (Umbral / Knee)', kneeX - 42, oy + 34);
+      ctx.fillText('-VBR (Ruptura / Breakdown)', vbrX - 10, oy - 28);
+    }
+
+    // 6. GRAFICADOR INTERACTIVO DE LA ECUACIÓN DE SHOCKLEY
+    // 6. GRAFICADOR INTERACTIVO DE LA ECUACIÓN DE SHOCKLEY (CON AUTOESCALA EN Y)
+    function formatCurrentShort(amps) {
+      if (amps >= 1) return `${amps.toFixed(2)} A`;
+      if (amps >= 1e-3) return `${(amps * 1e3).toFixed(1)} mA`;
+      if (amps >= 1e-6) return `${(amps * 1e6).toFixed(1)} µA`;
+      return `${(amps * 1e9).toFixed(1)} nA`;
+    }
+
+    function updateShockleyPlot() {
+      const vd = parseFloat(document.getElementById('ctrl-sh-vd').value);
+      const isVal = parseFloat(document.getElementById('ctrl-sh-is').value);
+      const nVal = parseFloat(document.getElementById('ctrl-sh-n').value);
+      const tempC = parseFloat(document.getElementById('ctrl-sh-temp').value);
+
+      const tempK = tempC + 273.15;
+      const kBoltz = 1.380649e-23;
+      const qElec = 1.60217663e-19;
+      const vt = (kBoltz * tempK) / qElec; // Voltaje térmico en Voltios
+
+      const idAmps = isVal * (Math.exp(vd / (nVal * vt)) - 1);
+
+      document.getElementById('val-sh-vd').textContent = `${vd.toFixed(2)} V`;
+      document.getElementById('val-sh-n').textContent = nVal.toFixed(2);
+      document.getElementById('val-sh-temp').textContent = `${tempC} °C (${tempK.toFixed(1)} K)`;
+      document.getElementById('shockley-osd-vt').innerHTML = `V<sub>T</sub> = ${(vt * 1000).toFixed(2)} mV`;
+      document.getElementById('shockley-result-vt').innerHTML = `V<sub>T</sub> = ${(vt * 1000).toFixed(2)} mV | n = ${nVal.toFixed(1)}`;
+
+      let formattedId = '';
+      if (idAmps >= 1) formattedId = `${idAmps.toFixed(3)} A`;
+      else if (idAmps >= 1e-3) formattedId = `${(idAmps * 1e3).toFixed(2)} mA`;
+      else if (idAmps >= 1e-6) formattedId = `${(idAmps * 1e6).toFixed(2)} µA`;
+      else formattedId = `${(idAmps * 1e9).toFixed(2)} nA`;
+
+      document.getElementById('shockley-result-id').textContent = formattedId;
+      document.getElementById('shockley-osd-point').textContent = `Punto: (${vd.toFixed(2)} V, ${formattedId})`;
+
+      // Dibujar gráfica en canvas
+      const canvas = document.getElementById('shockley-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 62, padR = 22, padT = 22, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxV = 0.85;
+
+      // Autoescala en Y: garantiza que el punto operativo siempre quepa con margen superior del 25%
+      // Mínimo de escala: 50 mA (0.05 A) para mantener referencia visual en voltajes bajos
+      const rawMaxI = Math.max(0.05, idAmps * 1.25);
+      // Redondear techo de escala a un número limpio (1, 2, 5 × 10^k)
+      const magnitude = Math.pow(10, Math.floor(Math.log10(rawMaxI)));
+      const normalized = rawMaxI / magnitude;
+      let niceFactor = 10;
+      if (normalized <= 1) niceFactor = 1;
+      else if (normalized <= 2) niceFactor = 2;
+      else if (normalized <= 5) niceFactor = 5;
+      const maxI = niceFactor * magnitude;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula y etiquetas dinámicas del Eje Y
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = padT + (i / 5) * plotH;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.font = '11px "DM Sans", sans-serif';
+        const tickCurrent = (1 - i / 5) * maxI;
+        ctx.fillText(tickCurrent === 0 ? '0 A' : formatCurrentShort(tickCurrent), 6, y + 4);
+      }
+
+      // Cuadrícula y etiquetas del Eje X
+      for (let j = 0; j <= 5; j++) {
+        const x = padL + (j / 5) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, h - padB);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.fillText(`${((j / 5) * maxV).toFixed(2)}V`, x - 12, h - 12);
+      }
+
+      // Líneas guía punteadas hacia el punto seleccionado
+      const selX = padL + (vd / maxV) * plotW;
+      const selY = padT + plotH - (idAmps / maxI) * plotH;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 179, 71, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, selY);
+      ctx.lineTo(selX, selY);
+      ctx.lineTo(selX, padT + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // Curva exponencial de Shockley (recortada limpiamente al área de dibujo)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padL, padT, plotW, plotH);
+      ctx.clip();
+
+      ctx.strokeStyle = '#30FF00';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      let started = false;
+      for (let px = 0; px <= plotW; px += 1.5) {
+        const v = (px / plotW) * maxV;
+        const curr = isVal * (Math.exp(v / (nVal * vt)) - 1);
+        const py = padT + plotH - (curr / maxI) * plotH;
+        if (!started) {
+          ctx.moveTo(padL + px, py);
+          started = true;
+        } else {
+          ctx.lineTo(padL + px, py);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Punto operativo seleccionado (nunca se sale del área visible)
+      ctx.fillStyle = '#ffb347';
+      ctx.beginPath();
+      ctx.arc(selX, selY, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+
+    // 7. INSPECTOR DE DATASHEET 1N4007
+    const datasheetNotes = {
+      vrrm: {
+        tag: 'GUÍA DE INTERPRETACIÓN • VRRM',
+        title: 'Voltaje Inverso Repetitivo Máximo (1000 V)',
+        desc: 'Es el voltaje inverso pico máximo que el diodo puede soportar ciclo tras ciclo sin entrar en Ruptura (Breakdown) y destruirse.',
+        tip: 'Si rectificas una red de 120 VRMS, el voltaje pico es 120 × √2 ≈ 170 V. El 1N4007 (1000 V) ofrece un amplio margen de seguridad.'
+      },
+      ifav: {
+        tag: 'GUÍA DE INTERPRETACIÓN • IF(AV)',
+        title: 'Corriente Directa Promedio Máxima (1.0 A)',
+        desc: 'Es la corriente continua promedio máxima que el componente puede conducir de forma permanente sin sobrecalentarse por encima de su límite térmico.',
+        tip: 'Si tu carga consume 2.5 A continuos, el 1N4007 se quemará; deberías elegir un diodo de 3 A como el 1N5408.'
+      },
+      ifsm: {
+        tag: 'GUÍA DE INTERPRETACIÓN • IFSM',
+        title: 'Corriente Pico No Repetitiva (30 A)',
+        desc: 'Corriente transitoria máxima (durante un semiciclo de 8.3 ms) que tolera el diodo al encender el circuito y cargar capacitores descargados (Inrush Current).',
+        tip: 'Explica por qué un diodo de 1 A soporta el pico inicial de carga de un capacitor de filtro sin dañarse.'
+      },
+      vf: {
+        tag: 'GUÍA DE INTERPRETACIÓN • VF',
+        title: 'Caída de Voltaje Directa (1.1 V máx @ 1 A)',
+        desc: 'Aunque en ejercicios básicos usamos 0.7 V, a plena carga (1.0 A) la resistencia interna del semiconductor eleva la caída hasta ~1.0–1.1 V.',
+        tip: 'La potencia disipada en calor será P = VF × IF ≈ 1.1 V × 1 A = 1.1 W.'
+      },
+      ir: {
+        tag: 'GUÍA DE INTERPRETACIÓN • IR',
+        title: 'Corriente de Fuga Inversa (5.0 µA)',
+        desc: 'Pequeña corriente que logra atravesar el diodo cuando está polarizado en inversa a voltaje nominal. Aumenta notablemente si la temperatura sube a 100 °C.',
+        tip: 'Despreciable en fuentes de potencia, pero relevante en circuitos de sensores de ultra bajo consumo.'
+      },
+      trr: {
+        tag: 'GUÍA DE INTERPRETACIÓN • trr',
+        title: 'Tiempo de Recuperación Inversa (~2 µs)',
+        desc: 'Tiempo que tarda el diodo en dejar de conducir cuando cambia bruscamente de polarización directa a inversa.',
+        tip: 'Un trr de 2 µs hace al 1N4007 ideal para 50/60 Hz, pero ineficiente en fuentes conmutadas de 100 kHz (donde se usan diodos Fast Recovery o Schottky).'
+      }
+    };
+
+    function inspectDatasheetParam(key) {
+      const item = datasheetNotes[key];
+      if (!item) return;
+      document.getElementById('datasheet-inspector-box').innerHTML = `
+        <span class="anatomy-tag">${item.tag}</span>
+        <h3>${item.title}</h3>
+        <p style="font-size:14px;margin:0 0 12px">${item.desc}</p>
+        <div class="callout warning">
+          <strong>Aplicación práctica:</strong> ${item.tip}
+        </div>
+      `;
+    }
+
+    // 8. EJEMPLOS DE CÁLCULO Y FORMAS DE ONDA
+    let currentCalcExample = 'dc_resistor';
+
+    const calcExamplesData = {
+      dc_resistor: {
+        stepsHtml: `
+          <div class="math-box">
+            <div class="math-label">Planteamiento del Circuito</div>
+            <div class="math-formula">Fuente DC V<sub>in</sub> = 9 V en serie con Diodo de Silicio (V<sub>D</sub> = 0.7 V) y R = 330 Ω</div>
+            <p style="margin:8px 0 0;font-size:13.5px">
+              Calcula la corriente del circuito <strong>I<sub>D</sub></strong>, el voltaje en la resistencia <strong>V<sub>R</sub></strong> y la potencia disipada por el diodo <strong>P<sub>D</sub></strong>.
+            </p>
+          </div>
+          <div class="math-box">
+            <div class="math-label">Resolución Paso a Paso (Ley de Voltajes de Kirchhoff)</div>
+            <p style="margin:6px 0;font-size:13.5px"><strong>1. Voltaje en la resistencia:</strong> V<sub>R</sub> = V<sub>in</sub> − V<sub>D</sub> = 9.0 V − 0.7 V = <strong>8.3 V</strong></p>
+            <p style="margin:6px 0;font-size:13.5px"><strong>2. Corriente del diodo:</strong> I<sub>D</sub> = V<sub>R</sub> / R = 8.3 V / 330 Ω = <strong>25.15 mA</strong></p>
+            <p style="margin:6px 0 0;font-size:13.5px"><strong>3. Potencia en el diodo:</strong> P<sub>D</sub> = V<sub>D</sub> × I<sub>D</sub> = 0.7 V × 25.15 mA = <strong>17.6 mW</strong></p>
+          </div>
+        `
+      },
+      half_wave: {
+        stepsHtml: `
+          <div class="math-box">
+            <div class="math-label">Planteamiento del Rectificador de Media Onda</div>
+            <div class="math-formula">Entrada senoidal V<sub>in(pico)</sub> = 10 V (60 Hz) → Diodo Si (0.7 V) → Carga R<sub>L</sub> = 1 kΩ</div>
+            <p style="margin:8px 0 0;font-size:13.5px">
+              Determina el voltaje pico de salida <strong>V<sub>out(pico)</sub></strong>, la corriente pico y el valor promedio DC <strong>V<sub>DC</sub></strong>.
+            </p>
+          </div>
+          <div class="math-box">
+            <div class="math-label">Resolución Paso a Paso</div>
+            <p style="margin:6px 0;font-size:13.5px"><strong>1. Voltaje pico en la carga:</strong> V<sub>out(pico)</sub> = V<sub>in(pico)</sub> − 0.7 V = 10 V − 0.7 V = <strong>9.3 V</strong></p>
+            <p style="margin:6px 0;font-size:13.5px"><strong>2. Semiciclo negativo:</strong> El diodo queda en inversa → V<sub>out</sub> = <strong>0 V</strong> (bloqueado).</p>
+            <p style="margin:6px 0 0;font-size:13.5px"><strong>3. Voltaje promedio DC:</strong> V<sub>DC</sub> = V<sub>out(pico)</sub> / π = 9.3 V / 3.1416 ≈ <strong>2.96 V<sub>DC</sub></strong></p>
+          </div>
+        `
+      },
+      clipper: {
+        stepsHtml: `
+          <div class="math-box">
+            <div class="math-label">Planteamiento del Recortador Polarizado (Biased Clipper)</div>
+            <div class="math-formula">Entrada senoidal V<sub>in(pico)</sub> = 8 V → Diodo Si en paralelo con batería V<sub>B</sub> = 3.0 V</div>
+            <p style="margin:8px 0 0;font-size:13.5px">
+              Calcula el nivel máximo positivo al que quedará recortada la señal de salida <strong>V<sub>out</sub></strong>.
+            </p>
+          </div>
+          <div class="math-box">
+            <div class="math-label">Resolución Paso a Paso</div>
+            <p style="margin:6px 0;font-size:13.5px"><strong>1. Umbral de conducción:</strong> El diodo conduce cuando V<sub>in</sub> supera V<sub>B</sub> + V<sub>D</sub> = 3.0 V + 0.7 V = <strong>+3.7 V</strong>.</p>
+            <p style="margin:6px 0;font-size:13.5px"><strong>2. Durante el recorte (V<sub>in</sub> &gt; 3.7 V):</strong> La salida queda fijada en <strong>V<sub>out(máx)</sub> = +3.7 V</strong>.</p>
+            <p style="margin:6px 0 0;font-size:13.5px"><strong>3. Semiciclo negativo:</strong> El diodo no conduce y la salida sigue intacta hasta <strong>-8.0 V</strong>.</p>
+          </div>
+        `
+      }
+    };
+
+    function selectCalcExample(key) {
+      currentCalcExample = key;
+      ['dc_resistor', 'half_wave', 'clipper'].forEach(k => {
+        document.getElementById('ex-btn-' + k).classList.toggle('active', k === key);
+      });
+      document.getElementById('calc-example-steps').innerHTML = calcExamplesData[key].stepsHtml;
+      drawExampleWaveform(key);
+    }
+
+    function drawExampleWaveform(key) {
+      const canvas = document.getElementById('example-wave-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padX = 16;
+      const padY = 18;
+      const plotW = w - padX * 2;
+      const plotH = h - padY * 2;
+      const midY = h / 2;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula de fondo completa (10 x 8 divisiones)
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.14)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 10; i++) {
+        const gx = padX + (plotW / 10) * i;
+        ctx.beginPath();
+        ctx.moveTo(gx, padY);
+        ctx.lineTo(gx, h - padY);
+        ctx.stroke();
+      }
+      for (let j = 0; j <= 8; j++) {
+        const gy = padY + (plotH / 8) * j;
+        ctx.beginPath();
+        ctx.moveTo(padX, gy);
+        ctx.lineTo(w - padX, gy);
+        ctx.stroke();
+      }
+
+      // Eje central 0 V
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.45)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(padX, midY);
+      ctx.lineTo(w - padX, midY);
+      ctx.stroke();
+
+      if (key === 'dc_resistor') {
+        const yZero = h - padY - 12;
+        const scaleY = (plotH - 24) / 10; // Escala completa de 0 V a 10 V
+
+        // Línea de referencia 0 V
+        ctx.strokeStyle = 'rgba(130, 227, 210, 0.45)';
+        ctx.beginPath();
+        ctx.moveTo(padX, yZero);
+        ctx.lineTo(w - padX, yZero);
+        ctx.stroke();
+
+        // Vin = 9 V (punteado)
+        ctx.save();
+        ctx.strokeStyle = '#8faab0';
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(padX, yZero - 9 * scaleY);
+        ctx.lineTo(w - padX, yZero - 9 * scaleY);
+        ctx.stroke();
+        ctx.restore();
+
+        // VR = 8.3 V (sólido verde)
+        ctx.strokeStyle = '#30FF00';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(padX, yZero - 8.3 * scaleY);
+        ctx.lineTo(w - padX, yZero - 8.3 * scaleY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d8fff4';
+        ctx.font = '700 12px "DM Sans", sans-serif';
+        ctx.fillText('Vin = 9.0 V (Fuente)', padX + 8, yZero - 9 * scaleY - 8);
+        ctx.fillStyle = '#30FF00';
+        ctx.fillText('VR = 8.3 V (Caída VD = 0.7 V)', padX + 8, yZero - 8.3 * scaleY + 20);
+        ctx.fillStyle = '#8faab0';
+        ctx.fillText('0 V (GND)', padX + 8, yZero - 5);
+      } else if (key === 'half_wave') {
+        const ampPx = plotH * 0.46;
+
+        // Entrada AC 10 V pico
+        ctx.save();
+        ctx.strokeStyle = '#8faab0';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const v = 10 * Math.sin((px / plotW) * 4 * Math.PI);
+          const y = midY - (v / 10) * ampPx;
+          if (px === 0) ctx.moveTo(padX + px, y);
+          else ctx.lineTo(padX + px, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Salida rectificada (máx 9.3 V, 0 V en semiciclo negativo)
+        ctx.strokeStyle = '#30FF00';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const vin = 10 * Math.sin((px / plotW) * 4 * Math.PI);
+          const vout = vin > 0.7 ? vin - 0.7 : 0;
+          const y = midY - (vout / 10) * ampPx;
+          if (px === 0) ctx.moveTo(padX + px, y);
+          else ctx.lineTo(padX + px, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#d8fff4';
+        ctx.font = '700 11.5px "DM Sans", sans-serif';
+        ctx.fillText('Vin(pico) = 10.0 V', padX + 8, padY + 14);
+        ctx.fillStyle = '#30FF00';
+        ctx.fillText('Vout(pico) = 9.3 V (Bloquea semiciclo negativo)', padX + 8, padY + 30);
+      } else if (key === 'clipper') {
+        const ampPx = plotH * 0.46;
+
+        // Entrada AC 8 V pico
+        ctx.save();
+        ctx.strokeStyle = '#8faab0';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const v = 8 * Math.sin((px / plotW) * 4 * Math.PI);
+          const y = midY - (v / 8) * ampPx;
+          if (px === 0) ctx.moveTo(padX + px, y);
+          else ctx.lineTo(padX + px, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Línea de umbral de recorte (+3.7 V)
+        const clipY = midY - (3.7 / 8) * ampPx;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 179, 71, 0.55)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padX, clipY);
+        ctx.lineTo(w - padX, clipY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Salida recortada a +3.7 V
+        ctx.strokeStyle = '#30FF00';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const vin = 8 * Math.sin((px / plotW) * 4 * Math.PI);
+          const vout = vin > 3.7 ? 3.7 : vin;
+          const y = midY - (vout / 8) * ampPx;
+          if (px === 0) ctx.moveTo(padX + px, y);
+          else ctx.lineTo(padX + px, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd29d';
+        ctx.font = '700 11.5px "DM Sans", sans-serif';
+        ctx.fillText('Nivel de recorte: +3.7 V (VB + 0.7 V)', padX + 8, clipY - 8);
+      }
+    }
+
+    // 9. EJERCICIOS PRÁCTICOS (QUIZ DE 6 PREGUNTAS)
+    const quizQuestions = [
+      {
+        q: '1. ¿Qué ocurre con la anchura de la Región de Agotamiento (Depletion Region) cuando aplicas polarización inversa (Reverse Bias) a un diodo?',
+        options: [
+          'Se ensancha, aumentando la barrera e impidiendo la conducción',
+          'Se estrecha hasta desaparecer por completo',
+          'Permanece exactamente igual sin importar el voltaje'
+        ],
+        answer: 0
+      },
+      {
+        q: '2. ¿Cuál es el Potencial de Barrera (Barrier Potential) aproximado de un diodo fabricado con Silicio (Silicon)?',
+        options: ['0.3 V', '0.7 V', '5.0 V'],
+        answer: 1
+      },
+      {
+        q: '3. En la Ecuación de Shockley ID = IS · (e^(VD / n·VT) − 1), ¿qué representa el parámetro VT?',
+        options: [
+          'Voltaje de Ruptura (Breakdown Voltage)',
+          'Voltaje Térmico (Thermal Voltage ≈ 25.85 mV a 27 °C)',
+          'Voltaje Total de la fuente'
+        ],
+        answer: 1
+      },
+      {
+        q: '4. Un circuito tiene una fuente de 12 V en serie con un diodo de silicio (0.7 V) y una resistencia de 1 kΩ. ¿Cuál es la corriente aproximada?',
+        options: ['12.0 mA', '11.3 mA', '0.7 mA'],
+        answer: 1
+      },
+      {
+        q: '5. Si aplicas una señal senoidal de 15 V pico a un rectificador de media onda con un diodo de silicio, ¿qué voltaje pico tendrás en la carga?',
+        options: ['15.0 V', '14.3 V', '7.5 V'],
+        answer: 1
+      },
+      {
+        q: '6. En la hoja de datos (Datasheet) del 1N4007, ¿qué indica el parámetro VRRM = 1000 V?',
+        options: [
+          'El voltaje directo necesario para encender el diodo',
+          'El voltaje inverso repetitivo máximo que soporta sin entrar en ruptura (Breakdown)',
+          'El voltaje de salida regulado como un diodo Zener'
+        ],
+        answer: 1
+      }
+    ];
+
+    const userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((item, qIdx) => `
+        <div class="quiz-item-card">
+          <p class="quiz-q-title">${item.q}</p>
+          <div class="quiz-options">
+            ${item.options.map((opt, oIdx) => {
+              let btnClass = 'quiz-opt-btn';
+              if (userAnswers[qIdx] !== null) {
+                if (oIdx === item.answer) btnClass += ' correct';
+                else if (oIdx === userAnswers[qIdx]) btnClass += ' wrong';
+                else btnClass += ' dimmed';
+              }
+              return `<button type="button" onclick="answerQuiz(${qIdx}, ${oIdx})" class="${btnClass}">${opt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${quizQuestions.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers.fill(null);
+      renderQuiz();
+    }
+
+    // Inicialización general
+    window.addEventListener('resize', () => {
+      drawIvZonesChart();
+      updateShockleyPlot();
+      drawExampleWaveform(currentCalcExample);
+    });
+
+    updatePnJunction();
+    drawPnCanvas();
+    renderGlossary(glossaryTerms);
+    selectCalcExample('dc_resistor');
+    renderQuiz();
+  </script>
+</body>
+</html>

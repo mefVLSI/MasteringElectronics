@@ -234,7 +234,7 @@
                 </div>
 
                 <div class="canvas-wrap" style="aspect-ratio: 16 / 9;">
-                  <canvas id="pn-canvas"></canvas>
+                  <canvas id="pn-canvas" style="width:100%;height:100%;display:block;"></canvas>
                 </div>
 
                 <div class="cursor-footer">
@@ -1123,12 +1123,16 @@
         ctx.fillStyle = '#0d242e';
         ctx.fillRect(midX, 0, midX, h);
 
-        // Etiquetas P y N
+      // Etiquetas P y N perfectamente alineadas a cada extremo
         ctx.font = '700 13px "Space Grotesk", sans-serif';
         ctx.fillStyle = '#ffd29d';
+        ctx.textAlign = 'left';
         ctx.fillText('REGIÓN P (Ánodo / Anode)', 16, 24);
+
         ctx.fillStyle = '#82e3d2';
-        ctx.fillText('REGIÓN N (Cátodo / Cathode)', w - 205, 24);
+        ctx.textAlign = 'right';
+        ctx.fillText('REGIÓN N (Cátodo / Cathode)', w - 16, 24);
+        ctx.textAlign = 'left';
 
         // Zona de Agotamiento (Depletion Region)
         const baseHalfW = w * 0.11;

@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LEDs - "Diodos Luminosos"</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía del sitio) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado (compartido con index.html) antes del renderizado
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Hoja de estilos compartida sin modificaciones -->
+  <link rel="stylesheet" href="../css/lab-styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al laboratorio de LEDs</a>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Símbolo esquemático de Diodo Emisor de Luz (LED) -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="14" x2="7" y2="14" />
+            <polygon points="7,9 15,14 7,19" />
+            <line x1="15" y1="9" x2="15" y2="19" />
+            <line x1="15" y1="14" x2="21" y2="14" />
+            <!-- Flechas de emisión de fotones -->
+            <line x1="12" y1="7" x2="16" y2="3" />
+            <polyline points="13,3 16,3 16,6" />
+            <line x1="16" y1="9" x2="20" y2="5" />
+            <polyline points="17,5 20,5 20,8" />
+          </svg>
+        </div>
+        <div>
+          <p class="brand-sub">LEDs — Diodos Emisores de Luz (Light-Emitting Diodes)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/6</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('fundamentals')" id="tab-fundamentals" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Fundamentos, IR y Aplicaciones</span>
+        </button>
+        <button type="button" onclick="switchSection('protection')" id="tab-protection" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Cálculo y Protección Interactiva</span>
+        </button>
+        <button type="button" onclick="switchSection('datasheet')" id="tab-datasheet" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Datasheet LED vs. Rectificador</span>
+        </button>
+        <button type="button" onclick="switchSection('exercises')" id="tab-exercises" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Ejercicios Evaluados</span>
+        </button>
+      </nav>
+
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle-btn"
+        onclick="toggleTheme()"
+        aria-label="Cambiar entre tema claro y tema oscuro"
+        title="Cambiar tema de color"
+      >
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        onclick="toggleSidebar()"
+        aria-label="Abrir panel de navegación del sitio"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo oscuro para menú móvil -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== -->
+  <div class="layout-wrapper">
+
+    <main id="main">
+      <div>
+
+        <!-- =======================================================================
+             SECCIÓN 1: FUNDAMENTOS DEL LED, ESPECTRO INFRARROJO Y APLICACIONES
+        ======================================================================== -->
+        <section id="section-fundamentals" class="section-view space-y-lg">
+          <!-- Hero -->
+          <div class="hero-box">
+            <div>
+              <span class="pill">
+                <span class="pill-dot"></span>
+                Optoelectrónica • Electroluminiscencia PN
+              </span>
+              <h1>
+                LEDs: Diodos Emisores de <span>Luz</span>
+              </h1>
+              <p>
+                Un <strong>LED (Light-Emitting Diode)</strong> es un diodo que posee una juntura semiconductora PN que convierte energía eléctrica directamente en radiación electromagnética (fotones) cuando se polariza en directa. A diferencia del diodo de silicio tradicional, utiliza semiconductores compuestos que determinan su color, longitud de onda y voltaje directo <strong>V<sub>F</sub></strong>.
+              </p>
+              <div class="hero-actions">
+                <button type="button" onclick="switchSection('protection')" class="btn primary">
+                  <span>Probar Simulador de Protección LED</span>
+                  <span>→</span>
+                </button>
+                <button type="button" onclick="switchSection('datasheet')" class="btn">
+                  Comparar Datasheet vs. 1N4007
+                </button>
+              </div>
+            </div>
+
+            <!-- Tarjetas de Conceptos Base -->
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon">💡</div>
+                <div>
+                  <h3>Electroluminiscencia (Electroluminescence)</h3>
+                  <p>
+                    Al superar el voltaje umbral <strong>V<sub>F</sub></strong>, los electrones cruzan la juntura y caen a un nivel energético menor al recombinarse con los huecos, liberando la diferencia de energía en forma de un <strong>fotón</strong> (E = h·c / λ).
+                  </p>
+                </div>
+              </div>
+
+              <div class="analogy-card">
+                <div class="analogy-icon">🧭</div>
+                <div>
+                  <h3>Polaridad Física y Terminales</h3>
+                  <p>
+                    <strong>Ánodo (+):</strong> terminal más largo conectado al material P. <strong>Cátodo (−):</strong> terminal más corto, identificado además por un <strong>chaflán o borde plano</strong> en el encapsulado y la bandera interna más grande.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEMICONDUCTORES COMPUESTOS Y COLORES -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Física del Material y Longitud de Onda</span>
+              <h2>
+                ¿Por qué un diodo rectificador calienta y un LED emite luz? <span class="muted-sub">(Bandgap & Materials)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                El silicio (Si) y el germanio (Ge) son semiconductores de <em>banda indirecta</em>: al recombinarse, los electrones liberan su energía como vibraciones térmicas (calor). Los LEDs se fabrican con semiconductores compuestos de <em>banda directa</em> cuyo ancho de banda prohibida (<strong>E<sub>g</sub></strong>) define el color y el voltaje directo <strong>V<sub>F</sub></strong>.
+              </p>
+            </div>
+
+            <div class="math-grid">
+              <div class="math-box">
+                <div class="math-label">Infrarrojo (IR) y Rojo • GaAs / AlGaAs</div>
+                <div class="math-formula">λ ≈ 850–940 nm (IR) | 620–660 nm (Rojo)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Requieren menor salto energético: <strong>V<sub>F</sub> ≈ 1.2 V – 1.5 V</strong> en infrarrojos y <strong>1.8 V – 2.1 V</strong> en LEDs rojos estándar.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">Ámbar, Amarillo y Verde • AlInGaP / GaP</div>
+                <div class="math-formula">λ ≈ 570–595 nm (Ámbar/Amarillo) | 525 nm (Verde)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Mayor energía por fotón: <strong>V<sub>F</sub> ≈ 2.0 V – 2.2 V</strong> en amarillo/ámbar y <strong>2.2 V – 3.2 V</strong> según tecnología verde clásica o alta eficiencia.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">Azul, Blanco y Ultravioleta (UV) • InGaN</div>
+                <div class="math-formula">λ ≈ 450–470 nm (Azul) | &lt; 400 nm (UV)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Fotones de alta energía: <strong>V<sub>F</sub> ≈ 3.0 V – 3.6 V</strong>. Los LEDs blancos son un chip azul recubierto con fósforo amarillo (YAG).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECCIÓN DEDICADA: LEDs QUE NO EMITEN LUZ VISIBLE (INFRARROJOS Y UV) -->
+          <div class="card space-y-md">
+            <div class="section-header-row" style="margin-bottom:0">
+              <div>
+                <span class="num">Radiación Invisible al Ojo Humano</span>
+                <h2>
+                  LEDs que No Emiten Luz Visible: Infrarrojos (IR) y Ultravioleta (UV) <span class="muted-sub">(Non-Visible Spectrum LEDs)</span>
+                </h2>
+                <p>
+                  El ojo humano solo percibe longitudes de onda entre <strong>380 nm (violeta)</strong> y <strong>750 nm (rojo)</strong>. Existen diodos emisores diseñados específicamente para operar fuera de este rango.
+                </p>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <div class="space-y-md">
+                <div class="math-box">
+                  <div class="math-label">LEDs Infrarrojos (IR LEDs • λ = 780 nm a 1000 nm)</div>
+                  <div class="math-formula">Material: Arseniuro de Galio (GaAs) • V<sub>F</sub> típico: 1.2 V – 1.5 V</div>
+                  <p style="margin:8px 0 0;font-size:13.5px">
+                    Emiten radiación térmica/óptica invisible a simple vista. Debido a su baja brecha energética, tienen un voltaje directo <strong>V<sub>F</sub> menor (~1.2 V a 1.4 V)</strong> que cualquier LED visible, pero soportan corrientes pulsadas altas (hasta 100 mA – 1 A en pulsos cortos) para transmitir datos a distancia.
+                  </p>
+                </div>
+
+                <div class="callout warning">
+                  <strong>¿Cómo comprobar si un LED infrarrojo funciona?</strong> Aunque el ojo humano no ve su haz, el sensor CMOS de la cámara de un teléfono móvil (sin filtro IR estricto) suele captar la emisión como un destello violáceo o blanco tenue en la pantalla.
+                </div>
+              </div>
+
+              <div class="space-y-md">
+                <div class="math-box">
+                  <div class="math-label">Usos Principales de los LEDs Infrarrojos y UV</div>
+                  <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+                    <li><strong>Controles remotos (940 nm):</strong> Transmiten tramas moduladas a 38 kHz hacia fototransistores receptores.</li>
+                    <li><strong>Visión nocturna CCTV (850 nm):</strong> Iluminan escenas en total oscuridad para cámaras monocromáticas sin delatar la fuente.</li>
+                    <li><strong>Optoacopladores y barreras ópticas:</strong> Aíslan galvánicamente circuitos de control respecto a etapas de potencia.</li>
+                    <li><strong>LEDs Ultravioleta (UV, 365–405 nm):</strong> Curado de resinas fotosensibles, detección de billetes y esterilización UV-C (265 nm).</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- APLICACIONES PRÁCTICAS DE LOS LEDS -->
+          <div>
+            <span class="num">Implementación en Ingeniería y Consumo</span>
+            <h2>
+              Aplicaciones de los LEDs <span class="muted-sub">(LED Applications)</span>
+            </h2>
+            <p style="margin:4px 0 18px;color:var(--muted);font-size:14px">
+              Gracias a su alta eficiencia lumínica (lm/W), velocidad de conmutación en nanosegundos y larga vida útil (&gt; 50,000 horas), han reemplazado a las lámparas incandescentes en casi todos los ámbitos.
+            </p>
+
+            <div class="waves-grid">
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">1. Señalización e Instrumentación <span class="muted-sub">(Status Indicators)</span></h3>
+                  <span class="wave-tag">5 mA – 20 mA</span>
+                </div>
+                <p style="margin:0;font-size:14px">
+                  Indicadores de encendido, diagnóstico en tarjetas electrónicas, displays de 7 segmentos y matrices de puntos. Consumen muy poca potencia y responden instantáneamente a salidas digitales de microcontroladores (3.3 V / 5 V).
+                </p>
+              </article>
+
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">2. Iluminación de Estado Sólido <span class="muted-sub">(High-Power Lighting)</span></h3>
+                  <span class="wave-tag">350 mA – 3 A</span>
+                </div>
+                <p style="margin:0;font-size:14px">
+                  Luminarias domésticas, alumbrado público y faros automotrices basados en arreglos serie-paralelo de LEDs blancos de alta potencia con disipadores térmicos y drivers de corriente constante.
+                </p>
+              </article>
+
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">3. Telecomunicaciones por Fibra Óptica <span class="muted-sub">(Optical Comms)</span></h3>
+                  <span class="wave-tag amber">Alta Velocidad</span>
+                </div>
+                <p style="margin:0;font-size:14px">
+                  LEDs infrarrojos de alta velocidad (850 nm y 1300 nm) y diodos láser modulan pulsos de luz a cientos de megabits por segundo en enlaces de fibra óptica multimodo y audio digital TOSLINK.
+                </p>
+              </article>
+
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">4. Optoacoplamiento y Sensores <span class="muted-sub">(Optoisolators & Bio-sensors)</span></h3>
+                  <span class="wave-tag">Aislamiento Galvánico</span>
+                </div>
+                <p style="margin:0;font-size:14px">
+                  Combinados con fotodiodos en un mismo encapsulado (optoacopladores) protegen sistemas digitales de altos voltajes; en oxímetros de pulso, alternan luz roja (660 nm) e infrarroja (940 nm) para medir saturación de oxígeno en sangre.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <div class="section-nav-footer" style="justify-content:flex-end">
+            <button type="button" onclick="switchSection('protection')" class="btn primary">
+              <span>Siguiente: Cálculo y Simulador de Protección de LEDs</span>
+              <span>→</span>
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 2: CÁLCULO DE RESISTENCIA LIMITADORA Y SIMULADOR INTERACTIVO
+        ======================================================================== -->
+        <section id="section-protection" class="section-view hidden space-y-lg">
+          <!-- TEORÍA DEL CÁLCULO DE PROTECCIÓN -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Diseño de Polarización Segura</span>
+              <h2>
+                ¿Por qué y cómo proteger un LED? <span class="muted-sub">(Current-Limiting Resistor Calculation)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Un LED nunca debe conectarse directamente a una fuente de voltaje constante sin limitación de corriente. Al superar su umbral <strong>V<sub>F</sub></strong>, su resistencia dinámica cae drásticamente y la corriente crece de forma exponencial, destruyendo la juntura en milisegundos.
+              </p>
+            </div>
+
+            <div class="math-grid">
+              <div class="math-box">
+                <div class="math-label">Paso 1 • Ley de Voltajes de Kirchhoff (LVK)</div>
+                <div class="math-formula">V<sub>R</sub> = V<sub>fuente</sub> − V<sub>F</sub></div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  La resistencia limitadora <strong>R</strong> debe absorber exactamente la diferencia de voltaje entre la fuente de alimentación <strong>V<sub>fuente</sub></strong> y la caída directa nominal del LED <strong>V<sub>F</sub></strong>.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">Paso 2 • Cálculo de la Resistencia (Ley de Ohm)</div>
+                <div class="math-formula">R = (V<sub>fuente</sub> − V<sub>F</sub>) / I<sub>F</sub></div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Se divide el voltaje en la resistencia entre la corriente deseada <strong>I<sub>F</sub></strong> (típicamente <strong>10 mA a 20 mA</strong> para LEDs estándar de 5 mm). Siempre se elige el valor comercial inmediato superior.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">Paso 3 • Verificación de Potencia en R</div>
+                <div class="math-formula">P<sub>R</sub> = (V<sub>fuente</sub> − V<sub>F</sub>) × I<sub>F</sub> = I<sub>F</sub><sup>2</sup> · R</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Comprueba que la potencia disipada por la resistencia sea menor a su capacidad nominal (usualmente <strong>1/4 W = 250 mW</strong>) para evitar sobrecalentamiento.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- SIMULADOR INTERACTIVO DE PROTECCIÓN DE LEDs (3 ESTADOS) -->
+          <div id="simulador-led">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Laboratorio Interactivo en Tiempo Real</span>
+                <h2>
+                  Simulador de Protección de LEDs <span class="muted-sub">(Apagado • Encendido • Destruido)</span>
+                </h2>
+                <p>
+                  Ajusta los parámetros de la <strong>Fuente</strong>, la <strong>Resistencia de Protección</strong> y el <strong>LED</strong> para observar cómo cambian la corriente y el estado físico del componente.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="applyLedPreset('off')" class="btn small">Probar Estado Apagado</button>
+                <button type="button" onclick="applyLedPreset('on')" class="btn small">Probar Diseño Seguro (20 mA)</button>
+                <button type="button" onclick="applyLedPreset('destroyed')" class="btn small">Probar Sobrecorriente (Destruido)</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- COLUMNA IZQUIERDA: VISUALIZACIÓN DEL CIRCUITO + ESTADO DEL LED + CÁLCULOS -->
+              <div class="sim-left-col">
+                <div class="scope-screen-card">
+                  <div class="osd-bar">
+                    <div class="osd-group">
+                      <span class="osd-ch1" id="led-osd-badge">ESTADO: ENCENDIDO</span>
+                      <span id="led-osd-current" style="color:var(--mint-bright)">I<sub>F</sub> = 20.0 mA</span>
+                    </div>
+                    <div class="osd-group">
+                      <span class="osd-trig" id="led-osd-limit">Límite Máx I<sub>F(max)</sub>: 30 mA</span>
+                    </div>
+                  </div>
+
+                  <div class="canvas-wrap" style="aspect-ratio: 10 / 7;">
+                    <canvas id="led-sim-canvas" style="width:100%;height:100%;display:block;"></canvas>
+                  </div>
+
+                  <div class="cursor-footer">
+                    <span id="led-canvas-hint">Varía V<sub>fuente</sub> o R para observar los 3 estados del LED</span>
+                    <span id="led-power-readout">Potencia LED: 40.0 mW</span>
+                  </div>
+                </div>
+
+                <!-- Resultados Numéricos en Vivo -->
+                <div class="card">
+                  <div class="math-header">
+                    <span class="fx-badge">Ω</span>
+                    <div>
+                      <h3 style="margin:0;font-size:17px">Diagnóstico Eléctrico en Tiempo Real</h3>
+                      <p style="margin:2px 0 0;font-size:13px;color:var(--muted)" id="led-formula-live">
+                        I<sub>F</sub> = (9.0 V − 2.0 V) / 350 Ω = 20.00 mA
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="math-grid">
+                    <div class="math-box">
+                      <div class="math-label">Corriente Real (I<sub>F</sub>)</div>
+                      <div class="math-result" id="res-led-current">20.00 mA</div>
+                      <div class="math-formula" id="res-led-pct">67% de I<sub>F(max)</sub></div>
+                    </div>
+
+                    <div class="math-box">
+                      <div class="math-label">Voltaje en Resistencia (V<sub>R</sub>)</div>
+                      <div class="math-result" id="res-led-vr">7.00 V</div>
+                      <div class="math-formula" id="res-led-pr">P<sub>R</sub> = 140.0 mW</div>
+                    </div>
+
+                    <div class="math-box">
+                      <div class="math-label">R Mínima Segura (para 20 mA)</div>
+                      <div class="math-result orange" id="res-led-rmin">350 Ω</div>
+                      <div class="math-formula" id="res-led-rabs">R crítica (I<sub>max</sub>): 233 Ω</div>
+                    </div>
+                  </div>
+
+                  <div id="led-feedback-callout" class="callout" style="margin-top:16px">
+                    <strong>Estado óptimo:</strong> La corriente circula dentro del rango nominal de operación. El LED brilla con intensidad adecuada sin riesgo térmico.
+                  </div>
+                </div>
+              </div>
+
+              <!-- COLUMNA DERECHA: CONTROLES DE FUENTE, RESISTENCIA Y LED -->
+              <div class="sim-right-col">
+                <!-- Parámetros de la Fuente -->
+                <div class="card">
+                  <div class="ctrl-head">
+                    <h3 class="ctrl-title">
+                      <span class="dot-indicator"></span>
+                      <span>1. Parámetros de la Fuente</span>
+                    </h3>
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Voltaje de Alimentación (V<sub>fuente</sub>)</span>
+                      <span class="slider-val" id="val-vsource">9.0 V</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="ctrl-vsource"
+                      min="0.0"
+                      max="24.0"
+                      step="0.5"
+                      value="9.0"
+                      oninput="updateLedSim()"
+                      class="lab-slider"
+                    />
+                  </div>
+                </div>
+
+                <!-- Parámetros de la Resistencia de Protección -->
+                <div class="card">
+                  <div class="ctrl-head">
+                    <h3 class="ctrl-title">
+                      <span class="dot-indicator orange"></span>
+                      <span>2. Resistencia de Protección</span>
+                    </h3>
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Resistencia Limitadora (R)</span>
+                      <span class="slider-val orange" id="val-resistor">350 Ω</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="ctrl-resistor"
+                      min="10"
+                      max="2200"
+                      step="10"
+                      value="350"
+                      oninput="updateLedSim()"
+                      class="lab-slider amber-slider"
+                    />
+                  </div>
+                  <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">
+                    Si disminuyes R demasiado, la corriente superará <strong>I<sub>F(max)</sub></strong> y el LED se destruirá. Si R es muy alta, la corriente caerá por debajo del umbral visible y el LED se apagará.
+                  </p>
+                </div>
+
+                <!-- Parámetros del LED -->
+                <div class="card">
+                  <div class="ctrl-head">
+                    <h3 class="ctrl-title">
+                      <span class="dot-indicator"></span>
+                      <span>3. Parámetros del LED</span>
+                    </h3>
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Tipo / Color de LED (Preset rápido)</span>
+                    </div>
+                    <select id="ctrl-led-type" onchange="applyLedTypePreset()" class="lab-select">
+                      <option value="ir">Infrarrojo IR 940 nm (VF = 1.3 V, Imax = 50 mA)</option>
+                      <option value="red" selected>Rojo Estándar 625 nm (VF = 2.0 V, Imax = 30 mA)</option>
+                      <option value="yellow">Amarillo / Ámbar 590 nm (VF = 2.1 V, Imax = 30 mA)</option>
+                      <option value="green">Verde Alta Eficiencia 525 nm (VF = 3.0 V, Imax = 30 mA)</option>
+                      <option value="blue">Azul / Blanco 460 nm (VF = 3.3 V, Imax = 30 mA)</option>
+                    </select>
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Voltaje Directo del LED (V<sub>F</sub>)</span>
+                      <span class="slider-val" id="val-led-vf">2.0 V</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="ctrl-led-vf"
+                      min="1.1"
+                      max="3.8"
+                      step="0.1"
+                      value="2.0"
+                      oninput="updateLedSim()"
+                      class="lab-slider"
+                    />
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Corriente Máxima Soportada (I<sub>F(max)</sub>)</span>
+                      <span class="slider-val orange" id="val-led-imax">30 mA</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="ctrl-led-imax"
+                      min="15"
+                      max="100"
+                      step="5"
+                      value="30"
+                      oninput="updateLedSim()"
+                      class="lab-slider amber-slider"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('fundamentals')" class="btn">
+              ← Anterior: Fundamentos e Infrarrojos
+            </button>
+            <button type="button" onclick="switchSection('datasheet')" class="btn primary">
+              Siguiente: Datasheet LED vs. Rectificador →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 3: CÓMO LEER UN DATASHEET DE LED Y DIFERENCIAS CON RECTIFICADORES
+        ======================================================================== -->
+        <section id="section-datasheet" class="section-view hidden space-y-lg">
+          <!-- LECTURA DEL DATASHEET DE UN LED TÍPICO -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Interpretación de Especificaciones Técnicas</span>
+              <h2>
+                ¿Cómo leer el Datasheet de un LED? <span class="muted-sub">(LED Datasheet Guide — Ej. LED Rojo 5 mm Alta Eficiencia)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Las hojas de datos de los LEDs combinan parámetros <strong>eléctricos</strong> con parámetros <strong>ópticos</strong>. Haz clic en cada fila para analizar cómo impacta en el diseño de tu circuito.
+              </p>
+            </div>
+
+            <div class="sim-layout">
+              <div style="overflow-x:auto">
+                <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+                  <thead>
+                    <tr style="background:var(--mint);color:var(--heading-color);text-align:left">
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Símbolo</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Parámetro (ES / EN)</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Valor Típico</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>F</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Voltaje Directo <em>(Forward Voltage @ I<sub>F</sub> = 20 mA)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">2.0 V (2.4 V máx)</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectLedDs('vf')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>F</sub> / I<sub>F(max)</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Corriente Directa Nominal / Máxima Continua <em>(DC Forward Current)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">20 mA / 30 mA</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectLedDs('if')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>R</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Voltaje Inverso Máximo <em>(Maximum Reverse Voltage)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">5.0 V</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectLedDs('vr')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>v</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Intensidad Luminosa <em>(Luminous Intensity @ 20 mA)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">2500 mcd</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectLedDs('iv')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">λ<sub>D</sub> / λ<sub>P</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Longitud de Onda Dominante / Pico <em>(Dominant / Peak Wavelength)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">625 nm (Rojo)</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectLedDs('lambda')" class="btn small">Analizar</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">2θ<sub>1/2</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Ángulo de Visión <em>(Viewing Angle)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">30° (Haz concentrado)</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectLedDs('angle')" class="btn small">Analizar</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Panel de Análisis del Datasheet -->
+              <div class="card" style="background:var(--cream)" id="led-ds-inspector">
+                <span class="anatomy-tag">PARÁMETRO CLAVE • V<sub>R</sub> = 5 V</span>
+                <h3>Voltaje Inverso Máximo Extremadamente Bajo (5 V)</h3>
+                <p style="font-size:14px;margin:0 0 12px">
+                  A diferencia de un diodo rectificador, la juntura de un LED está dopada intensamente para favorecer la recombinación radiativa, lo que hace que su región de agotamiento sea muy delgada.
+                </p>
+                <div class="callout danger">
+                  <strong>¡Peligro en corriente alterna (AC)!</strong> Si conectas un LED directamente a 12 V<sub>AC</sub> o 120 V<sub>AC</sub> (incluso con resistencia), durante el semiciclo negativo superará los <strong>5 V inversos</strong> y se perforará la juntura. En AC siempre debe colocarse un diodo 1N4007 en antiparalelo o en serie para protegerlo.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMPARACIÓN DIRECTA: LED vs DIODO RECTIFICADOR (lab_diodo_1.html) -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Comparativa Técnica con el Módulo 2.1</span>
+              <h2>
+                Diferencias Clave: LED vs. Diodo Rectificador (1N4007) <span class="muted-sub">(LED vs. Rectifier Diode)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Aunque ambos son uniones semiconductoras PN con símbolo de flecha y barra, sus materiales y límites eléctricos son opuestos. Nunca uses un LED para rectificar potencia ni esperes que un 1N4007 emita luz.
+              </p>
+            </div>
+
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+                <thead>
+                  <tr style="background:var(--mint);color:var(--heading-color);text-align:left">
+                    <th style="padding:11px 12px;border:1px solid var(--line)">Característica</th>
+                    <th style="padding:11px 12px;border:1px solid var(--line)">Diodo Rectificador (Ej. 1N4007 — Módulo 2.1)</th>
+                    <th style="padding:11px 12px;border:1px solid var(--line)">Diodo Emisor de Luz (LED — Este Módulo)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">Material Semiconductor</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)"><strong>Silicio (Si)</strong> de banda indirecta (disipa energía como calor).</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)"><strong>Compuestos III-V</strong> (GaAs, AlGaAs, InGaN) de banda directa (emiten fotones).</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">Voltaje Directo (V<sub>F</sub>)</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)">Bajo y casi fijo: <strong>~0.7 V</strong> (hasta ~1.1 V a máxima corriente).</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)">Mayor y dependiente del color: <strong>1.2 V (IR) hasta 3.6 V (Azul/Blanco/UV)</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">Voltaje Inverso Máximo (V<sub>RRM</sub> / V<sub>R</sub>)</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)">Muy alto: <strong>50 V hasta 1000 V</strong> (diseñado para bloquear tensión AC).</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)">Muy bajo: típicamente <strong>solo 5 V</strong> (se destruye fácilmente en inversa).</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">Corriente Directa Nominal (I<sub>F</sub>)</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)">Alta potencia: <strong>1 A a decenas de Amperios</strong> continuos.</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)">Señalización: <strong>5 mA a 30 mA</strong> (350 mA – 1 A solo en LEDs de potencia).</td>
+                  </tr>
+                  <tr>
+                    <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">Métricas Exclusivas en Datasheet</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)">Corriente pico transitoria <strong>I<sub>FSM</sub></strong> y tiempo de recuperación <strong>t<sub>rr</sub></strong>.</td>
+                    <td style="padding:10px 12px;border:1px solid var(--line)">Intensidad luminosa (<strong>mcd / lm</strong>), longitud de onda (<strong>nm</strong>) y ángulo (<strong>2θ<sub>1/2</sub></strong>).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('protection')" class="btn">
+              ← Anterior: Cálculo y Simulador de Protección
+            </button>
+            <button type="button" onclick="switchSection('exercises')" class="btn primary">
+              Siguiente: Ejercicios Evaluados de Protección →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 4: EJERCICIOS EVALUADOS SOBRE PROTECCIÓN Y CÁLCULO DE LEDs
+        ======================================================================== -->
+        <section id="section-exercises" class="section-view hidden space-y-md">
+          <div class="quiz-topbar">
+            <div>
+              <span class="num">Evaluación Práctica de Diseño</span>
+              <h2>
+                Ejercicios Evaluados: Protección y Cálculo de LEDs <span class="muted-sub">(LED Protection Assessment)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Resuelve cada problema aplicando <strong>R = (V<sub>fuente</sub> − V<sub>F</sub>) / I<sub>F</sub></strong> y los criterios de datasheet para comprobar que sabes proteger un LED.
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="score-pill" id="desktop-score-badge">
+                Puntuación: 0 / 6
+              </div>
+              <button type="button" onclick="resetQuiz()" class="btn small">
+                Reiniciar Evaluación
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="quiz-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+
+          <div id="quiz-summary-callout" class="callout" style="display:none"></div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('datasheet')" class="btn">
+              ← Anterior: Datasheet LED vs. Rectificador
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =======================================================================
+           BOTÓN INFERIOR PARA VOLVER A INDEX.HTML
+      ======================================================================== -->
+      <div class="back-home-bar">
+        <p>
+          ¿Deseas explorar otro módulo de <strong>Aprendizaje electrónico interactivo</strong>?
+        </p>
+        <a href="../index.html" class="btn dark">
+          <span>←</span>
+          <span>Volver a la Página Principal</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio"></aside>
+    <script src="../js/side-menu.js"></script>
+
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    // 0. CONTROL DEL SELECTOR DE TEMA CLARO / TEMA OSCURO
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+
+      if (nextTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      try {
+        localStorage.setItem('site-theme', nextTheme);
+      } catch (e) {}
+
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    // 1. PANEL LATERAL MÓVIL
+    function toggleSidebar() {
+      document.getElementById('side-panel').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    }
+
+    // 2. NAVEGACIÓN ENTRE PESTAÑAS
+    function switchSection(sectionId) {
+      const sections = ['fundamentals', 'protection', 'datasheet', 'exercises'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      if (sectionId === 'protection') {
+        requestAnimationFrame(() => updateLedSim());
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 3. SIMULADOR INTERACTIVO DE PROTECCIÓN DE LEDs (3 ESTADOS: APAGADO, ENCENDIDO, DESTRUIDO)
+    const ledTypePresets = {
+      ir:     { vf: 1.3, imax: 50, color: '#c084fc', glow: 'rgba(192, 132, 252, 0.75)', label: 'Infrarrojo (940 nm)' },
+      red:    { vf: 2.0, imax: 30, color: '#ff3b30', glow: 'rgba(255, 59, 48, 0.85)',   label: 'Rojo (625 nm)' },
+      yellow: { vf: 2.1, imax: 30, color: '#ffcc00', glow: 'rgba(255, 204, 0, 0.85)',   label: 'Amarillo (590 nm)' },
+      green:  { vf: 3.0, imax: 30, color: '#30ff00', glow: 'rgba(48, 255, 0, 0.85)',    label: 'Verde (525 nm)' },
+      blue:   { vf: 3.3, imax: 30, color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.85)',  label: 'Azul / Blanco (460 nm)' }
+    };
+
+    let currentLedVisual = {
+      state: 'ON', // 'OFF', 'ON', 'DESTROYED'
+      currentMa: 20,
+      vSource: 9.0,
+      resistor: 350,
+      vf: 2.0,
+      imax: 30,
+      color: '#ff3b30',
+      glow: 'rgba(255, 59, 48, 0.85)'
+    };
+
+    function applyLedTypePreset() {
+      const key = document.getElementById('ctrl-led-type').value;
+      const preset = ledTypePresets[key];
+      if (!preset) return;
+      document.getElementById('ctrl-led-vf').value = preset.vf;
+      document.getElementById('ctrl-led-imax').value = preset.imax;
+      updateLedSim();
+    }
+
+    function applyLedPreset(mode) {
+      if (mode === 'off') {
+        document.getElementById('ctrl-vsource').value = 1.5;
+        document.getElementById('ctrl-resistor').value = 1000;
+      } else if (mode === 'on') {
+        document.getElementById('ctrl-vsource').value = 9.0;
+        document.getElementById('ctrl-resistor').value = 350;
+      } else if (mode === 'destroyed') {
+        document.getElementById('ctrl-vsource').value = 12.0;
+        document.getElementById('ctrl-resistor').value = 40;
+      }
+      updateLedSim();
+    }
+
+    function updateLedSim() {
+      const vSource = parseFloat(document.getElementById('ctrl-vsource').value);
+      const resistor = parseFloat(document.getElementById('ctrl-resistor').value);
+      const vf = parseFloat(document.getElementById('ctrl-led-vf').value);
+      const imax = parseFloat(document.getElementById('ctrl-led-imax').value);
+      const typeKey = document.getElementById('ctrl-led-type').value;
+      const palette = ledTypePresets[typeKey] || ledTypePresets.red;
+
+      document.getElementById('val-vsource').textContent = `${vSource.toFixed(1)} V`;
+      document.getElementById('val-resistor').textContent = `${resistor} Ω`;
+      document.getElementById('val-led-vf').textContent = `${vf.toFixed(1)} V`;
+      document.getElementById('val-led-imax').textContent = `${imax} mA`;
+
+      // Cálculo de corriente: si Vfuente <= VF, el LED no supera la barrera de potencial (corriente ~ 0)
+      let vr = 0;
+      let currentMa = 0;
+      if (vSource > vf) {
+        vr = vSource - vf;
+        currentMa = (vr / resistor) * 1000; // en mA
+      }
+
+      // Umbral mínimo visible ~ 1.5 mA; por encima de imax -> DESTRUIDO
+      let state = 'ON';
+      if (currentMa < 1.5) {
+        state = 'OFF';
+      } else if (currentMa > imax) {
+        state = 'DESTROYED';
+      }
+
+      const powerLedMw = (state === 'DESTROYED') ? 0 : (vf * currentMa);
+      const powerResMw = vr * currentMa;
+      const pctMax = Math.round((currentMa / imax) * 100);
+
+      // Resistencia mínima segura para 20 mA nominales y crítica para imax
+      const rNominal20 = vSource > vf ? Math.ceil(((vSource - vf) / 0.020)) : 0;
+      const rCritical = vSource > vf ? Math.ceil(((vSource - vf) / (imax / 1000))) : 0;
+
+      // Actualizar paneles numéricos
+      const badge = document.getElementById('led-osd-badge');
+      const feedback = document.getElementById('led-feedback-callout');
+
+      document.getElementById('led-osd-current').innerHTML = `I<sub>F</sub> = ${currentMa.toFixed(2)} mA`;
+      document.getElementById('led-osd-limit').innerHTML = `Límite Máx I<sub>F(max)</sub>: ${imax} mA`;
+      document.getElementById('led-power-readout').textContent = state === 'DESTROYED'
+        ? 'Juntura fundida (Circuito abierto)'
+        : `Potencia LED: ${powerLedMw.toFixed(1)} mW`;
+
+      document.getElementById('led-formula-live').innerHTML = vSource > vf
+        ? `I<sub>F</sub> = (${vSource.toFixed(1)} V − ${vf.toFixed(1)} V) / ${resistor} Ω = <strong>${currentMa.toFixed(2)} mA</strong>`
+        : `V<sub>fuente</sub> (${vSource.toFixed(1)} V) ≤ V<sub>F</sub> (${vf.toFixed(1)} V) → No alcanza el voltaje umbral`;
+
+      document.getElementById('res-led-current').textContent = `${currentMa.toFixed(2)} mA`;
+      document.getElementById('res-led-pct').innerHTML = `${pctMax}% de I<sub>F(max)</sub>`;
+      document.getElementById('res-led-vr').textContent = `${vr.toFixed(2)} V`;
+      document.getElementById('res-led-pr').innerHTML = `P<sub>R</sub> = ${powerResMw.toFixed(1)} mW`;
+      document.getElementById('res-led-rmin').textContent = rNominal20 > 0 ? `${rNominal20} Ω` : 'N/A (V ≤ VF)';
+      document.getElementById('res-led-rabs').innerHTML = rCritical > 0 ? `R crítica (I<sub>max</sub>): ${rCritical} Ω` : 'Sube Vfuente > VF';
+
+      if (state === 'OFF') {
+        badge.textContent = 'ESTADO: APAGADO (OSCURO)';
+        badge.style.background = '#465f67';
+        badge.style.color = '#ffffff';
+        feedback.className = 'callout warning';
+        feedback.innerHTML = vSource <= vf
+          ? `<strong>LED Apagado (Bajo Umbral):</strong> El voltaje de la fuente (${vSource.toFixed(1)} V) no supera la barrera de potencial V<sub>F</sub> (${vf.toFixed(1)} V). Aumenta V<sub>fuente</sub> por encima de ${vf.toFixed(1)} V para encenderlo.`
+          : `<strong>LED Apagado (Corriente Insuficiente):</strong> Aunque V<sub>fuente</sub> &gt; V<sub>F</sub>, la resistencia de ${resistor} Ω limita la corriente a solo <strong>${currentMa.toFixed(2)} mA</strong> (&lt; 1.5 mA), insuficiente para producir emisión visible.`;
+      } else if (state === 'ON') {
+        badge.textContent = 'ESTADO: ENCENDIDO (SEGURO)';
+        badge.style.background = 'var(--teal)';
+        badge.style.color = '#ffffff';
+        feedback.className = 'callout';
+        feedback.innerHTML = `<strong>LED Encendido y Protegido:</strong> Circulan <strong>${currentMa.toFixed(2)} mA</strong> (${pctMax}% del límite máximo de ${imax} mA). La resistencia de ${resistor} Ω absorbe ${vr.toFixed(2)} V y mantiene la juntura en zona segura.`;
+      } else {
+        badge.textContent = 'ESTADO: ¡DESTRUIDO!';
+        badge.style.background = '#b42318';
+        badge.style.color = '#ffffff';
+        feedback.className = 'callout danger';
+        feedback.innerHTML = `<strong>¡LED DESTRUIDO POR SOBRECORRIENTE!</strong> La corriente alcanzó <strong>${currentMa.toFixed(2)} mA</strong>, superando el máximo absoluto de <strong>${imax} mA</strong>. El calor fundió el hilo interno de oro y la juntura PN. Para protegerlo con ${vSource.toFixed(1)} V, usa una resistencia mayor a <strong>${rCritical} Ω</strong> (recomendado: <strong>${rNominal20} Ω</strong> para 20 mA).`;
+      }
+
+      currentLedVisual = {
+        state,
+        currentMa,
+        vSource,
+        resistor,
+        vf,
+        imax,
+        color: palette.color,
+        glow: palette.glow
+      };
+
+      drawLedCircuitCanvas();
+    }
+
+    function drawLedCircuitCanvas() {
+      const canvas = document.getElementById('led-sim-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const st = currentLedVisual;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula sutil de laboratorio
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 20; gx < w; gx += 28) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, h);
+        ctx.stroke();
+      }
+      for (let gy = 20; gy < h; gy += 28) {
+        ctx.beginPath();
+        ctx.moveTo(0, gy);
+        ctx.lineTo(w, gy);
+        ctx.stroke();
+      }
+
+      // Coordenadas del lazo del circuito
+      const leftX = w * 0.16;
+      const rightX = w * 0.72;
+      const topY = h * 0.24;
+      const botY = h * 0.80;
+
+      // Cableado del circuito
+      ctx.strokeStyle = st.state === 'ON' ? '#82e3d2' : (st.state === 'DESTROYED' ? '#f87171' : '#64748b');
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      // Desde fuente hacia resistencia
+      ctx.moveTo(leftX, topY + 34);
+      ctx.lineTo(leftX, topY);
+      ctx.lineTo(w * 0.34, topY);
+      // Desde resistencia hacia LED
+      ctx.moveTo(w * 0.54, topY);
+      ctx.lineTo(rightX, topY);
+      ctx.lineTo(rightX, h * 0.40);
+      // Retorno inferior a negativo de fuente
+      ctx.moveTo(rightX, h * 0.66);
+      ctx.lineTo(rightX, botY);
+      ctx.lineTo(leftX, botY);
+      ctx.lineTo(leftX, botY - 34);
+      ctx.stroke();
+
+      // 1. Símbolo de Fuente DC (Izquierda)
+      const srcMidY = (topY + botY) / 2;
+      ctx.strokeStyle = '#d8fff4';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(leftX - 18, srcMidY - 12);
+      ctx.lineTo(leftX + 18, srcMidY - 12);
+      ctx.moveTo(leftX - 10, srcMidY + 12);
+      ctx.lineTo(leftX + 10, srcMidY + 12);
+      ctx.stroke();
+
+      ctx.fillStyle = '#82e3d2';
+      ctx.font = '700 13px "Space Grotesk", sans-serif';
+      ctx.fillText(`+${st.vSource.toFixed(1)} V`, leftX - 24, srcMidY - 22);
+      ctx.fillStyle = '#8faab0';
+      ctx.fillText('GND', leftX - 14, srcMidY + 30);
+
+      // 2. Resistencia de Protección (Superior)
+      const rx1 = w * 0.34;
+      const rx2 = w * 0.54;
+      const rw = rx2 - rx1;
+      ctx.fillStyle = '#1d4652';
+      ctx.strokeStyle = '#ffb347';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(rx1, topY - 13, rw, 26, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd29d';
+      ctx.font = '700 12.5px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`R = ${st.resistor} Ω`, (rx1 + rx2) / 2, topY - 20);
+      ctx.fillStyle = '#cee7e4';
+      ctx.font = '600 11px "DM Sans", sans-serif';
+      ctx.fillText(`VR = ${(st.vSource > st.vf ? st.vSource - st.vf : 0).toFixed(1)} V`, (rx1 + rx2) / 2, topY + 28);
+      ctx.textAlign = 'left';
+
+      // Flecha de corriente si está encendido
+      if (st.state === 'ON') {
+        ctx.fillStyle = '#30ff00';
+        ctx.font = '700 12px "DM Sans", sans-serif';
+        ctx.fillText(`→ IF = ${st.currentMa.toFixed(1)} mA`, rx2 + 12, topY - 10);
+      }
+
+      // 3. DIODO LED REALISTA (Derecha) con 3 estados visuales claros
+      const ledCenterY = h * 0.53;
+
+      if (st.state === 'ON') {
+        // Halo de brillo proporcional a la corriente
+        const intensity = Math.min(1, Math.max(0.25, st.currentMa / st.imax));
+        const radius = 38 + intensity * 38;
+        const grad = ctx.createRadialGradient(rightX, ledCenterY, 4, rightX, ledCenterY, radius);
+        grad.addColorStop(0, st.color);
+        grad.addColorStop(0.45, st.glow);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(rightX, ledCenterY, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Domo del encapsulado del LED
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(rightX, ledCenterY - 6, 20, Math.PI, 0, false);
+      ctx.lineTo(rightX + 20, ledCenterY + 16);
+      ctx.lineTo(rightX - 20, ledCenterY + 16);
+      ctx.closePath();
+
+      if (st.state === 'OFF') {
+        ctx.fillStyle = '#1e293b'; // LED oscuro / apagado
+        ctx.strokeStyle = '#64748b';
+      } else if (st.state === 'ON') {
+        ctx.fillStyle = st.color; // LED iluminado
+        ctx.strokeStyle = '#ffffff';
+      } else {
+        ctx.fillStyle = '#291517'; // LED quemado / ennegrecido
+        ctx.strokeStyle = '#ef4444';
+      }
+      ctx.lineWidth = 2.5;
+      ctx.fill();
+      ctx.stroke();
+
+      // Base del encapsulado
+      ctx.fillStyle = st.state === 'DESTROYED' ? '#7f1d1d' : '#334155';
+      ctx.fillRect(rightX - 23, ledCenterY + 16, 46, 6);
+
+      // Si está DESTRUIDO: grieta interna, chispas/humo y señal de alerta
+      if (st.state === 'DESTROYED') {
+        // Grieta en el encapsulado
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(rightX - 8, ledCenterY - 18);
+        ctx.lineTo(rightX + 2, ledCenterY - 4);
+        ctx.lineTo(rightX - 5, ledCenterY + 5);
+        ctx.lineTo(rightX + 7, ledCenterY + 14);
+        ctx.stroke();
+
+        // Volutas de humo
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rightX - 6, ledCenterY - 30);
+        ctx.quadraticCurveTo(rightX - 16, ledCenterY - 44, rightX - 4, ledCenterY - 56);
+        ctx.moveTo(rightX + 8, ledCenterY - 28);
+        ctx.quadraticCurveTo(rightX + 18, ledCenterY - 42, rightX + 6, ledCenterY - 54);
+        ctx.stroke();
+
+        // Señal de advertencia junto al LED
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(rightX + 54, ledCenterY - 22);
+        ctx.lineTo(rightX + 74, ledCenterY + 12);
+        ctx.lineTo(rightX + 34, ledCenterY + 12);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 18px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('!', rightX + 54, ledCenterY + 8);
+        ctx.textAlign = 'left';
+      } else if (st.state === 'ON') {
+        // Rayos de luz emitidos
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(rightX + 26, ledCenterY - 14);
+        ctx.lineTo(rightX + 42, ledCenterY - 26);
+        ctx.moveTo(rightX + 28, ledCenterY);
+        ctx.lineTo(rightX + 46, ledCenterY - 10);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Etiqueta de estado junto al componente
+      ctx.font = '700 13px "Space Grotesk", sans-serif';
+      if (st.state === 'OFF') {
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillText('LED APAGADO', rightX + 32, ledCenterY - 4);
+        ctx.font = '500 11.5px "DM Sans", sans-serif';
+        ctx.fillText(`(VF = ${st.vf.toFixed(1)} V)`, rightX + 32, ledCenterY + 13);
+      } else if (st.state === 'ON') {
+        ctx.fillStyle = '#82e3d2';
+        ctx.fillText('LED ENCENDIDO', rightX + 32, ledCenterY + 14);
+        ctx.font = '500 11.5px "DM Sans", sans-serif';
+        ctx.fillText(`VF = ${st.vf.toFixed(1)} V`, rightX + 32, ledCenterY + 30);
+      } else {
+        ctx.fillStyle = '#fca5a5';
+        ctx.fillText('¡LED ARRUINADO!', rightX + 30, ledCenterY + 28);
+        ctx.font = '600 11px "DM Sans", sans-serif';
+        ctx.fillText(`IF > ${st.imax} mA`, rightX + 30, ledCenterY + 43);
+      }
+    }
+
+    // 4. INSPECTOR DE DATASHEET DE LED
+    const ledDsNotes = {
+      vf: {
+        tag: 'PARÁMETRO CLAVE • VF',
+        title: 'Voltaje Directo (Forward Voltage: 2.0 V típ. / 2.4 V máx.)',
+        desc: 'Es la caída de tensión entre ánodo y cátodo cuando circula la corriente de prueba (20 mA). Varía ligeramente entre lotes de fabricación.',
+        tip: 'Usa siempre el valor típico de VF (ej. 2.0 V en rojo o 3.3 V en azul/blanco) en la ecuación R = (Vfuente − VF) / IF.'
+      },
+      if: {
+        tag: 'PARÁMETRO CLAVE • IF / IF(max)',
+        title: 'Corriente Directa Nominal (20 mA) y Máxima Continua (30 mA)',
+        desc: '20 mA es la corriente estándar a la que el fabricante mide el brillo y color garantizados. Superar los 30 mA continuos degrada o destruye el chip.',
+        tip: 'En aplicaciones con microcontroladores (Arduino, ESP32), limita la corriente entre 10 mA y 15 mA para proteger tanto el LED como el pin GPIO.'
+      },
+      vr: {
+        tag: 'PARÁMETRO CLAVE • VR = 5 V',
+        title: 'Voltaje Inverso Máximo Extremadamente Bajo (5 V)',
+        desc: 'A diferencia de un diodo rectificador, la juntura de un LED está dopada intensamente para favorecer la recombinación radiativa, lo que hace que su región de agotamiento sea muy delgada.',
+        tip: 'Nunca conectes un LED directamente a corriente alterna (AC) sin un diodo rectificador (como el 1N4007) en antiparalelo o serie que absorba el semiciclo negativo.'
+      },
+      iv: {
+        tag: 'PARÁMETRO ÓPTICO • Iv (mcd)',
+        title: 'Intensidad Luminosa en Milicandelas (2500 mcd)',
+        desc: 'Mide el flujo luminoso concentrado en una dirección específica. Un LED indicador difuso típico tiene 50–200 mcd, mientras que uno ultrabrillante supera los 2000 mcd.',
+        tip: 'Un LED de 3000 mcd puede resultar deslumbrante a 20 mA; puedes reducir la corriente a 5 mA con una resistencia mayor para obtener un brillo cómodo.'
+      },
+      lambda: {
+        tag: 'PARÁMETRO ÓPTICO • λD / λP',
+        title: 'Longitud de Onda Dominante (625 nm)',
+        desc: 'Define el color exacto percibido por el ojo humano (o la frecuencia infrarroja en sistemas de control remoto, como 850 nm o 940 nm).',
+        tip: 'En receptores infrarrojos (como sensores TSOP), debes emparejar la longitud de onda del LED emisor (940 nm) con el pico de sensibilidad del receptor.'
+      },
+      angle: {
+        tag: 'PARÁMETRO ÓPTICO • 2θ1/2',
+        title: 'Ángulo de Visión (Viewing Angle: 30°)',
+        desc: 'Es el ángulo total en el que la intensidad luminosa cae a la mitad (50%) respecto al eje central. Ángulos estrechos (15°–30°) proyectan un haz focalizado; ángulos anchos (120°) iluminan áreas amplias.',
+        tip: 'Los encapsulados transparentes (Water Clear) suelen tener ángulos estrechos y mayor alcance, mientras que los difusos dispersan la luz uniformemente.'
+      }
+    };
+
+    function inspectLedDs(key) {
+      const item = ledDsNotes[key];
+      if (!item) return;
+      const boxClass = key === 'vr' ? 'callout danger' : 'callout warning';
+      document.getElementById('led-ds-inspector').innerHTML = `
+        <span class="anatomy-tag">${item.tag}</span>
+        <h3>${item.title}</h3>
+        <p style="font-size:14px;margin:0 0 12px">${item.desc}</p>
+        <div class="${boxClass}">
+          <strong>Aplicación en diseño:</strong> ${item.tip}
+        </div>
+      `;
+    }
+
+    // 5. EJERCICIOS EVALUADOS SOBRE PROTECCIÓN Y CÁLCULO DE LEDs (6 PREGUNTAS)
+    const quizQuestions = [
+      {
+        q: '1. Deseas encender un LED rojo estándar (VF = 2.0 V) a una corriente segura de IF = 20 mA usando una fuente de 12 V DC. ¿Qué valor de resistencia limitadora debes calcular?',
+        options: [
+          'R = 600 Ω (dividiendo 12 V entre 20 mA sin restar VF)',
+          'R = 500 Ω (calculando (12 V − 2.0 V) / 0.020 A)',
+          'R = 100 Ω (calculando 2.0 V / 0.020 A)'
+        ],
+        answer: 1
+      },
+      {
+        q: '2. Conectas un LED azul (VF = 3.3 V, IF(max) = 30 mA) a una fuente de 5 V con una resistencia de solo 15 Ω. ¿Qué ocurrirá con el LED?',
+        options: [
+          'Circularán ~113 mA, superando IF(max) = 30 mA y destruyendo el LED por sobrecorriente',
+          'Permanecerá apagado porque 5 V es insuficiente',
+          'El LED regulará automáticamente la corriente a 20 mA'
+        ],
+        answer: 0
+      },
+      {
+        q: '3. Tienes una batería de 3.0 V y quieres encender un LED blanco de alta luminosidad cuyo voltaje directo es VF = 3.3 V. ¿En qué estado estará el LED?',
+        options: [
+          'Encendido al 100% de brillo',
+          'Apagado (oscuro), porque Vfuente (3.0 V) es menor que el voltaje umbral VF (3.3 V)',
+          'Destruido por polarización inversa'
+        ],
+        answer: 1
+      },
+      {
+        q: '4. ¿Qué característica distingue a los LEDs infrarrojos (IR, 940 nm) respecto a los LEDs visibles azules o blancos?',
+        options: [
+          'Emiten luz invisible al ojo humano y tienen un voltaje directo VF mucho menor (~1.2 V – 1.5 V)',
+          'Requieren al menos 12 V para empezar a conducir',
+          'Están fabricados con silicio rectificador idéntico al 1N4007'
+        ],
+        answer: 0
+      },
+      {
+        q: '5. Al revisar el datasheet de un LED frente al de un diodo rectificador 1N4007, ¿qué precaución crítica debes tomar respecto al voltaje inverso?',
+        options: [
+          'Un LED soporta hasta 1000 V inversos igual que el 1N4007',
+          'Un LED solo soporta ~5 V en inversa (VR); si se conecta en AC sin un diodo rectificador de protección, se destruirá en el semiciclo negativo',
+          'Los LEDs no tienen polaridad y conducen igual en ambos sentidos'
+        ],
+        answer: 1
+      },
+      {
+        q: '6. Calculas una resistencia de protección de 330 Ω para una fuente de 9 V y un LED verde (VF = 2.4 V). ¿Cuál será la corriente real que circulará por el LED?',
+        options: [
+          'IF = (9 V − 2.4 V) / 330 Ω = 20.0 mA (estado encendido y seguro)',
+          'IF = 9 V / 330 Ω = 27.3 mA',
+          'IF = 2.4 V / 330 Ω = 7.27 mA'
+        ],
+        answer: 0
+      }
+    ];
+
+    const userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((item, qIdx) => `
+        <div class="quiz-item-card">
+          <p class="quiz-q-title">${item.q}</p>
+          <div class="quiz-options">
+            ${item.options.map((opt, oIdx) => {
+              let btnClass = 'quiz-opt-btn';
+              if (userAnswers[qIdx] !== null) {
+                if (oIdx === item.answer) btnClass += ' correct';
+                else if (oIdx === userAnswers[qIdx]) btnClass += ' wrong';
+                else btnClass += ' dimmed';
+              }
+              return `<button type="button" onclick="answerQuiz(${qIdx}, ${oIdx})" class="${btnClass}">${opt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const answeredCount = userAnswers.filter(a => a !== null).length;
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${quizQuestions.length}`;
+
+      const summaryBox = document.getElementById('quiz-summary-callout');
+      if (answeredCount === quizQuestions.length) {
+        summaryBox.style.display = 'block';
+        if (score >= 5) {
+          summaryBox.className = 'callout';
+          summaryBox.innerHTML = `<strong>¡Excelente resultado (${score}/${quizQuestions.length})!</strong> Dominas el cálculo de resistencias limitadoras, la lectura de hojas de datos de LEDs y los criterios para evitar su destrucción por sobrecorriente o voltaje inverso.`;
+        } else {
+          summaryBox.className = 'callout warning';
+          summaryBox.innerHTML = `<strong>Resultado: ${score}/${quizQuestions.length}.</strong> Te recomendamos volver a la pestaña <em>02. Cálculo y Protección Interactiva</em> para experimentar con diferentes voltajes y resistencias antes de repetir la evaluación.`;
+        }
+      } else {
+        summaryBox.style.display = 'none';
+      }
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers.fill(null);
+      renderQuiz();
+    }
+
+    // Inicialización general
+    window.addEventListener('resize', () => {
+      drawLedCircuitCanvas();
+    });
+
+    updateLedSim();
+    renderQuiz();
+  </script>
+</body>
+</html>

@@ -50,6 +50,11 @@
           },
           {
             num: "2.2",
+            title: 'LEDs - "Diodos Luminosos"',
+            path: "dea/led_1.html"
+          },
+          {
+            num: "2.3",
             title: "WIP",
             path: "dea/wip.html"
           }

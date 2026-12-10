@@ -211,7 +211,7 @@
     });
   }
 
-  // Ejecutar cuando el DOM esté listo
+  // Ejecutar cuando el DOM esté listo.
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", renderSideMenu);
   } else {

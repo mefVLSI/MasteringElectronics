@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Señales: conceptos, parámetros e importancia</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía del laboratorio de referencia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado antes del renderizado para evitar parpadeos
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Hoja de estilos compartida para todos los laboratorios -->
+  <link rel="stylesheet" href="../css/lab-styles.css" />
+
+  <!-- Estilos específicos complementarios para esta página y ajuste exacto de canvas -->
+  <style>
+    .brand-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 16.5px;
+      line-height: 1.2;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .scope-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(29, 70, 82, 0.72);
+      border-left: 4px solid var(--mint-bright);
+      color: #e6f6f3;
+      font-size: 13.5px;
+      margin: 14px 0 20px;
+    }
+
+    .scope-notice strong {
+      color: var(--mint-bright);
+    }
+
+    .btn.audio-on {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.22);
+    }
+
+    .btn.audio-muted {
+      background: var(--white);
+      border-color: var(--teal);
+      color: var(--btn-text);
+    }
+
+    .eq-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      color: var(--heading-color);
+      text-align: center;
+    }
+
+    .quiz-feedback {
+      font-size: 13px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--math-box-bg);
+      border-left: 4px solid var(--teal);
+      color: var(--text);
+    }
+
+    .banner-osc {
+      background: var(--hero-bg);
+      color: #e6f6f3;
+      border: 1px solid var(--top-border);
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .banner-osc h3 {
+      color: #ffffff;
+      margin: 0 0 4px;
+    }
+
+    .banner-osc p {
+      color: #cee7e4;
+      margin: 0;
+      font-size: 14px;
+      max-width: 650px;
+    }
+
+    /* Garantizar que ambos canvas cubran el 100% de su contenedor */
+    .signals-canvas-wrap {
+      aspect-ratio: 16 / 10;
+      min-height: 290px;
+    }
+
+    #sine-canvas,
+    #other-wave-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido del laboratorio</a>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Icono de Onda Senoidal -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2.5-7 5-7 7.5 0s5 7 7.5 0 3.5-5 5-5" />
+          </svg>
+        </div>
+        <div>
+          <p class="brand-title">Señales: conceptos, parámetros e importancia</p>
+          <p class="brand-sub">Laboratorio Interactivo de Señales Analógicas Continuas</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/8</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('fundamentals')" id="tab-fundamentals" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Senoidales, DC y Sintetizador</span>
+        </button>
+        <button type="button" onclick="switchSection('equations')" id="tab-equations" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Ecuaciones y Generación</span>
+        </button>
+        <button type="button" onclick="switchSection('waveforms')" id="tab-waveforms" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Otras Formas y Aplicaciones</span>
+        </button>
+        <button type="button" onclick="switchSection('exercises')" id="tab-exercises" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Ejercicios Prácticos</span>
+        </button>
+      </nav>
+
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle-btn"
+        onclick="toggleTheme()"
+        aria-label="Cambiar entre tema claro y tema oscuro"
+        title="Cambiar tema de color"
+      >
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        onclick="toggleSidebar()"
+        aria-label="Abrir panel de navegación del sitio"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo oscuro para menú móvil -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== -->
+  <div class="layout-wrapper">
+    <main id="main">
+      <div>
+
+        <!-- =======================================================================
+             SECCIÓN 01: FUNDAMENTOS, SEÑALES SENOIDALES, DC Y GRAFICADOR AUDIBLE
+        ======================================================================== -->
+        <section id="section-fundamentals" class="section-view space-y-lg">
+          <!-- Hero -->
+          <div class="hero-box">
+            <div>
+              <span class="pill">
+                <span class="pill-dot"></span>
+                Señales Analógicas Continuas • Fundamentos
+              </span>
+              <h1>
+                Señales: conceptos, parámetros e <span>importancia</span>
+              </h1>
+              <p>
+                En electrónica, telecomunicaciones e ingeniería, una <strong>señal analógica continua</strong> es una magnitud física (como voltaje o corriente) que varía de forma suave e ininterrumpida en el tiempo, transportando información o energía.
+              </p>
+
+              <div class="scope-notice">
+                <span>📡</span>
+                <div>
+                  <strong>Enfoque de este módulo:</strong> Estudiaremos exclusivamente <strong>señales analógicas continuas</strong> en el tiempo y en amplitud. Las señales discretas y digitales se abordarán en un módulo posterior dedicado.
+                </div>
+              </div>
+
+              <div class="hero-actions">
+                <a href="#graficador-senoidal" class="btn primary">
+                  <span>Probar Graficador y Audio</span>
+                  <span>↓</span>
+                </a>
+                <a href="lab_interact_osc_1.html" class="btn">
+                  <span>Medir señales en el Osciloscopio →</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Tarjetas: Por qué se usan señales senoidales y Señales DC -->
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon">〰️</div>
+                <div>
+                  <h3>¿Por qué usamos señales senoidales como base?</h3>
+                  <p>
+                    La onda senoidal es el "átomo" de todas las señales: gracias al <strong>Análisis de Fourier</strong>, cualquier señal periódica compleja puede descomponerse como una suma de senoidales puras. Además, es la única forma de onda que conserva su forma al atravesar circuitos lineales (resistencias, capacitores e inductores).
+                  </p>
+                </div>
+              </div>
+
+              <div class="analogy-card">
+                <div class="analogy-icon">➖</div>
+                <div>
+                  <h3>¿Qué ocurre con las señales DC (Corriente Continua)?</h3>
+                  <p>
+                    Una señal DC tiene un valor constante en el tiempo (<em>v(t) = V<sub>DC</sub></em>). Como no oscila ni repite ciclos, <strong>no tiene frecuencia (f = 0 Hz)</strong>, su período es infinito y <strong>tampoco posee desfase</strong> (desplazar una línea recta horizontal en el tiempo la deja idéntica).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PARÁMETROS FUNDAMENTALES DE UNA ONDA SENOIDAL -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Anatomía de la Onda Senoidal</span>
+              <h2>
+                Parámetros Clave: Amplitud, Frecuencia y Desfase <span class="muted-sub">(Sine Wave Parameters)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Toda señal senoidal pura queda completamente definida por la ecuación <strong>v(t) = A · sen(2π · f · t + φ)</strong>.
+              </p>
+            </div>
+
+            <div class="math-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+              <div class="math-box">
+                <div class="math-label">1. Amplitud (A o V<sub>p</sub>)</div>
+                <div class="math-formula">V<sub>pp</sub> = 2 · A &nbsp;|&nbsp; V<sub>RMS</sub> = A / √2</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Es el desplazamiento máximo de la señal respecto a su eje central (0 V). Indica la intensidad o energía de la señal. El voltaje pico a pico (<strong>V<sub>pp</sub></strong>) mide la distancia total entre cresta y valle.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">2. Frecuencia (f) y Período (T)</div>
+                <div class="math-formula">f = 1 / T &nbsp;(Hz) &nbsp;|&nbsp; ω = 2π · f</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  La <strong>frecuencia (f)</strong> es el número de ciclos completos por segundo (Hertz). El <strong>período (T)</strong> es el tiempo en segundos que tarda un ciclo. En el sonido, determina el tono (grave o agudo).
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">3. Desfase (φ)</div>
+                <div class="math-formula">φ en grados (°) o radianes (rad)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Indica cuánto está desplazada horizontalmente la onda respecto a una referencia temporal (t = 0). Si <strong>φ &gt; 0</strong> la onda está adelantada (se mueve a la izquierda); si <strong>φ &lt; 0</strong> está atrasada.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">4. Señal DC vs Señal AC</div>
+                <div class="math-formula">DC: f = 0 Hz, sin desfase (φ no aplica)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Mientras la señal AC alterna polaridad periódicamente, una fuente DC (como una batería) mantiene un nivel fijo. Si sumamos ambas, el nivel DC actúa como un <strong>Offset</strong> que sube o baja toda la onda senoidal.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRAFICADOR INTERACTIVO DE SEÑAL SENOIDAL CON AUDIO EN TIEMPO REAL -->
+          <div id="graficador-senoidal" class="space-y-md">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Laboratorio Interactivo Audio-Visual</span>
+                <h2>
+                  Graficador Senoidal con Escala Automática y Salida de Audio
+                </h2>
+                <p>
+                  Ajusta la frecuencia (rango audible), amplitud y desfase. Las escalas de los ejes X e Y se adaptan automáticamente y puedes escuchar el tono generado en tus parlantes.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="setSinePreset(220, 3.0, 0, 0)" class="btn small">220 Hz (La3)</button>
+                <button type="button" onclick="setSinePreset(440, 5.0, 0, 0)" class="btn small">440 Hz (La4)</button>
+                <button type="button" onclick="setSinePreset(1000, 4.0, 90, 0)" class="btn small">1 kHz (+90°)</button>
+                <button type="button" onclick="setSinePreset(440, 0, 0, 5.0)" class="btn small">Señal DC Pura (5 V)</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Pantalla estilo osciloscopio -->
+              <div class="scope-screen-card">
+                <div class="osd-bar">
+                  <div class="osd-group">
+                    <span class="osd-ch1">CH1: SENOIDAL</span>
+                    <span id="sine-osd-freq">f = 440 Hz (T = 2.27 ms)</span>
+                  </div>
+                  <div class="osd-group">
+                    <span class="osd-trig" id="sine-osd-amp">Vp = 5.00 V | Vpp = 10.0 V | φ = 0°</span>
+                  </div>
+                </div>
+
+                <div class="canvas-wrap signals-canvas-wrap">
+                  <canvas id="sine-canvas"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span id="sine-scale-info">Escala Auto: 2.5 V/div | 1.00 ms/div</span>
+                  <span style="color:#ffd29d">Línea punteada: Referencia φ = 0°</span>
+                </div>
+              </div>
+
+              <!-- Panel de Controles y Audio -->
+              <div class="card">
+                <div class="ctrl-head" style="flex-wrap:wrap">
+                  <h3 class="ctrl-title">
+                    <span class="dot-indicator"></span>
+                    <span>Parámetros de la Señal</span>
+                  </h3>
+                  <!-- Botón para activar o silenciar el audio generado -->
+                  <button type="button" id="btn-audio-toggle" onclick="toggleSineAudio()" class="btn small audio-muted">
+                    <span id="audio-icon">🔇</span>
+                    <span id="audio-btn-text">Audio Silenciado (Activar)</span>
+                  </button>
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Frecuencia f (Rango Audible)</span>
+                    <span class="slider-val" id="val-sine-freq">440 Hz</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-sine-freq"
+                    min="40"
+                    max="2000"
+                    step="5"
+                    value="440"
+                    oninput="updateSineLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Amplitud Pico A (Volumen de audio)</span>
+                    <span class="slider-val" id="val-sine-amp">5.0 V</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-sine-amp"
+                    min="0"
+                    max="10"
+                    step="0.2"
+                    value="5.0"
+                    oninput="updateSineLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Desfase φ (Phase Shift)</span>
+                    <span class="slider-val orange" id="val-sine-phase">0° (0.00 rad)</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-sine-phase"
+                    min="-180"
+                    max="180"
+                    step="5"
+                    value="0"
+                    oninput="updateSineLab()"
+                    class="lab-slider amber-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Componente DC / Offset (V<sub>DC</sub>)</span>
+                    <span class="slider-val" id="val-sine-dc">0.0 V</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-sine-dc"
+                    min="-5"
+                    max="5"
+                    step="0.5"
+                    value="0"
+                    oninput="updateSineLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="math-box" style="margin-top:12px">
+                  <div class="math-label">Ecuación Instantánea Resultante</div>
+                  <div class="math-formula" id="sine-live-eq">v(t) = 5.0 · sen(2π · 440 · t + 0°) V</div>
+                  <p id="sine-dc-note" style="margin:6px 0 0;font-size:12.5px;color:var(--muted)">
+                    Consejo: Baja la Amplitud a 0 V y sube el Offset DC para observar cómo una señal DC pura carece de frecuencia y desfase.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner hacia el osciloscopio -->
+          <div class="banner-osc">
+            <div>
+              <h3>¿Quieres aprender a medir estas señales en un instrumento real?</h3>
+              <p>
+                Visita nuestro laboratorio interactivo de osciloscopio para practicar el ajuste de Volts/Div, Time/Div y disparo (Trigger) sobre formas de onda reales.
+              </p>
+            </div>
+            <a href="lab_interact_osc_1.html" class="btn primary">
+              Ir a Laboratorio de Osciloscopio (lab_interact_osc_1.html) →
+            </a>
+          </div>
+
+          <div class="section-nav-footer" style="justify-content:flex-end">
+            <button type="button" onclick="switchSection('equations')" class="btn primary">
+              Siguiente: Ecuaciones y Generación de Señales →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 02: ECUACIONES DE SEÑALES Y GENERACIÓN NATURAL VS ARTIFICIAL
+        ======================================================================== -->
+        <section id="section-equations" class="section-view hidden space-y-lg">
+          <div>
+            <span class="num">Modelado Matemático y Visual</span>
+            <h2>
+              Ecuaciones y Gráficas de Señales Analógicas <span class="muted-sub">(Signal Equations & Graphs)</span>
+            </h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+              Familiarízate con la expresión matemática de distintas señales continuas y cómo cada término modifica su gráfica en el tiempo.
+            </p>
+          </div>
+
+          <!-- Galería de 6 ecuaciones y gráficas -->
+          <div class="waves-grid">
+            <!-- 1. Señal DC Constante -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">1. Señal DC Constante</h3>
+                <span class="wave-tag amber">f = 0 Hz • Sin desfase</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="10" y1="62" x2="250" y2="62" stroke="#82e3d2" stroke-opacity="0.35" stroke-dasharray="3 3" />
+                <line x1="20" y1="10" x2="20" y2="80" stroke="#82e3d2" stroke-opacity="0.35" />
+                <line x1="20" y1="28" x2="245" y2="28" stroke="#ffb347" stroke-width="3" />
+                <text x="26" y="22" fill="#ffd29d" font-size="10" font-family="sans-serif">v(t) = +5 V (Constante)</text>
+                <text x="26" y="74" fill="#8faab0" font-size="9.5" font-family="sans-serif">0 V</text>
+              </svg>
+              <div class="eq-pill">v(t) = V<sub>DC</sub></div>
+              <p style="margin:0;font-size:13.5px">
+                Valor fijo en todo instante <em>t</em>. No presenta variaciones periódicas, por lo que su frecuencia es cero y el concepto de desfase no existe.
+              </p>
+            </article>
+
+            <!-- 2. Senoidal Pura -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">2. Senoidal Pura</h3>
+                <span class="wave-tag">Referencia φ = 0°</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="10" y1="45" x2="250" y2="45" stroke="#82e3d2" stroke-opacity="0.35" stroke-dasharray="3 3" />
+                <line x1="20" y1="10" x2="20" y2="80" stroke="#82e3d2" stroke-opacity="0.35" />
+                <path d="M 20 45 Q 48 8, 76 45 T 132 45 T 188 45 T 244 45" fill="none" stroke="#30FF00" stroke-width="2.8" />
+              </svg>
+              <div class="eq-pill">v(t) = A · sen(2π f t)</div>
+              <p style="margin:0;font-size:13.5px">
+                Inicia en 0 V cruzando hacia positivo en <em>t = 0</em>. Oscila simétricamente entre <strong>+A</strong> y <strong>−A</strong> cada <strong>T = 1/f</strong> segundos.
+              </p>
+            </article>
+
+            <!-- 3. Senoidal con Desfase -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">3. Senoidal Desfasada (+90°)</h3>
+                <span class="wave-tag">Cosenoidal</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="10" y1="45" x2="250" y2="45" stroke="#82e3d2" stroke-opacity="0.35" stroke-dasharray="3 3" />
+                <line x1="20" y1="10" x2="20" y2="80" stroke="#82e3d2" stroke-opacity="0.35" />
+                <path d="M 20 45 Q 48 8, 76 45 T 132 45 T 188 45 T 244 45" fill="none" stroke="#8faab0" stroke-width="1.4" stroke-dasharray="3 3" />
+                <path d="M 20 17 Q 34 17, 48 45 T 104 45 T 160 45 T 216 45" fill="none" stroke="#82e3d2" stroke-width="2.8" />
+              </svg>
+              <div class="eq-pill">v(t) = A · sen(2π f t + π/2) = A · cos(2π f t)</div>
+              <p style="margin:0;font-size:13.5px">
+                Un adelanto de fase de <strong>+90° (+π/2 rad)</strong> desplaza la onda un cuarto de ciclo a la izquierda, iniciando en su pico máximo <strong>+A</strong>.
+              </p>
+            </article>
+
+            <!-- 4. Senoidal con Nivel DC (Offset) -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">4. Senoidal con Offset DC</h3>
+                <span class="wave-tag">AC + DC</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="10" y1="68" x2="250" y2="68" stroke="#82e3d2" stroke-opacity="0.35" />
+                <line x1="10" y1="36" x2="250" y2="36" stroke="#ffb347" stroke-opacity="0.55" stroke-dasharray="4 3" />
+                <path d="M 20 36 Q 48 10, 76 36 T 132 36 T 188 36 T 244 36" fill="none" stroke="#30FF00" stroke-width="2.6" />
+                <text x="175" y="31" fill="#ffd29d" font-size="9" font-family="sans-serif">Eje VDC</text>
+              </svg>
+              <div class="eq-pill">v(t) = V<sub>DC</sub> + A · sen(2π f t)</div>
+              <p style="margin:0;font-size:13.5px">
+                Superposición de una señal continua y una alterna. La onda oscila entre <strong>V<sub>DC</sub> + A</strong> y <strong>V<sub>DC</sub> − A</strong>. Muy común en etapas amplificadoras.
+              </p>
+            </article>
+
+            <!-- 5. Suma de Armónicos -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">5. Suma de Armónicos (Fourier)</h3>
+                <span class="wave-tag">f + 3f</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="10" y1="45" x2="250" y2="45" stroke="#82e3d2" stroke-opacity="0.35" stroke-dasharray="3 3" />
+                <path d="M 15 45 L 28 20 L 42 28 L 56 20 L 70 45 L 84 70 L 98 62 L 112 70 L 126 45 L 140 20 L 154 28 L 168 20 L 182 45 L 196 70 L 210 62 L 224 70 L 238 45" fill="none" stroke="#d8fff4" stroke-width="2.5" />
+              </svg>
+              <div class="eq-pill">v(t) = A<sub>1</sub>·sen(ωt) + A<sub>3</sub>·sen(3ωt)</div>
+              <p style="margin:0;font-size:13.5px">
+                Al sumar una frecuencia fundamental <em>f</em> con su tercer armónico <em>3f</em>, la onda comienza a achatarse, aproximándose a una onda cuadrada.
+              </p>
+            </article>
+
+            <!-- 6. Senoidal Amortiguada -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">6. Senoidal Amortiguada</h3>
+                <span class="wave-tag amber">Transitorios</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="10" y1="45" x2="250" y2="45" stroke="#82e3d2" stroke-opacity="0.35" stroke-dasharray="3 3" />
+                <path d="M 15 45 Q 25 8, 35 45 T 55 45 T 75 45 Q 85 24, 95 45 T 115 45 Q 125 32, 135 45 T 155 45 Q 165 38, 175 45 T 195 45 T 235 45" fill="none" stroke="#ffd29d" stroke-width="2.5" />
+              </svg>
+              <div class="eq-pill">v(t) = A · e<sup>−αt</sup> · sen(2π f t)</div>
+              <p style="margin:0;font-size:13.5px">
+                Su amplitud decae exponencialmente con el tiempo debido a pérdidas de energía (rozamiento o resistencia en circuitos RLC).
+              </p>
+            </article>
+          </div>
+
+          <!-- FORMAS NATURALES Y ARTIFICIALES DE GENERAR SEÑALES SENOIDALES -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Origen Físico y Tecnológico</span>
+              <h2>
+                Formas Naturales y Artificiales de Generar Señales Senoidales
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Las ondas senoidales surgen espontáneamente en fenómenos físicos periódicos y también se sintetizan mediante ingeniería eléctrica y electrónica.
+              </p>
+            </div>
+
+            <div class="waves-grid">
+              <!-- Formas Naturales -->
+              <div class="math-box space-y-md">
+                <div class="math-label">🌿 Formas Naturales (Fenómenos Físicos)</div>
+                <h3 style="margin:0">Oscilaciones y Movimientos Armónicos en la Naturaleza</h3>
+                <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+                  <li><strong>Movimiento Armónico Simple (MAS):</strong> Un péndulo oscilando con ángulos pequeños o una masa suspendida de un resorte describen una posición senoidal respecto al tiempo.</li>
+                  <li><strong>Vibraciones Acústicas y Sonido Puro:</strong> El golpe sobre un diapasón metálico, una flauta o las vibraciones de cuerdas vocales generan ondas de presión aérea prácticamente senoidales.</li>
+                  <li><strong>Rotación Uniforme y Proyección Circular:</strong> La proyección vertical de un punto que gira a velocidad angular constante ω sobre una circunferencia (como la luz solar incidente o el movimiento de mareas astronómicas).</li>
+                  <li><strong>Ondas Electromagnéticas Naturales:</strong> La radiación térmica y oscilaciones atómicas emiten campos eléctricos y magnéticos que varían sinusoidalmente.</li>
+                </ul>
+              </div>
+
+              <!-- Formas Artificiales -->
+              <div class="math-box space-y-md">
+                <div class="math-label">⚙️ Formas Artificiales (Ingeniería y Electrónica)</div>
+                <h3 style="margin:0">Generadores Electromecánicos y Osciladores Electrónicos</h3>
+                <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+                  <li><strong>Alternadores Electromecánicos (Ley de Faraday):</strong> En centrales hidroeléctricas, eólicas o térmicas, una bobina gira dentro de un campo magnético uniforme, induciendo una tensión alterna senoidal de 50 Hz o 60 Hz.</li>
+                  <li><strong>Osciladores Electrónicos Analógicos (RC y LC):</strong> Circuitos con amplificadores operacionales o transistores y realimentación positiva (como el <em>Oscilador de Puente de Wien</em> para audio, o <em>Colpitts / Hartley</em> para radiofrecuencia).</li>
+                  <li><strong>Osciladores de Cristal de Cuarzo:</strong> Aprovechan el efecto piezoeléctrico del cuarzo para generar frecuencias senoidales ultraestables en relojes y telecomunicaciones.</li>
+                  <li><strong>Generadores de Funciones y Síntesis (DDS):</strong> Equipos de laboratorio que sintetizan ondas senoidales ajustables en frecuencia, amplitud y desfase.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('fundamentals')" class="btn">
+              ← Anterior: Senoidales y Sintetizador
+            </button>
+            <button type="button" onclick="switchSection('waveforms')" class="btn primary">
+              Siguiente: Otras Formas de Onda y Aplicaciones →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 03: OTRAS FORMAS DE ONDA (CUADRADA, DIENTE DE SIERRA, RAMPA) Y APLICACIONES
+        ======================================================================== -->
+        <section id="section-waveforms" class="section-view hidden space-y-lg">
+          <!-- GRAFICADOR INTERACTIVO MULTI-ONDA -->
+          <div class="space-y-md">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Señales Periódicas No Senoidales</span>
+                <h2>
+                  Ondas Cuadrada, Diente de Sierra y Rampa
+                </h2>
+                <p>
+                  Los conceptos de <strong>Amplitud (A)</strong>, <strong>Frecuencia (f = 1/T)</strong> y <strong>Desfase (φ)</strong> son universales para <em>toda</em> señal periódica continua, no solo para las senoidales.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="selectOtherWave('square')" id="btn-wave-square" class="btn small active">⬛ Onda Cuadrada</button>
+                <button type="button" onclick="selectOtherWave('sawtooth')" id="btn-wave-sawtooth" class="btn small">📐 Diente de Sierra</button>
+                <button type="button" onclick="selectOtherWave('ramp')" id="btn-wave-ramp" class="btn small">📈 Onda Rampa (Ascendente)</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Pantalla de Osciloscopio Multi-Onda -->
+              <div class="scope-screen-card">
+                <div class="osd-bar">
+                  <div class="osd-group">
+                    <span class="osd-ch1" id="other-osd-type">CH1: CUADRADA</span>
+                    <span id="other-osd-freq">f = 500 Hz (T = 2.00 ms)</span>
+                  </div>
+                  <div class="osd-group">
+                    <span class="osd-trig" id="other-osd-params">A = 4.0 V | Vpp = 8.0 V | φ = 0°</span>
+                  </div>
+                </div>
+
+                <div class="canvas-wrap signals-canvas-wrap">
+                  <canvas id="other-wave-canvas"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span id="other-scale-info">Escala Auto: 2.0 V/div | 1.00 ms/div</span>
+                  <span style="color:#ffd29d">Trazo punteado: Referencia con φ = 0°</span>
+                </div>
+              </div>
+
+              <!-- Controles y Explicación de la Forma Seleccionada -->
+              <div class="card">
+                <span class="anatomy-tag" id="other-wave-tag">ONDA CUADRADA (SQUARE WAVE)</span>
+                <h3 id="other-wave-title">Conmutación periódica entre +A y −A</h3>
+                <p id="other-wave-desc" style="font-size:13.5px;margin:0 0 14px">
+                  Alterna de forma abrupta entre un nivel alto (+A) y un nivel bajo (−A) cada medio período (T/2). Su amplitud define los niveles pico, su frecuencia indica cuántos ciclos completos ocurren por segundo y su desfase adelanta o retrasa los flancos de subida y bajada.
+                </p>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Frecuencia (f)</span>
+                    <span class="slider-val" id="val-other-freq">500 Hz</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-other-freq"
+                    min="50"
+                    max="5000"
+                    step="50"
+                    value="500"
+                    oninput="updateOtherWaveLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Amplitud Pico (A)</span>
+                    <span class="slider-val" id="val-other-amp">4.0 V</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-other-amp"
+                    min="0.5"
+                    max="12"
+                    step="0.5"
+                    value="4.0"
+                    oninput="updateOtherWaveLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Desfase (φ)</span>
+                    <span class="slider-val orange" id="val-other-phase">0°</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-other-phase"
+                    min="-180"
+                    max="180"
+                    step="10"
+                    value="0"
+                    oninput="updateOtherWaveLab()"
+                    class="lab-slider amber-slider"
+                  />
+                </div>
+
+                <div class="callout" id="other-wave-callout">
+                  <strong>Propiedad espectral:</strong> Según Fourier, una onda cuadrada simétrica equivale a sumar una senoidal fundamental más todos sus armónicos impares (3f, 5f, 7f...).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- APLICACIONES EN ELECTRÓNICA E INDUSTRIA -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Ingeniería Aplicada</span>
+              <h2>
+                Aplicaciones de las Señales en Electrónica e Industria
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Comprender amplitud, frecuencia y desfase permite diseñar, controlar y diagnosticar sistemas reales.
+              </p>
+            </div>
+
+            <div class="math-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+              <div class="math-box">
+                <div class="math-label">⚡ Energía Eléctrica y Motores Industriales</div>
+                <div class="math-formula">Redes Trifásicas (120° de desfase) y VFD</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  La distribución eléctrica industrial usa tres ondas senoidales desfasadas <strong>120°</strong> entre sí para generar campos magnéticos rotativos. Los <strong>Variadores de Frecuencia (VFD)</strong> alteran <em>f</em> y <em>A</em> para regular la velocidad y torque de motores industriales.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">📻 Telecomunicaciones y Radiofrecuencia</div>
+                <div class="math-formula">Modulación AM, FM y PM</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Para transmitir voz o datos a larga distancia se utiliza una onda senoidal portadora de alta frecuencia, modificando su <strong>Amplitud (AM)</strong>, su <strong>Frecuencia (FM)</strong> o su <strong>Desfase (PM)</strong> según la información a enviar.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">🎛️ Electrónica de Potencia y Control PWM</div>
+                <div class="math-formula">Comparación Rampa / Diente de Sierra</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  En fuentes conmutadas, inversores solares y controladores de servomotores, una señal <strong>diente de sierra o rampa</strong> se compara con un nivel DC para generar pulsos cuadrados (PWM) que regulan eficientemente la potencia entregada.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">🔬 Instrumentación, Sensores y Barrido</div>
+                <div class="math-formula">Barrido Horizontal y Sensores LVDT</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Los osciloscopios analógicos emplean una <strong>onda rampa / diente de sierra</strong> para desplazar el haz de electrones linealmente de izquierda a derecha. En industria, sensores de posición (LVDT) miden desplazamiento mediante el <strong>desfase</strong> y amplitud de una señal senoidal.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Enlace contextual al osciloscopio -->
+          <div class="banner-osc">
+            <div>
+              <h3>Práctica Recomendada: Visualización en el Osciloscopio</h3>
+              <p>
+                ¿Quieres ver cómo se miden el período, la amplitud pico a pico y el desfase entre dos canales en un osciloscopio? Abre la guía interactiva dedicada.
+              </p>
+            </div>
+            <a href="lab_interact_osc_1.html" class="btn primary">
+              Abrir lab_interact_osc_1.html →
+            </a>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('equations')" class="btn">
+              ← Anterior: Ecuaciones y Generación
+            </button>
+            <button type="button" onclick="switchSection('exercises')" class="btn primary">
+              Siguiente: Ejercicios Prácticos →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 04: EJERCICIOS PRÁCTICOS SOBRE PARÁMETROS DE SEÑALES
+        ======================================================================== -->
+        <section id="section-exercises" class="section-view hidden space-y-md">
+          <div class="quiz-topbar">
+            <div>
+              <span class="num">Evaluación de Comprensión</span>
+              <h2>
+                Ejercicios Prácticos sobre Señales y Parámetros
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Pon a prueba tus conocimientos sobre ondas senoidales, señales DC, cuadrada, diente de sierra, rampa y sus parámetros (amplitud, frecuencia, período y desfase).
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="score-pill" id="desktop-score-badge">
+                Puntuación: 0 / 8
+              </div>
+              <button type="button" onclick="resetQuiz()" class="btn small">
+                Reiniciar Ejercicios
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="quiz-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('waveforms')" class="btn">
+              ← Anterior: Otras Formas y Aplicaciones
+            </button>
+            <a href="lab_interact_osc_1.html" class="btn">
+              Continuar al Laboratorio de Osciloscopio →
+            </a>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =======================================================================
+           BOTÓN INFERIOR PARA VOLVER A INDEX.HTML
+      ======================================================================== -->
+      <div class="back-home-bar">
+        <p>
+          ¿Deseas explorar otro módulo de <strong>Aprendizaje electrónico interactivo</strong>?
+        </p>
+        <a href="../index.html" class="btn dark">
+          <span>←</span>
+          <span>Volver a la Página Principal (index.html)</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio"></aside>
+    <script src="../js/side-menu.js"></script>
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    // =========================================================================
+    // 0. GESTIÓN DE TEMA CLARO / OSCURO
+    // =========================================================================
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+
+      if (nextTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      try {
+        localStorage.setItem('site-theme', nextTheme);
+      } catch (e) {}
+
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    // Control del panel lateral derecho en móvil
+    function toggleSidebar() {
+      const sidebar = document.getElementById('side-panel');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebar) sidebar.classList.toggle('open');
+      if (backdrop) backdrop.classList.toggle('open');
+    }
+
+    // =========================================================================
+    // 1. NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchSection(sectionId) {
+      const sections = ['fundamentals', 'equations', 'waveforms', 'exercises'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      if (sectionId === 'fundamentals') {
+        requestAnimationFrame(() => updateSineLab());
+      }
+      if (sectionId === 'waveforms') {
+        requestAnimationFrame(() => updateOtherWaveLab());
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 2. UTILIDAD DE AUTOESCALA LIMPIA PARA EJES
+    // =========================================================================
+    function getNiceStep(rawStep) {
+      if (rawStep <= 0) return 1;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / mag;
+      let factor = 10;
+      if (norm <= 1) factor = 1;
+      else if (norm <= 2) factor = 2;
+      else if (norm <= 5) factor = 5;
+      return factor * mag;
+    }
+
+    function formatTimeLabel(seconds) {
+      if (seconds === 0) return '0';
+      if (seconds < 1e-3) return `${(seconds * 1e6).toFixed(0)}µs`;
+      if (seconds < 1) return `${(seconds * 1e3).toFixed(2)}ms`;
+      return `${seconds.toFixed(2)}s`;
+    }
+
+    // =========================================================================
+    // 3. SINTETIZADOR DE AUDIO (WEB AUDIO API) PARA SEÑAL SENOIDAL
+    // =========================================================================
+    let audioCtx = null;
+    let oscillatorNode = null;
+    let gainNode = null;
+    let isAudioActive = false;
+
+    function toggleSineAudio() {
+      const btn = document.getElementById('btn-audio-toggle');
+      const icon = document.getElementById('audio-icon');
+      const text = document.getElementById('audio-btn-text');
+
+      if (!isAudioActive) {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          oscillatorNode = audioCtx.createOscillator();
+          gainNode = audioCtx.createGain();
+
+          oscillatorNode.type = 'sine';
+          const freq = parseFloat(document.getElementById('ctrl-sine-freq').value);
+          const amp = parseFloat(document.getElementById('ctrl-sine-amp').value);
+
+          oscillatorNode.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          // Escala segura de volumen (máximo 0.22 para proteger los parlantes y el oído)
+          const safeGain = (amp / 10) * 0.22;
+          gainNode.gain.setValueAtTime(safeGain, audioCtx.currentTime);
+
+          oscillatorNode.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          oscillatorNode.start();
+
+          isAudioActive = true;
+          btn.classList.remove('audio-muted');
+          btn.classList.add('audio-on');
+          icon.textContent = '🔊';
+          text.textContent = 'Sonando (Silenciar)';
+        } catch (err) {
+          console.error('No se pudo iniciar el audio:', err);
+        }
+      } else {
+        stopSineAudio();
+      }
+    }
+
+    function stopSineAudio() {
+      const btn = document.getElementById('btn-audio-toggle');
+      const icon = document.getElementById('audio-icon');
+      const text = document.getElementById('audio-btn-text');
+
+      if (oscillatorNode) {
+        try {
+          oscillatorNode.stop();
+          oscillatorNode.disconnect();
+        } catch (e) {}
+        oscillatorNode = null;
+      }
+      if (gainNode) {
+        try {
+          gainNode.disconnect();
+        } catch (e) {}
+        gainNode = null;
+      }
+
+      isAudioActive = false;
+      btn.classList.remove('audio-on');
+      btn.classList.add('audio-muted');
+      icon.textContent = '🔇';
+      text.textContent = 'Audio Silenciado (Activar)';
+    }
+
+    function updateAudioParameters(freq, amp) {
+      if (isAudioActive && audioCtx && oscillatorNode && gainNode) {
+        oscillatorNode.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.02);
+        const safeGain = (amp / 10) * 0.22;
+        gainNode.gain.setTargetAtTime(safeGain, audioCtx.currentTime, 0.02);
+      }
+    }
+
+    // =========================================================================
+    // 4. GRAFICADOR INTERACTIVO DE SEÑAL SENOIDAL (CON AUTOESCALA X E Y)
+    // =========================================================================
+    function setSinePreset(freq, amp, phase, dc) {
+      document.getElementById('ctrl-sine-freq').value = freq;
+      document.getElementById('ctrl-sine-amp').value = amp;
+      document.getElementById('ctrl-sine-phase').value = phase;
+      document.getElementById('ctrl-sine-dc').value = dc;
+      updateSineLab();
+    }
+
+    function updateSineLab() {
+      const freq = parseFloat(document.getElementById('ctrl-sine-freq').value);
+      const amp = parseFloat(document.getElementById('ctrl-sine-amp').value);
+      const phaseDeg = parseFloat(document.getElementById('ctrl-sine-phase').value);
+      const dcOffset = parseFloat(document.getElementById('ctrl-sine-dc').value);
+
+      const phaseRad = (phaseDeg * Math.PI) / 180;
+      const period = 1 / freq;
+
+      // Actualizar etiquetas de controles
+      document.getElementById('val-sine-freq').textContent = `${freq} Hz`;
+      document.getElementById('val-sine-amp').textContent = `${amp.toFixed(1)} V`;
+      document.getElementById('val-sine-phase').textContent = `${phaseDeg > 0 ? '+' : ''}${phaseDeg}° (${phaseRad.toFixed(2)} rad)`;
+      document.getElementById('val-sine-dc').textContent = `${dcOffset > 0 ? '+' : ''}${dcOffset.toFixed(1)} V`;
+
+      // Actualizar audio en vivo si está activo
+      updateAudioParameters(freq, amp);
+
+      // OSD y ecuación en vivo
+      const dcNoteEl = document.getElementById('sine-dc-note');
+      if (amp === 0) {
+        document.getElementById('sine-osd-freq').textContent = `Señal DC Pura (f = 0 Hz • Sin ciclos)`;
+        document.getElementById('sine-osd-amp').textContent = `VDC = ${dcOffset.toFixed(1)} V | Sin desfase aplicable`;
+        document.getElementById('sine-live-eq').textContent = `v(t) = ${dcOffset.toFixed(1)} V (Constante en el tiempo)`;
+        dcNoteEl.innerHTML = `<strong style="color:var(--orange)">Modo DC Activo:</strong> Al tener Amplitud = 0 V, la señal es constante. Mueve el deslizador de Frecuencia o Desfase: notarás que la línea horizontal no cambia porque una señal DC no tiene frecuencia ni desfase.`;
+      } else {
+        const periodStr = period < 1e-3 ? `${(period * 1e6).toFixed(0)} µs` : `${(period * 1e3).toFixed(2)} ms`;
+        document.getElementById('sine-osd-freq').textContent = `f = ${freq} Hz (T = ${periodStr})`;
+        document.getElementById('sine-osd-amp').textContent = `Vp = ${amp.toFixed(1)} V | Vpp = ${(amp * 2).toFixed(1)} V | φ = ${phaseDeg}°`;
+
+        const dcPrefix = dcOffset !== 0 ? `${dcOffset.toFixed(1)} ${dcOffset > 0 ? '+' : ''} ` : '';
+        const phaseStr = phaseDeg !== 0 ? ` ${phaseDeg > 0 ? '+' : '−'} ${Math.abs(phaseDeg)}°` : '';
+        document.getElementById('sine-live-eq').textContent = `v(t) = ${dcPrefix}${amp.toFixed(1)} · sen(2π · ${freq} · t${phaseStr}) V`;
+        dcNoteEl.textContent = `Período T = ${periodStr} | Valor eficaz VRMS = ${(amp / Math.SQRT2).toFixed(2)} V (componente AC).`;
+      }
+
+      drawSineCanvas(freq, amp, phaseRad, dcOffset);
+    }
+
+    function drawSineCanvas(freq, amp, phaseRad, dcOffset) {
+      const canvas = document.getElementById('sine-canvas');
+      if (!canvas) return;
+      const container = canvas.parentElement;
+      const rect = container ? container.getBoundingClientRect() : canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 56, padR = 20, padT = 20, padB = 32;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // AUTOESCALA EN Y: abarca con holgura (|dcOffset| + amp)
+      const peakExtent = Math.max(1.0, (Math.abs(dcOffset) + amp) * 1.2);
+      const yDivStep = getNiceStep(peakExtent / 4);
+      const yMax = yDivStep * 4;
+
+      // AUTOESCALA EN X: muestra siempre ~3.5 ciclos completos para cualquier frecuencia
+      const period = 1 / freq;
+      const targetTimeWindow = period * 3.5;
+      const xDivStep = getNiceStep(targetTimeWindow / 8);
+      const tMax = xDivStep * 8;
+
+      document.getElementById('sine-scale-info').textContent =
+        `Escala Auto: ${yDivStep.toFixed(yDivStep < 1 ? 2 : 1)} V/div | ${formatTimeLabel(xDivStep)}/div`;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula vertical (8 divisiones de tiempo)
+      ctx.font = '11px "DM Sans", sans-serif';
+      for (let i = 0; i <= 8; i++) {
+        const x = padL + (i / 8) * plotW;
+        ctx.strokeStyle = i === 0 ? 'rgba(216, 255, 244, 0.5)' : 'rgba(130, 227, 210, 0.15)';
+        ctx.lineWidth = i === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.textAlign = 'center';
+        ctx.fillText(formatTimeLabel(i * xDivStep), x, h - 10);
+      }
+
+      // Cuadrícula horizontal (8 divisiones de voltaje: -4 a +4 div)
+      const midY = padT + plotH / 2;
+      for (let j = -4; j <= 4; j++) {
+        const y = midY - (j / 4) * (plotH / 2);
+        ctx.strokeStyle = j === 0 ? 'rgba(216, 255, 244, 0.55)' : 'rgba(130, 227, 210, 0.15)';
+        ctx.lineWidth = j === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        const voltVal = j * yDivStep;
+        ctx.fillStyle = j === 0 ? '#d8fff4' : '#8faab0';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${voltVal > 0 ? '+' : ''}${voltVal.toFixed(yDivStep < 1 ? 1 : 0)}V`, padL - 8, y + 4);
+      }
+
+      ctx.textAlign = 'left';
+
+      // Onda de referencia con desfase = 0° (si hay desfase y amplitud > 0)
+      if (amp > 0 && Math.abs(phaseRad) > 0.01) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 210, 157, 0.45)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 2) {
+          const t = (px / plotW) * tMax;
+          const vRef = dcOffset + amp * Math.sin(2 * Math.PI * freq * t);
+          const y = midY - (vRef / yMax) * (plotH / 2);
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Señal Principal
+      ctx.strokeStyle = '#30FF00';
+      ctx.lineWidth = 3;
+      ctx.shadowColor = 'rgba(48, 255, 0, 0.45)';
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 1.5) {
+        const t = (px / plotW) * tMax;
+        const v = dcOffset + amp * Math.sin(2 * Math.PI * freq * t + phaseRad);
+        const y = midY - (v / yMax) * (plotH / 2);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // =========================================================================
+    // 5. GRAFICADOR INTERACTIVO MULTI-ONDA (CUADRADA, DIENTE DE SIERRA, RAMPA)
+    // =========================================================================
+    let currentOtherWave = 'square';
+
+    const otherWaveMeta = {
+      square: {
+        osd: 'CH1: CUADRADA',
+        tag: 'ONDA CUADRADA (SQUARE WAVE)',
+        title: 'Conmutación periódica entre +A y −A',
+        desc: 'Alterna entre un nivel máximo (+A) y un nivel mínimo (−A) con un ciclo de trabajo del 50%. Su amplitud fija los niveles de tensión, su frecuencia determina la rapidez de conmutación y su desfase adelanta o retrasa los flancos.',
+        callout: '<strong>Aplicación clave:</strong> Señales de reloj (clock), modulación por ancho de pulso (PWM) y pruebas de respuesta transitoria en amplificadores.'
+      },
+      sawtooth: {
+        osd: 'CH1: DIENTE DE SIERRA',
+        tag: 'ONDA DIENTE DE SIERRA (SAWTOOTH WAVE)',
+        title: 'Subida lineal seguida de caída vertical instantánea',
+        desc: 'Crece linealmente desde −A hasta +A durante todo el período T y cae bruscamente a −A al iniciar el siguiente ciclo. Posee amplitud pico A, frecuencia f = 1/T y desfase φ.',
+        callout: '<strong>Aplicación clave:</strong> Generación de barrido horizontal en osciloscopios analógicos y portadoras en convertidores PWM.'
+      },
+      ramp: {
+        osd: 'CH1: ONDA RAMPA',
+        tag: 'ONDA RAMPA PERIÓDICA (PERIODIC RAMP)',
+        title: 'Variación lineal continua desde 0 V hasta +A',
+        desc: 'A diferencia del diente de sierra bipolar, la rampa unipolar parte desde 0 V y asciende linealmente hasta alcanzar su amplitud máxima +A al completarse el período T, reiniciando en 0 V.',
+        callout: '<strong>Aplicación clave:</strong> Arranque suave de motores industriales, temporizadores analógicos y convertidores analógico-digitales (ADC de rampa).'
+      }
+    };
+
+    function selectOtherWave(type) {
+      currentOtherWave = type;
+      ['square', 'sawtooth', 'ramp'].forEach(t => {
+        const btn = document.getElementById('btn-wave-' + t);
+        if (btn) btn.classList.toggle('active', t === type);
+      });
+
+      const info = otherWaveMeta[type];
+      document.getElementById('other-osd-type').textContent = info.osd;
+      document.getElementById('other-wave-tag').textContent = info.tag;
+      document.getElementById('other-wave-title').textContent = info.title;
+      document.getElementById('other-wave-desc').textContent = info.desc;
+      document.getElementById('other-wave-callout').innerHTML = info.callout;
+
+      updateOtherWaveLab();
+    }
+
+    function evaluateOtherWave(type, phaseCycles, amp) {
+      const u = ((phaseCycles % 1) + 1) % 1;
+      if (type === 'square') {
+        return u < 0.5 ? amp : -amp;
+      } else if (type === 'sawtooth') {
+        return amp * (2 * u - 1);
+      } else {
+        return amp * u;
+      }
+    }
+
+    function updateOtherWaveLab() {
+      const freq = parseFloat(document.getElementById('ctrl-other-freq').value);
+      const amp = parseFloat(document.getElementById('ctrl-other-amp').value);
+      const phaseDeg = parseFloat(document.getElementById('ctrl-other-phase').value);
+
+      const period = 1 / freq;
+      const periodStr = period < 1e-3 ? `${(period * 1e6).toFixed(0)} µs` : `${(period * 1e3).toFixed(2)} ms`;
+      const vpp = currentOtherWave === 'ramp' ? amp : amp * 2;
+
+      document.getElementById('val-other-freq').textContent = `${freq} Hz`;
+      document.getElementById('val-other-amp').textContent = `${amp.toFixed(1)} V`;
+      document.getElementById('val-other-phase').textContent = `${phaseDeg > 0 ? '+' : ''}${phaseDeg}°`;
+
+      document.getElementById('other-osd-freq').textContent = `f = ${freq} Hz (T = ${periodStr})`;
+      document.getElementById('other-osd-params').textContent = `A = ${amp.toFixed(1)} V | Vpp = ${vpp.toFixed(1)} V | φ = ${phaseDeg}°`;
+
+      drawOtherWaveCanvas(freq, amp, phaseDeg);
+    }
+
+    function drawOtherWaveCanvas(freq, amp, phaseDeg) {
+      const canvas = document.getElementById('other-wave-canvas');
+      if (!canvas) return;
+      const container = canvas.parentElement;
+      const rect = container ? container.getBoundingClientRect() : canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 56, padR = 20, padT = 20, padB = 32;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Autoescala Y
+      const yDivStep = getNiceStep((amp * 1.2) / 4);
+      const yMax = yDivStep * 4;
+
+      // Autoescala X (3.5 ciclos)
+      const period = 1 / freq;
+      const xDivStep = getNiceStep((period * 3.5) / 8);
+      const tMax = xDivStep * 8;
+
+      document.getElementById('other-scale-info').textContent =
+        `Escala Auto: ${yDivStep.toFixed(yDivStep < 1 ? 2 : 1)} V/div | ${formatTimeLabel(xDivStep)}/div`;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula X
+      ctx.font = '11px "DM Sans", sans-serif';
+      for (let i = 0; i <= 8; i++) {
+        const x = padL + (i / 8) * plotW;
+        ctx.strokeStyle = i === 0 ? 'rgba(216, 255, 244, 0.5)' : 'rgba(130, 227, 210, 0.15)';
+        ctx.lineWidth = i === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.textAlign = 'center';
+        ctx.fillText(formatTimeLabel(i * xDivStep), x, h - 10);
+      }
+
+      // Cuadrícula Y
+      const midY = padT + plotH / 2;
+      for (let j = -4; j <= 4; j++) {
+        const y = midY - (j / 4) * (plotH / 2);
+        ctx.strokeStyle = j === 0 ? 'rgba(216, 255, 244, 0.55)' : 'rgba(130, 227, 210, 0.15)';
+        ctx.lineWidth = j === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        const voltVal = j * yDivStep;
+        ctx.fillStyle = j === 0 ? '#d8fff4' : '#8faab0';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${voltVal > 0 ? '+' : ''}${voltVal.toFixed(yDivStep < 1 ? 1 : 0)}V`, padL - 8, y + 4);
+      }
+      ctx.textAlign = 'left';
+
+      const phaseCyclesOffset = phaseDeg / 360;
+
+      // Trazo de referencia punteado (sin desfase)
+      if (Math.abs(phaseDeg) > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 210, 157, 0.45)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 1) {
+          const t = (px / plotW) * tMax;
+          const vRef = evaluateOtherWave(currentOtherWave, freq * t, amp);
+          const y = midY - (vRef / yMax) * (plotH / 2);
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Trazo principal
+      ctx.strokeStyle = '#30FF00';
+      ctx.lineWidth = 2.8;
+      ctx.shadowColor = 'rgba(48, 255, 0, 0.45)';
+      ctx.shadowBlur = 7;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 1) {
+        const t = (px / plotW) * tMax;
+        const v = evaluateOtherWave(currentOtherWave, freq * t + phaseCyclesOffset, amp);
+        const y = midY - (v / yMax) * (plotH / 2);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    // =========================================================================
+    // 6. EJERCICIOS PRÁCTICOS INTERACTIVOS (8 PREGUNTAS)
+    // =========================================================================
+    const quizQuestions = [
+      {
+        q: '1. ¿Por qué las señales senoidales se utilizan como base fundamental para analizar cualquier señal periódica en electrónica?',
+        options: [
+          'Porque según el Análisis de Fourier toda señal periódica compleja se descompone en suma de senoidales, y mantienen su forma en sistemas lineales',
+          'Porque son las únicas señales que pueden viajar por cables de cobre',
+          'Porque tienen frecuencia igual a cero y no requieren energía para generarse'
+        ],
+        answer: 0,
+        explanation: 'El Teorema de Fourier demuestra que cualquier onda periódica (cuadrada, diente de sierra, etc.) es la suma de senoidales armónicas.'
+      },
+      {
+        q: '2. ¿Por qué una señal DC (Corriente Continua) pura NO posee frecuencia ni desfase?',
+        options: [
+          'Porque su amplitud cambia demasiado rápido para medirla',
+          'Porque su valor es constante en el tiempo: no repite ciclos (f = 0 Hz) y desplazar una línea recta horizontal no produce ningún cambio',
+          'Porque solo existe en circuitos digitales discretos'
+        ],
+        answer: 1,
+        explanation: 'Al no existir oscilación ni repetición de ciclos, el período tiende a infinito y f = 1/T = 0 Hz. Cualquier desplazamiento temporal deja la recta idéntica.'
+      },
+      {
+        q: '3. Dada la señal senoidal v(t) = 6 · sen(2π · 500 · t + 45°) V, ¿cuáles son su amplitud pico (Vp), frecuencia (f) y desfase (φ)?',
+        options: [
+          'Vp = 12 V, f = 500 Hz, φ = 0°',
+          'Vp = 6 V, f = 500 Hz, φ = +45°',
+          'Vp = 6 V, f = 2π Hz, φ = −45°'
+        ],
+        answer: 1,
+        explanation: 'Comparando con v(t) = A·sen(2πft + φ): la amplitud A es 6 V, la frecuencia f es 500 Hz y el desfase φ es +45°.'
+      },
+      {
+        q: '4. Si una onda cuadrada periódica tiene un período T = 2 ms y oscila entre +5 V y −5 V, ¿cuál es su frecuencia y su voltaje pico a pico (Vpp)?',
+        options: [
+          'f = 500 Hz y Vpp = 10 V',
+          'f = 200 Hz y Vpp = 5 V',
+          'f = 2000 Hz y Vpp = 10 V'
+        ],
+        answer: 0,
+        explanation: 'f = 1 / T = 1 / 0.002 s = 500 Hz. El voltaje pico a pico es Vpp = (+5 V) − (−5 V) = 10 V.'
+      },
+      {
+        q: '5. ¿Aplican los conceptos de amplitud, frecuencia y desfase a una onda diente de sierra o a una onda rampa?',
+        options: [
+          'No, esos parámetros son exclusivos de las ondas senoidales',
+          'Solo aplica la amplitud, pero nunca la frecuencia ni el desfase',
+          'Sí, toda señal periódica continua posee amplitud, frecuencia (f = 1/T) y puede adelantarse o retrasarse en fase (φ)'
+        ],
+        answer: 2,
+        explanation: 'Cualquier forma de onda periódica tiene un valor pico (amplitud), una tasa de repetición (frecuencia) y una posición relativa en el tiempo (desfase).'
+      },
+      {
+        q: '6. Si una señal senoidal tiene una amplitud pico Vp = 10 V, ¿cuál es su valor eficaz aproximado (VRMS)?',
+        options: [
+          '20.0 V',
+          '7.07 V',
+          '5.00 V'
+        ],
+        answer: 1,
+        explanation: 'Para una onda senoidal pura, VRMS = Vp / √2 = 10 V / 1.4142 ≈ 7.07 V.'
+      },
+      {
+        q: '7. ¿Qué forma de onda se caracteriza por crecer linealmente desde un valor mínimo hasta su pico y luego caer abruptamente para iniciar el siguiente ciclo?',
+        options: [
+          'Onda Diente de Sierra (Sawtooth)',
+          'Señal DC constante',
+          'Onda Senoidal amortiguada'
+        ],
+        answer: 0,
+        explanation: 'La onda diente de sierra sube (o baja) en rampa lineal durante todo el período y se reinicia de forma abrupta.'
+      },
+      {
+        q: '8. En un sistema eléctrico trifásico industrial, ¿cuál es el desfase característico entre cada una de las tres ondas senoidales?',
+        options: [
+          '0° (todas en fase)',
+          '90°',
+          '120°'
+        ],
+        answer: 2,
+        explanation: 'Las tres fases están separadas 360° / 3 = 120° entre sí para entregar potencia constante y generar campos giratorios en motores.'
+      }
+    ];
+
+    const userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((item, qIdx) => {
+        const answered = userAnswers[qIdx] !== null;
+        return `
+          <div class="quiz-item-card">
+            <p class="quiz-q-title">${item.q}</p>
+            <div class="quiz-options">
+              ${item.options.map((opt, oIdx) => {
+                let btnClass = 'quiz-opt-btn';
+                if (answered) {
+                  if (oIdx === item.answer) btnClass += ' correct';
+                  else if (oIdx === userAnswers[qIdx]) btnClass += ' wrong';
+                  else btnClass += ' dimmed';
+                }
+                return `<button type="button" onclick="answerQuiz(${qIdx}, ${oIdx})" class="${btnClass}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `<div class="quiz-feedback"><strong>Explicación:</strong> ${item.explanation}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${quizQuestions.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers.fill(null);
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 7. INICIALIZACIÓN Y REDIMENSIONAMIENTO ADAPTATIVO DE CANVAS
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      updateSineLab();
+      updateOtherWaveLab();
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const canvasResizeObserver = new ResizeObserver(() => {
+        updateSineLab();
+        updateOtherWaveLab();
+      });
+      const sineWrap = document.getElementById('sine-canvas')?.parentElement;
+      const otherWrap = document.getElementById('other-wave-canvas')?.parentElement;
+      if (sineWrap) canvasResizeObserver.observe(sineWrap);
+      if (otherWrap) canvasResizeObserver.observe(otherWrap);
+    }
+
+    updateSineLab();
+    updateOtherWaveLab();
+    renderQuiz();
+  </script>
+</body>
+</html>

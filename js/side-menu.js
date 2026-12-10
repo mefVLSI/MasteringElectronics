@@ -54,16 +54,28 @@
             path: "dea/wip.html"
           }
         ]
+      },
+      {
+        id: "grupo-dsd",
+        title: "Procesamiento digital de señales",
+        items: [
+          {
+            num: "3.1",
+            title: "Señales: conceptos, parámetros e importancia",
+            path: "dsd/signals_base.html"
+          }
+        ]
       }
     ]
   };
 
   // 2. DETECTAR RUTA RELATIVA Y PÁGINA ACTUAL
   const currentPathname = window.location.pathname.replace(/\\/g, "/");
-  // Si estamos dentro de una subcarpeta (ej. /electronics_basic/ o /dea/), subimos un nivel con "../"
+  // Si estamos dentro de una subcarpeta (ej. /electronics_basic/, /dea/ o /dsd/), subimos un nivel con "../"
   const isSubfolder =
     currentPathname.includes("/electronics_basic/") ||
-    currentPathname.includes("/dea/");
+    currentPathname.includes("/dea/") ||
+    currentPathname.includes("/dsd/");
   const prefix = isSubfolder ? "../" : "";
 
   function isCurrentPage(itemPath) {

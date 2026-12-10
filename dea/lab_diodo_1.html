@@ -834,136 +834,9 @@
     </main>
 
     <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
-    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio">
-      <div class="side-panel-inner">
-        <!-- Encabezado móvil -->
-        <div class="side-mobile-head">
-          <span>Navegación</span>
-          <button type="button" onclick="toggleSidebar()" aria-label="Cerrar navegación" style="background:none;border:0;font-size:18px;color:var(--heading-color)">✕</button>
-        </div>
-
-          <nav class="side-page-list">
-            <a href="../index.html" class="side-page-link">
-              <span class="side-num">H</span>
-              <div class="side-page-text">
-                <p class="side-page-title">Página de inicio</p>
-              </div>
-              <span class="side-arrow">↗</span>
-            </a>
-          </nav>
-
-        <!-- Bloque 1: Páginas del sitio -->
-        <div class="side-group">
-          <span class="side-group-title">Conocimientos electrónicos básicos</span>
-
-          <nav class="side-page-list">
-            <a href="../electronics_basic/lab_multi_1.html" class="side-page-link">
-              <span class="side-num">1.1</span>
-              <div class="side-page-text">
-                <p class="side-page-title">El multímetro - Medición de señales</p>
-              </div>
-              <span class="side-arrow">↗</span>
-            </a>
-
-            <a href="../electronics_basic/lab_interact_osc_1.html" class="side-page-link">
-              <span class="side-num">1.2</span>
-              <div class="side-page-text">
-                <p class="side-page-title">El osciloscopio - Visualizar señales</p>
-              </div>
-              <span class="side-arrow">↗</span>
-            </a>
-
-            <a href="../electronics_basic/lab_resist_1.html" class="side-page-link">
-              <span class="side-num">1.3</span>
-              <div class="side-page-text">
-                <p class="side-page-title">Resistencias y código de colores</p>
-              </div>
-              <span class="side-arrow">↗</span>
-            </a>
-
-            <a href="../electronics_basic/lab_cap_1.html" class="side-page-link">
-              <span class="side-num">1.4</span>
-              <div class="side-page-text">
-                <p class="side-page-title">Capacitores, carga RC y reactancia</p>
-              </div>
-              <span class="side-arrow">↗</span>
-            </a>
-
-            <a href="../electronics_basic/lab_bob_1.html" class="side-page-link">
-              <span class="side-num">1.5</span>
-              <div class="side-page-text">
-                <p class="side-page-title">Bobinas, inductancia RL y reactancia</p>
-              </div>
-              <span class="side-arrow">↗</span>
-            </a>
-
-          </nav>
-        </div>
-<!-- Bloque 2: Páginas DEA -->
-        <div class="side-group">
-          <div class="side-group-head">
-            <span class="side-group-title">Diseño Electrónico Analógico</span>
-          </div>
-
-          <nav class="side-page-list">
-            <a href="../dea/lab_diodo_1.html" class="side-page-link current" aria-current="page">
-              <span class="side-num">2.1</span>
-              <div class="side-page-text">
-                <p class="side-page-title">El diodo, la válvula unidireccional de la electricidad</p>
-              </div>
-              <span class="side-arrow">●</span>
-            </a>
-
-            <a href="..electronics_basic/lab_bob_1.html" class="side-page-link">
-              <span class="side-num">2.2</span>
-              <div class="side-page-text">
-                <p class="side-page-title">WIP</p>
-              </div>
-              <span class="side-arrow">↗</span>
-            </a>
-          </nav>
-        </div>
-
-        <!-- Bloque 3: Secciones en index.html -->
-        <div class="side-group">
-          <div class="side-group-head">
-            <span class="side-group-title">Secciones</span>
-          </div>
-
-          <nav class="side-sec-list">
-            <a href="../index.html" class="side-sec-link">
-              <span class="side-dot"></span>
-              <span>Conocimientos electrónicos básicos</span>
-            </a>
-            <a href="../index.html#sec-analogica" class="side-sec-link">
-              <span class="side-dot"></span>
-              <span>Diseño electrónico analógico</span>
-            </a>
-            <a href="../index.html#sec-digital" class="side-sec-link">
-              <span class="side-dot"></span>
-              <span>Diseño electrónico digital</span>
-            </a>
-            <a href="../index.html#sec-potencia" class="side-sec-link">
-              <span class="side-dot amber"></span>
-              <span>Electrónica de potencia</span>
-            </a>
-            <a href="../index.html#sec-dsp" class="side-sec-link">
-              <span class="side-dot"></span>
-              <span>Procesamiento digital de señales</span>
-            </a>
-            <a href="../index.html#autor" class="side-sec-link">
-              <span class="side-dot navy"></span>
-              <span>Autor</span>
-            </a>
-          </nav>
-        </div>
-      </div>
-
-      <!-- Pie del Panel Lateral -->
-      <div class="side-panel-footer">
-        <a href="../index.html">← Volver a Inicio</a>
-      </div>
-    </aside>
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
+<aside id="side-panel" class="side-panel" aria-label="Navegación del sitio"></aside>
+<script src="../js/side-menu.js"></script>
 
   </div>
 
@@ -1454,7 +1327,6 @@
       ctx.fillText('-VBR (Ruptura / Breakdown)', vbrX - 10, oy - 28);
     }
 
-    // 6. GRAFICADOR INTERACTIVO DE LA ECUACIÓN DE SHOCKLEY
     // 6. GRAFICADOR INTERACTIVO DE LA ECUACIÓN DE SHOCKLEY (CON AUTOESCALA EN Y)
     function formatCurrentShort(amps) {
       if (amps >= 1) return `${amps.toFixed(2)} A`;

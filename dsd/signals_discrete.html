@@ -1,0 +1,1756 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Señales discretas y muestreo</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía del laboratorio de referencia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado antes del renderizado para evitar parpadeos
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Hoja de estilos compartida para todos los laboratorios -->
+  <link rel="stylesheet" href="../css/lab-styles.css" />
+
+  <!-- Estilos específicos complementarios para esta página y ajuste exacto de canvas -->
+  <style>
+    .brand-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 16.5px;
+      line-height: 1.2;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .scope-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(29, 70, 82, 0.72);
+      border-left: 4px solid var(--mint-bright);
+      color: #e6f6f3;
+      font-size: 13.5px;
+      margin: 14px 0 20px;
+    }
+
+    .scope-notice strong {
+      color: var(--mint-bright);
+    }
+
+    .btn.audio-on {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.22);
+    }
+
+    .btn.audio-muted {
+      background: var(--white);
+      border-color: var(--teal);
+      color: var(--btn-text);
+    }
+
+    .eq-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      color: var(--heading-color);
+      text-align: center;
+    }
+
+    .quiz-feedback {
+      font-size: 13px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--math-box-bg);
+      border-left: 4px solid var(--teal);
+      color: var(--text);
+    }
+
+    .banner-osc {
+      background: var(--hero-bg);
+      color: #e6f6f3;
+      border: 1px solid var(--top-border);
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+
+    .banner-osc h3 {
+      color: #ffffff;
+      margin: 0 0 4px;
+    }
+
+    .banner-osc p {
+      color: #cee7e4;
+      margin: 0;
+      font-size: 14px;
+      max-width: 650px;
+    }
+
+    .signals-canvas-wrap {
+      aspect-ratio: 16 / 10;
+      min-height: 300px;
+    }
+
+    #discrete-sine-canvas,
+    #discrete-other-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .status-badge-nyquist {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .status-badge-nyquist.ok {
+      background: rgba(21, 128, 61, 0.16);
+      color: #15803d;
+      border: 1px solid rgba(21, 128, 61, 0.35);
+    }
+
+    html[data-theme="dark"] .status-badge-nyquist.ok {
+      color: #86efac;
+      background: rgba(21, 128, 61, 0.25);
+    }
+
+    .status-badge-nyquist.alias {
+      background: var(--callout-danger-bg);
+      color: var(--callout-danger-text);
+      border: 1px solid var(--callout-danger-border);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido del laboratorio</a>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Icono de Muestras Discretas (Stems) -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="14" x2="22" y2="14" stroke-opacity="0.45" />
+            <line x1="5" y1="14" x2="5" y2="7" />
+            <circle cx="5" cy="6" r="1.8" fill="currentColor" />
+            <line x1="10" y1="14" x2="10" y2="4" />
+            <circle cx="10" cy="3.5" r="1.8" fill="currentColor" />
+            <line x1="15" y1="14" x2="15" y2="19" />
+            <circle cx="15" cy="19.5" r="1.8" fill="currentColor" />
+            <line x1="20" y1="14" x2="20" y2="9" />
+            <circle cx="20" cy="8.5" r="1.8" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <p class="brand-title">Señales discretas y muestreo</p>
+          <p class="brand-sub">Laboratorio Interactivo de Procesamiento Digital de Señales (DSP)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/8</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('fundamentals')" id="tab-fundamentals" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Muestreo, Nyquist y Audio</span>
+        </button>
+        <button type="button" onclick="switchSection('equations')" id="tab-equations" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Ecuaciones Discretas y ADC/DAC</span>
+        </button>
+        <button type="button" onclick="switchSection('waveforms')" id="tab-waveforms" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Secuencias y Aplicaciones</span>
+        </button>
+        <button type="button" onclick="switchSection('exercises')" id="tab-exercises" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Ejercicios Prácticos</span>
+        </button>
+      </nav>
+
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle-btn"
+        onclick="toggleTheme()"
+        aria-label="Cambiar entre tema claro y tema oscuro"
+        title="Cambiar tema de color"
+      >
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        onclick="toggleSidebar()"
+        aria-label="Abrir panel de navegación del sitio"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo oscuro para menú móvil -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== -->
+  <div class="layout-wrapper">
+    <main id="main">
+      <div>
+
+        <!-- =======================================================================
+             SECCIÓN 01: FUNDAMENTOS DE SEÑALES DISCRETAS, MUESTREO Y REPRODUCCIÓN
+        ======================================================================== -->
+        <section id="section-fundamentals" class="section-view space-y-lg">
+          <!-- Hero -->
+          <div class="hero-box">
+            <div>
+              <span class="pill">
+                <span class="pill-dot"></span>
+                Señales Discretas y Digitales • Fundamentos DSP
+              </span>
+              <h1>
+                Señales discretas y <span>muestreo</span>
+              </h1>
+              <p>
+                A diferencia de una señal analógica continua <em>x(t)</em> definida en todo instante, una <strong>señal discreta en el tiempo</strong> <em>x[n]</em> es una secuencia ordenada de valores tomados únicamente en instantes específicos <strong>t = n · T<sub>s</sub></strong> (donde <em>n ∈ ℤ</em>). Cuando además su amplitud se cuantiza en niveles binarios finitos, obtenemos una <strong>señal digital</strong>.
+              </p>
+
+              <div class="scope-notice">
+                <span>🔢</span>
+                <div>
+                  <strong>Diferencia clave frente al mundo analógico:</strong> Entre la muestra <em>n</em> y la muestra <em>n + 1</em> <strong>no existe información</strong>. La fidelidad con la que <em>x[n]</em> representa a la señal original depende directamente de la <strong>frecuencia de muestreo (f<sub>s</sub>)</strong> y de la <strong>frecuencia de reproducción (f<sub>play</sub>)</strong>.
+                </div>
+              </div>
+
+              <div class="hero-actions">
+                <a href="#graficador-discreto" class="btn primary">
+                  <span>Probar Muestreador y Audio</span>
+                  <span>↓</span>
+                </a>
+                <a href="signals_base.html" class="btn">
+                  <span>← Comparar con Señales Analógicas</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Tarjetas: Analogía vs Discreta y DC Discreta -->
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon">📸</div>
+                <div>
+                  <h3>¿Cómo se relaciona una señal discreta con una analógica?</h3>
+                  <p>
+                    El <strong>muestreo periódico</strong> actúa como una cámara estroboscópica que toma "fotografías" instantáneas de <em>x(t)</em> cada <strong>T<sub>s</sub> = 1/f<sub>s</sub></strong> segundos. Si <strong>f<sub>s</sub> &gt; 2·f<sub>max</sub></strong> (Teorema de Nyquist-Shannon), la onda original puede reconstruirse sin pérdida; si <strong>f<sub>s</sub></strong> es muy baja, aparece el <em>Aliasing</em> (frecuencias fantasma).
+                  </p>
+                </div>
+              </div>
+
+              <div class="analogy-card">
+                <div class="analogy-icon">➖</div>
+                <div>
+                  <h3>¿Qué ocurre con una secuencia constante (DC discreta)?</h3>
+                  <p>
+                    Una secuencia constante <em>x[n] = V<sub>DC</sub></em> tiene todas sus muestras con exactamente el mismo valor. Al igual que en el dominio analógico, su frecuencia digital es <strong>Ω = 0 rad/muestra (f = 0 Hz)</strong>, su período discreto es infinito y <strong>no posee desfase</strong> (desplazar muestras idénticas <em>x[n − k]</em> produce la misma secuencia).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PARÁMETROS FUNDAMENTALES EN TIEMPO DISCRETO -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Anatomía de la Señal Discreta</span>
+              <h2>
+                Parámetros Clave: Amplitud, Frecuencia de Muestreo (f<sub>s</sub>) y Reproducción (f<sub>play</sub>)
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Al muestrear <em>x(t) = A · sen(2π f t + φ)</em> con período <em>T<sub>s</sub> = 1/f<sub>s</sub></em>, obtenemos la secuencia <strong>x[n] = A · sen(2π · (f / f<sub>s</sub>) · n + φ)</strong>.
+              </p>
+            </div>
+
+            <div class="math-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+              <div class="math-box">
+                <div class="math-label">1. Frecuencia de Muestreo (f<sub>s</sub>) y T<sub>s</sub></div>
+                <div class="math-formula">T<sub>s</sub> = 1 / f<sub>s</sub> &nbsp;|&nbsp; f<sub>Nyquist</sub> = f<sub>s</sub> / 2</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Indica cuántas muestras por segundo captura el conversor ADC (Hz o muestras/s). Para evitar <strong>aliasing</strong>, <em>f<sub>s</sub></em> debe superar el doble de la frecuencia máxima de la señal (<em>f<sub>s</sub> &gt; 2f</em>).
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">2. Frecuencia Digital Normalizada (Ω)</div>
+                <div class="math-formula">Ω = 2π · (f / f<sub>s</sub>) &nbsp;(rad/muestra)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  En DSP, la rapidez de oscilación depende de la relación <strong>f / f<sub>s</sub></strong> (ciclos por muestra). Un ciclo completo requiere <strong>N = f<sub>s</sub> / f</strong> muestras.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">3. Frecuencia de Reproducción (f<sub>play</sub>)</div>
+                <div class="math-formula">f<sub>audible</sub> = f · (f<sub>play</sub> / f<sub>s</sub>)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Es la tasa a la que el DAC entrega las muestras guardadas. Si <strong>f<sub>play</sub> = f<sub>s</sub></strong>, el tono y la duración son fieles. Si <strong>f<sub>play</sub> &gt; f<sub>s</sub></strong>, el audio suena más agudo y rápido; si <strong>f<sub>play</sub> &lt; f<sub>s</sub></strong>, más grave y lento.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">4. Amplitud, Cuantización y Desfase (φ)</div>
+                <div class="math-formula">Niveles = 2<sup>B</sup> &nbsp;|&nbsp; x[n] = A·sen(Ωn + φ)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Mientras el <strong>desfase φ</strong> desplaza el punto de muestreo sobre la onda, en sistemas digitales la amplitud se redondea a <strong>2<sup>B</sup></strong> niveles discretos (resolución de <em>B</em> bits).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRAFICADOR INTERACTIVO DE MUESTREO Y AUDIO CON F_S Y F_PLAY -->
+          <div id="graficador-discreto" class="space-y-md">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Laboratorio Interactivo de Muestreo y Reconstrucción</span>
+                <h2>
+                  Graficador Discreto (Stems) con Control de f<sub>s</sub> y f<sub>play</sub>
+                </h2>
+                <p>
+                  Configura la frecuencia de la señal original, la frecuencia de muestreo (f<sub>s</sub>) y la frecuencia de reproducción (f<sub>play</sub>). Escucha cómo cambia el tono al variar f<sub>s</sub> vs f<sub>play</sub> o al provocar aliasing.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="setDiscretePreset(400, 4000, 4000, 5.0, 0, 0)" class="btn small">Muestreo Fiel (f<sub>s</sub> = f<sub>play</sub>)</button>
+                <button type="button" onclick="setDiscretePreset(400, 4000, 8000, 5.0, 0, 0)" class="btn small">Reproducir 2× Rápido (f<sub>play</sub> = 2f<sub>s</sub>)</button>
+                <button type="button" onclick="setDiscretePreset(400, 4000, 2000, 5.0, 0, 0)" class="btn small">Reproducir 0.5× Lento (f<sub>play</sub> = ½f<sub>s</sub>)</button>
+                <button type="button" onclick="setDiscretePreset(900, 1200, 1200, 5.0, 0, 0)" class="btn small">Provocar Aliasing (f<sub>s</sub> &lt; 2f)</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Pantalla estilo osciloscopio / analizador DSP -->
+              <div class="scope-screen-card">
+                <div class="osd-bar">
+                  <div class="osd-group">
+                    <span class="osd-ch1">CH1: SECUENCIA x[n]</span>
+                    <span id="disc-osd-freq">f = 400 Hz | fs = 4000 Hz (10 muestras/ciclo)</span>
+                  </div>
+                  <div class="osd-group">
+                    <span class="osd-trig" id="disc-osd-play">fplay = 4000 Hz → Audio: 400 Hz (1.00×)</span>
+                  </div>
+                </div>
+
+                <div class="canvas-wrap signals-canvas-wrap">
+                  <canvas id="discrete-sine-canvas"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span id="disc-scale-info">Ts = 0.25 ms | Ω = 0.63 rad/muestra</span>
+                  <span style="color:#ffd29d">Puntos verdes: x[n] | Línea tenue: x(t) original | Línea naranja: Alias/Reconstrucción</span>
+                </div>
+              </div>
+
+              <!-- Panel de Controles de Señal, Muestreo y Reproducción -->
+              <div class="card">
+                <div class="ctrl-head" style="flex-wrap:wrap">
+                  <h3 class="ctrl-title">
+                    <span class="dot-indicator"></span>
+                    <span>Parámetros de Señal, Muestreo y Audio</span>
+                  </h3>
+                  <button type="button" id="btn-audio-toggle" onclick="toggleDiscreteAudio()" class="btn small audio-muted">
+                    <span id="audio-icon">🔇</span>
+                    <span id="audio-btn-text">Audio Silenciado (Activar)</span>
+                  </button>
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Frecuencia de la Señal Original (f)</span>
+                    <span class="slider-val" id="val-disc-freq">400 Hz</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-disc-freq"
+                    min="50"
+                    max="1500"
+                    step="10"
+                    value="400"
+                    oninput="updateDiscreteLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Frecuencia de Muestreo (f<sub>s</sub>)</span>
+                    <span class="slider-val" id="val-disc-fs">4000 Hz (Ts = 0.25 ms)</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-disc-fs"
+                    min="400"
+                    max="12000"
+                    step="100"
+                    value="4000"
+                    oninput="updateDiscreteLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Frecuencia de Reproducción (f<sub>play</sub>)</span>
+                    <span class="slider-val orange" id="val-disc-fplay">4000 Hz (1.00×)</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-disc-fplay"
+                    min="400"
+                    max="12000"
+                    step="100"
+                    value="4000"
+                    oninput="updateDiscreteLab()"
+                    class="lab-slider amber-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Amplitud Pico (A) y Offset DC (V<sub>DC</sub>)</span>
+                    <span class="slider-val" id="val-disc-amp">A = 5.0 V | DC = 0.0 V</span>
+                  </div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+                    <input
+                      type="range"
+                      id="ctrl-disc-amp"
+                      min="0"
+                      max="10"
+                      step="0.5"
+                      value="5.0"
+                      oninput="updateDiscreteLab()"
+                      class="lab-slider"
+                      aria-label="Amplitud pico"
+                    />
+                    <input
+                      type="range"
+                      id="ctrl-disc-dc"
+                      min="-5"
+                      max="5"
+                      step="0.5"
+                      value="0"
+                      oninput="updateDiscreteLab()"
+                      class="lab-slider"
+                      aria-label="Nivel DC offset"
+                    />
+                  </div>
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Desfase Inicial (φ)</span>
+                    <span class="slider-val orange" id="val-disc-phase">0°</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-disc-phase"
+                    min="-180"
+                    max="180"
+                    step="15"
+                    value="0"
+                    oninput="updateDiscreteLab()"
+                    class="lab-slider amber-slider"
+                  />
+                </div>
+
+                <div class="math-box" style="margin-top:12px">
+                  <div class="math-label">Ecuación Discreta y Diagnóstico de Muestreo</div>
+                  <div class="math-formula" id="disc-live-eq">x[n] = 5.0 · sen(2π · (400/4000) · n + 0°)</div>
+                  <div id="nyquist-status-badge" class="status-badge-nyquist ok">
+                    ✓ Cumple Nyquist (fs = 4000 Hz &gt; 2·f = 800 Hz)
+                  </div>
+                  <p id="disc-audio-explanation" style="margin:8px 0 0;font-size:12.5px;color:var(--muted)">
+                    Como <strong>fplay = fs</strong>, la señal se reproduce a la misma velocidad con la que fue muestreada, escuchándose exactamente a <strong>400 Hz</strong>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Banner comparativo con signals_base.html -->
+          <div class="banner-osc">
+            <div>
+              <h3>¿Quieres repasar las señales analógicas continuas antes de continuar?</h3>
+              <p>
+                Compara directamente cómo se comportan las señales continuas en el tiempo y amplitud frente a las secuencias discretas de este laboratorio.
+              </p>
+            </div>
+            <a href="signals_base.html" class="btn primary">
+              ← Volver a Señales Analógicas (signals_base.html)
+            </a>
+          </div>
+
+          <div class="section-nav-footer" style="justify-content:flex-end">
+            <button type="button" onclick="switchSection('equations')" class="btn primary">
+              Siguiente: Ecuaciones Discretas y Conversión ADC/DAC →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 02: ECUACIONES DE SEÑALES DISCRETAS Y CONVERSIÓN A/D - D/A
+        ======================================================================== -->
+        <section id="section-equations" class="section-view hidden space-y-lg">
+          <div>
+            <span class="num">Modelado en Tiempo Discreto</span>
+            <h2>
+              Ecuaciones y Gráficas de Secuencias Discretas <span class="muted-sub">(Discrete-Time Signals)</span>
+            </h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+              En procesamiento digital de señales usamos corchetes <strong>x[n]</strong> y la variable entera <strong>n</strong> (índice de muestra) en lugar de paréntesis <em>x(t)</em> y tiempo continuo <em>t</em>.
+            </p>
+          </div>
+
+          <!-- Galería de 6 ecuaciones y gráficas discretas -->
+          <div class="waves-grid">
+            <!-- 1. Secuencia Constante (DC Discreta) -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">1. Secuencia Constante (DC)</h3>
+                <span class="wave-tag amber">Ω = 0 • Sin desfase</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="15" y1="68" x2="245" y2="68" stroke="#82e3d2" stroke-opacity="0.35" />
+                <g stroke="#ffb347" stroke-width="2">
+                  <line x1="30" y1="68" x2="30" y2="30" /><circle cx="30" cy="30" r="3" fill="#ffb347" />
+                  <line x1="65" y1="68" x2="65" y2="30" /><circle cx="65" cy="30" r="3" fill="#ffb347" />
+                  <line x1="100" y1="68" x2="100" y2="30" /><circle cx="100" cy="30" r="3" fill="#ffb347" />
+                  <line x1="135" y1="68" x2="135" y2="30" /><circle cx="135" cy="30" r="3" fill="#ffb347" />
+                  <line x1="170" y1="68" x2="170" y2="30" /><circle cx="170" cy="30" r="3" fill="#ffb347" />
+                  <line x1="205" y1="68" x2="205" y2="30" /><circle cx="205" cy="30" r="3" fill="#ffb347" />
+                </g>
+                <text x="26" y="18" fill="#ffd29d" font-size="10" font-family="sans-serif">x[n] = +5 V para todo n</text>
+              </svg>
+              <div class="eq-pill">x[n] = V<sub>DC</sub></div>
+              <p style="margin:0;font-size:13.5px">
+                Todas las muestras poseen idéntica magnitud. No hay oscilación (<strong>Ω = 0</strong>) ni un punto de referencia de fase distinto entre muestras.
+              </p>
+            </article>
+
+            <!-- 2. Impulso Unitario Discreto -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">2. Impulso Unitario δ[n]</h3>
+                <span class="wave-tag">Delta de Kronecker</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="15" y1="65" x2="245" y2="65" stroke="#82e3d2" stroke-opacity="0.35" />
+                <circle cx="45" cy="65" r="2.8" fill="#8faab0" />
+                <circle cx="85" cy="65" r="2.8" fill="#8faab0" />
+                <line x1="125" y1="65" x2="125" y2="20" stroke="#30FF00" stroke-width="2.5" />
+                <circle cx="125" cy="20" r="4" fill="#30FF00" />
+                <circle cx="165" cy="65" r="2.8" fill="#8faab0" />
+                <circle cx="205" cy="65" r="2.8" fill="#8faab0" />
+                <text x="114" y="80" fill="#d8fff4" font-size="9.5" font-family="sans-serif">n = 0</text>
+              </svg>
+              <div class="eq-pill">δ[n] = 1 si n = 0; &nbsp;0 si n ≠ 0</div>
+              <p style="margin:0;font-size:13.5px">
+                Es el bloque elemental del DSP (a diferencia de la delta de Dirac analógica, aquí tiene amplitud finita igual a 1). Permite caracterizar filtros digitales.
+              </p>
+            </article>
+
+            <!-- 3. Escalón Unitario Discreto -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">3. Escalón Unitario u[n]</h3>
+                <span class="wave-tag">Causalidad</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="15" y1="65" x2="245" y2="65" stroke="#82e3d2" stroke-opacity="0.35" />
+                <circle cx="35" cy="65" r="2.8" fill="#8faab0" />
+                <circle cx="70" cy="65" r="2.8" fill="#8faab0" />
+                <g stroke="#82e3d2" stroke-width="2">
+                  <line x1="105" y1="65" x2="105" y2="26" /><circle cx="105" cy="26" r="3" fill="#82e3d2" />
+                  <line x1="140" y1="65" x2="140" y2="26" /><circle cx="140" cy="26" r="3" fill="#82e3d2" />
+                  <line x1="175" y1="65" x2="175" y2="26" /><circle cx="175" cy="26" r="3" fill="#82e3d2" />
+                  <line x1="210" y1="65" x2="210" y2="26" /><circle cx="210" cy="26" r="3" fill="#82e3d2" />
+                </g>
+                <text x="95" y="80" fill="#d8fff4" font-size="9.5" font-family="sans-serif">n = 0</text>
+              </svg>
+              <div class="eq-pill">u[n] = 1 si n ≥ 0; &nbsp;0 si n &lt; 0</div>
+              <p style="margin:0;font-size:13.5px">
+                Representa el encendido de una señal a partir del instante discreto <em>n = 0</em>. Útil para truncar secuencias causales.
+              </p>
+            </article>
+
+            <!-- 4. Senoidal Discreta Muestreada -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">4. Senoidal Discreta</h3>
+                <span class="wave-tag">Muestreo periódico</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="15" y1="45" x2="245" y2="45" stroke="#82e3d2" stroke-opacity="0.35" />
+                <path d="M 20 45 Q 50 8, 80 45 T 140 45 T 200 45 T 245 45" fill="none" stroke="#8faab0" stroke-opacity="0.4" stroke-dasharray="3 3" />
+                <g stroke="#30FF00" stroke-width="2">
+                  <line x1="20" y1="45" x2="20" y2="45" /><circle cx="20" cy="45" r="3" fill="#30FF00" />
+                  <line x1="50" y1="45" x2="50" y2="17" /><circle cx="50" cy="17" r="3" fill="#30FF00" />
+                  <line x1="80" y1="45" x2="80" y2="45" /><circle cx="80" cy="45" r="3" fill="#30FF00" />
+                  <line x1="110" y1="45" x2="110" y2="73" /><circle cx="110" cy="73" r="3" fill="#30FF00" />
+                  <line x1="140" y1="45" x2="140" y2="45" /><circle cx="140" cy="45" r="3" fill="#30FF00" />
+                  <line x1="170" y1="45" x2="170" y2="17" /><circle cx="170" cy="17" r="3" fill="#30FF00" />
+                  <line x1="200" y1="45" x2="200" y2="45" /><circle cx="200" cy="45" r="3" fill="#30FF00" />
+                  <line x1="230" y1="45" x2="230" y2="73" /><circle cx="230" cy="73" r="3" fill="#30FF00" />
+                </g>
+              </svg>
+              <div class="eq-pill">x[n] = A · sen(Ω · n + φ)</div>
+              <p style="margin:0;font-size:13.5px">
+                A diferencia de la senoidal analógica (siempre periódica), una senoidal discreta solo es estrictamente periódica si <strong>f / f<sub>s</sub></strong> es un número racional.
+              </p>
+            </article>
+
+            <!-- 5. Exponencial Decreciente Discreta -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">5. Exponencial Discreta</h3>
+                <span class="wave-tag">0 &lt; α &lt; 1</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="15" y1="70" x2="245" y2="70" stroke="#82e3d2" stroke-opacity="0.35" />
+                <g stroke="#d8fff4" stroke-width="2">
+                  <line x1="35" y1="70" x2="35" y2="16" /><circle cx="35" cy="16" r="3" fill="#d8fff4" />
+                  <line x1="70" y1="70" x2="70" y2="30" /><circle cx="70" cy="30" r="3" fill="#d8fff4" />
+                  <line x1="105" y1="70" x2="105" y2="42" /><circle cx="105" cy="42" r="3" fill="#d8fff4" />
+                  <line x1="140" y1="70" x2="140" y2="51" /><circle cx="140" cy="51" r="3" fill="#d8fff4" />
+                  <line x1="175" y1="70" x2="175" y2="58" /><circle cx="175" cy="58" r="3" fill="#d8fff4" />
+                  <line x1="210" y1="70" x2="210" y2="63" /><circle cx="210" cy="63" r="3" fill="#d8fff4" />
+                </g>
+              </svg>
+              <div class="eq-pill">x[n] = A · α<sup>n</sup> · u[n]</div>
+              <p style="margin:0;font-size:13.5px">
+                Equivalente discreto de la descarga exponencial <em>e<sup>−at</sup></em>. Si <em>|α| &lt; 1</em> la secuencia converge a cero; si <em>|α| &gt; 1</em> crece sin límite.
+              </p>
+            </article>
+
+            <!-- 6. Cuantización (Discreta -> Digital) -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">6. Cuantización de Amplitud</h3>
+                <span class="wave-tag amber">Error de Cuantización</span>
+              </div>
+              <svg viewBox="0 0 260 90" class="wave-svg-preview">
+                <line x1="15" y1="22" x2="245" y2="22" stroke="#82e3d2" stroke-opacity="0.25" stroke-dasharray="2 2" />
+                <line x1="15" y1="45" x2="245" y2="45" stroke="#82e3d2" stroke-opacity="0.35" />
+                <line x1="15" y1="68" x2="245" y2="68" stroke="#82e3d2" stroke-opacity="0.25" stroke-dasharray="2 2" />
+                <path d="M 20 45 L 55 45 L 55 22 L 105 22 L 105 45 L 155 45 L 155 68 L 205 68 L 205 45 L 240 45" fill="none" stroke="#ffd29d" stroke-width="2.4" />
+              </svg>
+              <div class="eq-pill">Δ = V<sub>FS</sub> / 2<sup>B</sup> &nbsp;(Paso LSB)</div>
+              <p style="margin:0;font-size:13.5px">
+                Al redondear cada muestra <em>x[n]</em> a uno de los <strong>2<sup>B</sup></strong> códigos binarios del ADC, se introduce un pequeño error de redondeo máximo de <strong>±Δ/2</strong>.
+              </p>
+            </article>
+          </div>
+
+          <!-- COMPARATIVA DIRECTA: ANALÓGICA VS DISCRETA Y ETAPAS ADC / DAC -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Del Mundo Físico al Procesador</span>
+              <h2>
+                Comparativa Directa: Señal Analógica vs. Señal Discreta y Cadena ADC/DAC
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Entender cómo se pasa de <em>x(t)</em> a <em>x[n]</em> y viceversa explica por qué existen las frecuencias de muestreo (<em>f<sub>s</sub></em>) y reproducción (<em>f<sub>play</sub></em>).
+              </p>
+            </div>
+
+            <div class="waves-grid">
+              <!-- Diferencias Estructurales -->
+              <div class="math-box space-y-md">
+                <div class="math-label">⚖️ Diferencias Fundamentales (Analógica vs. Discreta)</div>
+                <h3 style="margin:0">Variable Independiente, Almacenamiento y Espectro</h3>
+                <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+                  <li><strong>Dominio temporal:</strong> La señal analógica <em>x(t)</em> existe en infinitos instantes continuos; la discreta <em>x[n]</em> solo existe en índices enteros <em>n</em> separados por <em>T<sub>s</sub></em>.</li>
+                  <li><strong>Frecuencia máxima representable:</strong> Una señal analógica puede tener cualquier frecuencia; una discreta solo distingue frecuencias únicas hasta <strong>f<sub>s</sub> / 2</strong> (límite de Nyquist).</li>
+                  <li><strong>Inmunidad al ruido y almacenamiento:</strong> Una vez cuantizada en bits (señal digital), puede guardarse en memoria sin degradarse y reproducirse luego a cualquier tasa <strong>f<sub>play</sub></strong>.</li>
+                  <li><strong>Sensibilidad a la tasa de reloj:</strong> En analógica no existe reloj de muestreo; en digital, desajustar el reloj de reproducción respecto al de grabación altera la velocidad y el tono.</li>
+                </ul>
+              </div>
+
+              <!-- Etapas de Conversión -->
+              <div class="math-box space-y-md">
+                <div class="math-label">🔄 Cadena de Conversión (ADC y DAC)</div>
+                <h3 style="margin:0">Muestreo, Retención, Cuantización y Reconstrucción</h3>
+                <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+                  <li><strong>1. Filtro Antialiasing (Analógico):</strong> Elimina componentes por encima de <em>f<sub>s</sub> / 2</em> antes de muestrear para evitar frecuencias falsas irremediables.</li>
+                  <li><strong>2. Muestreo y Retención (Sample &amp; Hold):</strong> Congela el voltaje de entrada cada <em>T<sub>s</sub> = 1/f<sub>s</sub></em> segundos mientras el conversor mide su valor.</li>
+                  <li><strong>3. Cuantización y Codificación (ADC):</strong> Asigna un número binario de <em>B</em> bits (ej. 12 bits en microcontroladores, 16 o 24 bits en audio).</li>
+                  <li><strong>4. Reconstrucción (DAC a tasa f<sub>play</sub>):</strong> Convierte los números <em>x[n]</em> nuevamente en escalones de voltaje cada <em>1/f<sub>play</sub></em> segundos y los suaviza con un filtro pasabajos.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('fundamentals')" class="btn">
+              ← Anterior: Muestreo, Nyquist y Audio
+            </button>
+            <button type="button" onclick="switchSection('waveforms')" class="btn primary">
+              Siguiente: Secuencias Discretas y Aplicaciones →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 03: OTRAS SECUENCIAS DISCRETAS (CUADRADA, DIENTE DE SIERRA, RAMPA) Y APLICACIONES
+        ======================================================================== -->
+        <section id="section-waveforms" class="section-view hidden space-y-lg">
+          <!-- GRAFICADOR INTERACTIVO MULTI-SECUENCIA DISCRETA -->
+          <div class="space-y-md">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Secuencias Periódicas y Aperiódicas en DSP</span>
+                <h2>
+                  Secuencias Cuadrada, Diente de Sierra y Rampa Discreta
+                </h2>
+                <p>
+                  Observa cómo cambia la representación discreta de ondas no senoidales al variar la frecuencia de la señal (<em>f</em>), la frecuencia de muestreo (<em>f<sub>s</sub></em>) y el desfase (<em>φ</em>).
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="selectDiscreteOtherWave('square')" id="btn-dwave-square" class="btn small active">⬛ Cuadrada Discreta</button>
+                <button type="button" onclick="selectDiscreteOtherWave('sawtooth')" id="btn-dwave-sawtooth" class="btn small">📐 Diente de Sierra Discreta</button>
+                <button type="button" onclick="selectDiscreteOtherWave('ramp')" id="btn-dwave-ramp" class="btn small">📈 Rampa Discreta n·u[n]</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Pantalla de Secuencias Discretas -->
+              <div class="scope-screen-card">
+                <div class="osd-bar">
+                  <div class="osd-group">
+                    <span class="osd-ch1" id="dother-osd-type">CH1: CUADRADA DISCRETA</span>
+                    <span id="dother-osd-freq">f = 200 Hz | fs = 2400 Hz (12 muestras/ciclo)</span>
+                  </div>
+                  <div class="osd-group">
+                    <span class="osd-trig" id="dother-osd-params">A = 4.0 V | φ = 0°</span>
+                  </div>
+                </div>
+
+                <div class="canvas-wrap signals-canvas-wrap">
+                  <canvas id="discrete-other-canvas"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span id="dother-scale-info">Ts = 0.42 ms | N = 12 muestras/período</span>
+                  <span style="color:#ffd29d">Stems verdes: x[n] | Línea tenue: envolvente continua</span>
+                </div>
+              </div>
+
+              <!-- Controles y Explicación -->
+              <div class="card">
+                <span class="anatomy-tag" id="dother-wave-tag">SECUENCIA CUADRADA DISCRETA</span>
+                <h3 id="dother-wave-title">Alternancia entre +A y −A en instantes discretos</h3>
+                <p id="dother-wave-desc" style="font-size:13.5px;margin:0 0 14px">
+                  En tiempo discreto, los flancos abruptos ocurren entre una muestra <em>n</em> y la siguiente <em>n + 1</em>. Si <em>f<sub>s</sub></em> es baja, los bordes pierden precisión temporal (<em>jitter</em> de muestreo).
+                </p>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Frecuencia de la Señal (f)</span>
+                    <span class="slider-val" id="val-dother-freq">200 Hz</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-dother-freq"
+                    min="50"
+                    max="1000"
+                    step="25"
+                    value="200"
+                    oninput="updateDiscreteOtherLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Frecuencia de Muestreo (f<sub>s</sub>)</span>
+                    <span class="slider-val" id="val-dother-fs">2400 Hz</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-dother-fs"
+                    min="400"
+                    max="6000"
+                    step="100"
+                    value="2400"
+                    oninput="updateDiscreteOtherLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Amplitud Pico (A)</span>
+                    <span class="slider-val" id="val-dother-amp">4.0 V</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-dother-amp"
+                    min="1"
+                    max="10"
+                    step="0.5"
+                    value="4.0"
+                    oninput="updateDiscreteOtherLab()"
+                    class="lab-slider"
+                  />
+                </div>
+
+                <div class="slider-block">
+                  <div class="slider-label-row">
+                    <span>Desfase (φ)</span>
+                    <span class="slider-val orange" id="val-dother-phase">0°</span>
+                  </div>
+                  <input
+                    type="range"
+                    id="ctrl-dother-phase"
+                    min="-180"
+                    max="180"
+                    step="15"
+                    value="0"
+                    oninput="updateDiscreteOtherLab()"
+                    class="lab-slider amber-slider"
+                  />
+                </div>
+
+                <div class="callout" id="dother-wave-callout">
+                  <strong>Importancia en DSP:</strong> Las ondas cuadradas y diente de sierra tienen transiciones muy rápidas, por lo que requieren frecuencias de muestreo mucho mayores que una senoidal pura para conservar la forma de sus flancos.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- APLICACIONES DEL PROCESAMIENTO DIGITAL DE SEÑALES -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Ingeniería Digital Aplicada</span>
+              <h2>
+                Aplicaciones de las Señales Discretas y el Control de f<sub>s</sub> / f<sub>play</sub>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                El muestreo controlado y la manipulación de tasas de reproducción son la base de los sistemas electrónicos modernos.
+              </p>
+            </div>
+
+            <div class="math-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+              <div class="math-box">
+                <div class="math-label">🎧 Audio Digital y Estudio de Grabación</div>
+                <div class="math-formula">CD: 44.1 kHz | Video: 48 kHz | Pitch Shift</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Como el oído humano percibe hasta ~20 kHz, el audio digital muestrea a <strong>44.1 kHz</strong> o <strong>48 kHz</strong> (cumpliendo Nyquist con margen). Alterar <strong>f<sub>play</sub></strong> respecto a <strong>f<sub>s</sub></strong> se usa en samplers musicales para cambiar el tono y la velocidad de reproducción.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">📡 Telecomunicaciones Digitales y SDR</div>
+                <div class="math-formula">Submuestreo (Bandpass Sampling)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  En receptores de radio definida por software (SDR), un ADC rápido digitaliza señales de radiofrecuencia para demodularlas mediante algoritmos matemáticos sin necesidad de grandes bancos de bobinas y capacitores analógicos.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">🤖 Control Digital y Microcontroladores</div>
+                <div class="math-formula">Lazos PID Discretos y PWM Digital</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Un microcontrolador lee sensores mediante su ADC cada <em>T<sub>s</sub></em> segundos, calcula el error en tiempo discreto y genera un contador rampa digital para producir señales PWM de control de motores e inversores.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">🩺 Instrumentación Biomédica e Imagen</div>
+                <div class="math-formula">ECG (250–1000 Hz) y Ultrasonido</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Los electrocardiógrafos (ECG) muestrean las señales cardíacas entre 250 Hz y 1 kHz para filtrar ruido de red (50/60 Hz) digitalmente y detectar arritmias con alta precisión.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('equations')" class="btn">
+              ← Anterior: Ecuaciones Discretas y ADC/DAC
+            </button>
+            <button type="button" onclick="switchSection('exercises')" class="btn primary">
+              Siguiente: Ejercicios Prácticos →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 04: EJERCICIOS PRÁCTICOS SOBRE SEÑALES DISCRETAS Y MUESTREO
+        ======================================================================== -->
+        <section id="section-exercises" class="section-view hidden space-y-md">
+          <div class="quiz-topbar">
+            <div>
+              <span class="num">Evaluación de Comprensión DSP</span>
+              <h2>
+                Ejercicios Prácticos sobre Señales Discretas y Muestreo
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Pon a prueba tu comprensión sobre el Teorema de Nyquist, aliasing, frecuencia de muestreo (f<sub>s</sub>), frecuencia de reproducción (f<sub>play</sub>) y secuencias discretas.
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="score-pill" id="desktop-score-badge">
+                Puntuación: 0 / 8
+              </div>
+              <button type="button" onclick="resetQuiz()" class="btn small">
+                Reiniciar Ejercicios
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="quiz-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('waveforms')" class="btn">
+              ← Anterior: Secuencias y Aplicaciones
+            </button>
+            <a href="signals_base.html" class="btn">
+              Comparar con Señales Analógicas (signals_base.html) →
+            </a>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =======================================================================
+           BOTÓN INFERIOR PARA VOLVER A INDEX.HTML
+      ======================================================================== -->
+      <div class="back-home-bar">
+        <p>
+          ¿Deseas explorar otro módulo de <strong>Aprendizaje electrónico interactivo</strong>?
+        </p>
+        <a href="../index.html" class="btn dark">
+          <span>←</span>
+          <span>Volver a la Página Principal (index.html)</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio"></aside>
+    <script src="../js/side-menu.js"></script>
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    // =========================================================================
+    // 0. GESTIÓN DE TEMA CLARO / OSCURO
+    // =========================================================================
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+
+      if (nextTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      try {
+        localStorage.setItem('site-theme', nextTheme);
+      } catch (e) {}
+
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('side-panel');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebar) sidebar.classList.toggle('open');
+      if (backdrop) backdrop.classList.toggle('open');
+    }
+
+    // =========================================================================
+    // 1. NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchSection(sectionId) {
+      const sections = ['fundamentals', 'equations', 'waveforms', 'exercises'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      if (sectionId === 'fundamentals') {
+        requestAnimationFrame(() => updateDiscreteLab());
+      }
+      if (sectionId === 'waveforms') {
+        requestAnimationFrame(() => updateDiscreteOtherLab());
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 2. UTILIDAD DE AUTOESCALA LIMPIA PARA EJES
+    // =========================================================================
+    function getNiceStep(rawStep) {
+      if (rawStep <= 0) return 1;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / mag;
+      let factor = 10;
+      if (norm <= 1) factor = 1;
+      else if (norm <= 2) factor = 2;
+      else if (norm <= 5) factor = 5;
+      return factor * mag;
+    }
+
+    function formatTimeLabel(seconds) {
+      if (seconds === 0) return '0';
+      if (seconds < 1e-3) return `${(seconds * 1e6).toFixed(0)}µs`;
+      if (seconds < 1) return `${(seconds * 1e3).toFixed(2)}ms`;
+      return `${seconds.toFixed(2)}s`;
+    }
+
+    // Calcula la frecuencia aparente resultante tras muestrear a fs y reproducir a fplay
+    function computeApparentPlaybackFreq(f, fs, fplay) {
+      // Frecuencia plegada (aliasing) dentro de [0, fs/2]
+      const k = Math.round(f / fs);
+      const fAliased = Math.abs(f - k * fs);
+      // Escalamiento por velocidad de reproducción (fplay / fs)
+      const fPlayback = fAliased * (fplay / fs);
+      return { fAliased, fPlayback };
+    }
+
+    // =========================================================================
+    // 3. SINTETIZADOR DE AUDIO DISCRETO (MUESTREO fs Y REPRODUCCIÓN fplay)
+    // =========================================================================
+    let audioCtx = null;
+    let scriptNode = null;
+    let isAudioActive = false;
+    let samplePhaseIndex = 0;
+
+    // Parámetros compartidos en tiempo real con el procesador de audio
+    const liveAudioState = {
+      freq: 400,
+      fs: 4000,
+      fplay: 4000,
+      amp: 5.0
+    };
+
+    function toggleDiscreteAudio() {
+      const btn = document.getElementById('btn-audio-toggle');
+      const icon = document.getElementById('audio-icon');
+      const text = document.getElementById('audio-btn-text');
+
+      if (!isAudioActive) {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+
+          samplePhaseIndex = 0;
+          const hwSampleRate = audioCtx.sampleRate;
+          // ScriptProcessorNode simula exactamente la retención de orden cero (ZOH)
+          // de las muestras x[n] tomadas a fs y reproducidas a fplay
+          scriptNode = audioCtx.createScriptProcessor(2048, 0, 1);
+
+          let sampleAccumulator = 0;
+          let currentHeldSample = 0;
+
+          scriptNode.onaudioprocess = function (audioProcessingEvent) {
+            const out = audioProcessingEvent.outputBuffer.getChannelData(0);
+            const { freq, fs, fplay, amp } = liveAudioState;
+            const safeGain = (amp / 10) * 0.22;
+            const samplesPerHardwareTick = fplay / hwSampleRate;
+
+            for (let i = 0; i < out.length; i++) {
+              sampleAccumulator += samplesPerHardwareTick;
+              while (sampleAccumulator >= 1.0) {
+                sampleAccumulator -= 1.0;
+                // Evaluar exactamente x[n] = sin(2 * pi * (f / fs) * n)
+                currentHeldSample = Math.sin(2 * Math.PI * (freq / fs) * samplePhaseIndex);
+                samplePhaseIndex++;
+                if (samplePhaseIndex > 1e8) samplePhaseIndex = 0;
+              }
+              out[i] = currentHeldSample * safeGain;
+            }
+          };
+
+          scriptNode.connect(audioCtx.destination);
+
+          isAudioActive = true;
+          btn.classList.remove('audio-muted');
+          btn.classList.add('audio-on');
+          icon.textContent = '🔊';
+          text.textContent = 'Sonando (Silenciar)';
+        } catch (err) {
+          console.error('No se pudo iniciar el audio discreto:', err);
+        }
+      } else {
+        stopDiscreteAudio();
+      }
+    }
+
+    function stopDiscreteAudio() {
+      const btn = document.getElementById('btn-audio-toggle');
+      const icon = document.getElementById('audio-icon');
+      const text = document.getElementById('audio-btn-text');
+
+      if (scriptNode) {
+        try {
+          scriptNode.disconnect();
+        } catch (e) {}
+        scriptNode = null;
+      }
+
+      isAudioActive = false;
+      btn.classList.remove('audio-on');
+      btn.classList.add('audio-muted');
+      icon.textContent = '🔇';
+      text.textContent = 'Audio Silenciado (Activar)';
+    }
+
+    // =========================================================================
+    // 4. GRAFICADOR INTERACTIVO DE SEÑAL DISCRETA (STEMS + ENVOLVENTE)
+    // =========================================================================
+    function setDiscretePreset(freq, fs, fplay, amp, phase, dc) {
+      document.getElementById('ctrl-disc-freq').value = freq;
+      document.getElementById('ctrl-disc-fs').value = fs;
+      document.getElementById('ctrl-disc-fplay').value = fplay;
+      document.getElementById('ctrl-disc-amp').value = amp;
+      document.getElementById('ctrl-disc-phase').value = phase;
+      document.getElementById('ctrl-disc-dc').value = dc;
+      updateDiscreteLab();
+    }
+
+    function updateDiscreteLab() {
+      const freq = parseFloat(document.getElementById('ctrl-disc-freq').value);
+      const fs = parseFloat(document.getElementById('ctrl-disc-fs').value);
+      const fplay = parseFloat(document.getElementById('ctrl-disc-fplay').value);
+      const amp = parseFloat(document.getElementById('ctrl-disc-amp').value);
+      const phaseDeg = parseFloat(document.getElementById('ctrl-disc-phase').value);
+      const dcOffset = parseFloat(document.getElementById('ctrl-disc-dc').value);
+
+      // Actualizar estado para el motor de audio en vivo
+      liveAudioState.freq = freq;
+      liveAudioState.fs = fs;
+      liveAudioState.fplay = fplay;
+      liveAudioState.amp = amp;
+
+      const phaseRad = (phaseDeg * Math.PI) / 180;
+      const Ts = 1 / fs;
+      const samplesPerCycle = fs / freq;
+      const omegaNorm = 2 * Math.PI * (freq / fs);
+      const speedRatio = fplay / fs;
+      const { fAliased, fPlayback } = computeApparentPlaybackFreq(freq, fs, fplay);
+      const isAliasing = fs <= 2 * freq && amp > 0;
+
+      // Actualizar etiquetas de controles
+      document.getElementById('val-disc-freq').textContent = `${freq} Hz`;
+      document.getElementById('val-disc-fs').textContent = `${fs} Hz (Ts = ${(Ts * 1e3).toFixed(2)} ms)`;
+      document.getElementById('val-disc-fplay').textContent = `${fplay} Hz (${speedRatio.toFixed(2)}×)`;
+      document.getElementById('val-disc-amp').textContent = `A = ${amp.toFixed(1)} V | DC = ${dcOffset > 0 ? '+' : ''}${dcOffset.toFixed(1)} V`;
+      document.getElementById('val-disc-phase').textContent = `${phaseDeg > 0 ? '+' : ''}${phaseDeg}°`;
+
+      // OSD y Diagnóstico de Nyquist / Reproducción
+      const nyquistBadge = document.getElementById('nyquist-status-badge');
+      const audioExp = document.getElementById('disc-audio-explanation');
+
+      if (amp === 0) {
+        document.getElementById('disc-osd-freq').textContent = `Secuencia Constante DC (Ω = 0 rad/muestra)`;
+        document.getElementById('disc-osd-play').textContent = `x[n] = ${dcOffset.toFixed(1)} V | Sin desfase aplicable`;
+        document.getElementById('disc-live-eq').textContent = `x[n] = ${dcOffset.toFixed(1)} V (Constante para todo n)`;
+        nyquistBadge.className = 'status-badge-nyquist ok';
+        nyquistBadge.textContent = '✓ Secuencia DC constante (f = 0 Hz, sin frecuencia ni desfase)';
+        audioExp.textContent = 'Al ser una secuencia constante sin variaciones, el sonido permanece en silencio (0 Hz) sin importar el valor de fs o fplay.';
+      } else {
+        document.getElementById('disc-osd-freq').textContent =
+          `f = ${freq} Hz | fs = ${fs} Hz (${samplesPerCycle.toFixed(1)} muestras/ciclo)`;
+        document.getElementById('disc-osd-play').textContent =
+          `fplay = ${fplay} Hz → Tono oído: ${fPlayback.toFixed(1)} Hz (${speedRatio.toFixed(2)}×)`;
+
+        const dcPrefix = dcOffset !== 0 ? `${dcOffset.toFixed(1)} ${dcOffset > 0 ? '+' : ''} ` : '';
+        const phaseStr = phaseDeg !== 0 ? ` ${phaseDeg > 0 ? '+' : '−'} ${Math.abs(phaseDeg)}°` : '';
+        document.getElementById('disc-live-eq').textContent =
+          `x[n] = ${dcPrefix}${amp.toFixed(1)} · sen(2π · (${freq}/${fs}) · n${phaseStr})`;
+
+        if (isAliasing) {
+          nyquistBadge.className = 'status-badge-nyquist alias';
+          nyquistBadge.textContent = `⚠ ALIASING: fs (${fs} Hz) ≤ 2·f (${2 * freq} Hz) → Frecuencia aparente muestreada: ${fAliased.toFixed(1)} Hz`;
+        } else {
+          nyquistBadge.className = 'status-badge-nyquist ok';
+          nyquistBadge.textContent = `✓ Cumple Nyquist (fs = ${fs} Hz > 2·f = ${2 * freq} Hz)`;
+        }
+
+        if (Math.abs(fplay - fs) < 1) {
+          audioExp.innerHTML = `Con <strong>fplay = fs (${fs} Hz)</strong>, la reproducción mantiene la velocidad original: escuchas <strong>${fPlayback.toFixed(1)} Hz</strong>${isAliasing ? ' (distorsionado por aliasing)' : ''}.`;
+        } else if (fplay > fs) {
+          audioExp.innerHTML = `Como <strong>fplay (${fplay} Hz) &gt; fs (${fs} Hz)</strong>, las muestras se leen <strong>${speedRatio.toFixed(2)}× más rápido</strong>: el tono sube de ${fAliased.toFixed(1)} Hz a <strong>${fPlayback.toFixed(1)} Hz</strong>.`;
+        } else {
+          audioExp.innerHTML = `Como <strong>fplay (${fplay} Hz) &lt; fs (${fs} Hz)</strong>, las muestras se leen <strong>${speedRatio.toFixed(2)}× más lento</strong>: el tono baja de ${fAliased.toFixed(1)} Hz a <strong>${fPlayback.toFixed(1)} Hz</strong>.`;
+        }
+      }
+
+      document.getElementById('disc-scale-info').textContent =
+        `Ts = ${(Ts * 1e3).toFixed(2)} ms | Ω = ${omegaNorm.toFixed(2)} rad/muestra`;
+
+      drawDiscreteSineCanvas(freq, fs, fplay, amp, phaseRad, dcOffset, fAliased, isAliasing);
+    }
+
+    function drawDiscreteSineCanvas(freq, fs, fplay, amp, phaseRad, dcOffset, fAliased, isAliasing) {
+      const canvas = document.getElementById('discrete-sine-canvas');
+      if (!canvas) return;
+      const container = canvas.parentElement;
+      const rect = container ? container.getBoundingClientRect() : canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 56, padR = 20, padT = 20, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Autoescala Y
+      const peakExtent = Math.max(1.0, (Math.abs(dcOffset) + amp) * 1.2);
+      const yDivStep = getNiceStep(peakExtent / 4);
+      const yMax = yDivStep * 4;
+
+      // Ventana temporal de muestreo: ~3.5 ciclos de la señal original (ajustada si fs es muy baja)
+      const period = 1 / freq;
+      const minWindowForSamples = (12 / fs); // garantizar al menos 12 muestras visibles
+      const targetTimeWindow = Math.max(period * 3.5, minWindowForSamples);
+      const xDivStep = getNiceStep(targetTimeWindow / 8);
+      const tMax = xDivStep * 8;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula X (tiempo de muestreo t = n * Ts)
+      ctx.font = '11px "DM Sans", sans-serif';
+      for (let i = 0; i <= 8; i++) {
+        const x = padL + (i / 8) * plotW;
+        ctx.strokeStyle = i === 0 ? 'rgba(216, 255, 244, 0.5)' : 'rgba(130, 227, 210, 0.15)';
+        ctx.lineWidth = i === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.textAlign = 'center';
+        ctx.fillText(formatTimeLabel(i * xDivStep), x, h - 10);
+      }
+
+      // Cuadrícula Y
+      const midY = padT + plotH / 2;
+      for (let j = -4; j <= 4; j++) {
+        const y = midY - (j / 4) * (plotH / 2);
+        ctx.strokeStyle = j === 0 ? 'rgba(216, 255, 244, 0.55)' : 'rgba(130, 227, 210, 0.15)';
+        ctx.lineWidth = j === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        const voltVal = j * yDivStep;
+        ctx.fillStyle = j === 0 ? '#d8fff4' : '#8faab0';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${voltVal > 0 ? '+' : ''}${voltVal.toFixed(yDivStep < 1 ? 1 : 0)}V`, padL - 8, y + 4);
+      }
+      ctx.textAlign = 'left';
+
+      // 1. Señal analógica continua original x(t) en línea punteada tenue
+      ctx.save();
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 1.5) {
+        const t = (px / plotW) * tMax;
+        const vCont = dcOffset + amp * Math.sin(2 * Math.PI * freq * t + phaseRad);
+        const y = midY - (vCont / yMax) * (plotH / 2);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Si hay aliasing, dibujar la onda reconstruida de baja frecuencia (alias) en naranja punteado
+      if (isAliasing) {
+        const k = Math.round(freq / fs);
+        const signedAliasFreq = freq - k * fs;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 179, 71, 0.85)';
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 1.5) {
+          const t = (px / plotW) * tMax;
+          const vAlias = dcOffset + amp * Math.sin(2 * Math.PI * signedAliasFreq * t + phaseRad);
+          const y = midY - (vAlias / yMax) * (plotH / 2);
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 3. Muestras discretas x[n] en instantes t_n = n / fs (Stems verticales + círculos)
+      const totalSamples = Math.floor(tMax * fs);
+      const maxDrawSamples = Math.min(totalSamples, 220); // evitar saturación visual
+      const sampleStep = totalSamples > 220 ? Math.ceil(totalSamples / 220) : 1;
+
+      const zeroY = midY - (0 / yMax) * (plotH / 2);
+
+      for (let n = 0; n <= totalSamples; n += sampleStep) {
+        const tn = n / fs;
+        const x = padL + (tn / tMax) * plotW;
+        const vn = dcOffset + amp * Math.sin(2 * Math.PI * (freq / fs) * n + phaseRad);
+        const y = midY - (vn / yMax) * (plotH / 2);
+
+        // Tallito vertical (Stem)
+        ctx.strokeStyle = 'rgba(48, 255, 0, 0.7)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x, zeroY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        // Punto de muestra
+        ctx.fillStyle = '#30FF00';
+        ctx.beginPath();
+        ctx.arc(x, y, totalSamples > 120 ? 2.5 : 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 5. GRAFICADOR INTERACTIVO DE OTRAS SECUENCIAS DISCRETAS
+    // =========================================================================
+    let currentDiscreteOtherWave = 'square';
+
+    const discreteOtherMeta = {
+      square: {
+        osd: 'CH1: CUADRADA DISCRETA',
+        tag: 'SECUENCIA CUADRADA DISCRETA',
+        title: 'Alternancia periódica entre +A y −A en muestras discretas',
+        desc: 'En el dominio discreto, la onda cuadrada cambia de signo entre muestras adyacentes. Si fs no es un múltiplo entero de 2·f, la duración aparente de los semiciclos positivos y negativos varía ligeramente.',
+        callout: '<strong>Propiedad en DSP:</strong> En circuitos digitales (FPGA, microcontroladores), las ondas cuadradas se generan directamente alternando pines entre 0 y 1 mediante temporizadores.'
+      },
+      sawtooth: {
+        osd: 'CH1: DIENTE DE SIERRA DISCRETA',
+        tag: 'SECUENCIA DIENTE DE SIERRA DISCRETA',
+        title: 'Incremento escalonado desde −A hasta +A por muestra',
+        desc: 'Cada muestra n incrementa su amplitud en ΔV = 2A / N (donde N = fs/f muestras por período) hasta alcanzar +A y reiniciarse en −A en el siguiente índice.',
+        callout: '<strong>Aplicación clave:</strong> Generación de tablas de fase (NCO - Numerically Controlled Oscillator) en síntesis digital directa (DDS).'
+      },
+      ramp: {
+        osd: 'CH1: RAMPA DISCRETA',
+        tag: 'SECUENCIA RAMPA DISCRETA r[n] = (A/N)·n',
+        title: 'Crecimiento lineal unipolar desde 0 V hasta +A',
+        desc: 'Aumenta proporcionalmente con el índice discreto n desde 0 hasta +A en cada período T = N·Ts. Representa acumuladores digitales o contadores ascendentes.',
+        callout: '<strong>Aplicación clave:</strong> Contadores de temporización para modulación PWM digital y rampas de aceleración de motores paso a paso.'
+      }
+    };
+
+    function selectDiscreteOtherWave(type) {
+      currentDiscreteOtherWave = type;
+      ['square', 'sawtooth', 'ramp'].forEach(t => {
+        const btn = document.getElementById('btn-dwave-' + t);
+        if (btn) btn.classList.toggle('active', t === type);
+      });
+
+      const info = discreteOtherMeta[type];
+      document.getElementById('dother-osd-type').textContent = info.osd;
+      document.getElementById('dother-wave-tag').textContent = info.tag;
+      document.getElementById('dother-wave-title').textContent = info.title;
+      document.getElementById('dother-wave-desc').textContent = info.desc;
+      document.getElementById('dother-wave-callout').innerHTML = info.callout;
+
+      updateDiscreteOtherLab();
+    }
+
+    function evaluateDiscreteOtherWave(type, phaseCycles, amp) {
+      const u = ((phaseCycles % 1) + 1) % 1;
+      if (type === 'square') {
+        return u < 0.5 ? amp : -amp;
+      } else if (type === 'sawtooth') {
+        return amp * (2 * u - 1);
+      } else {
+        return amp * u;
+      }
+    }
+
+    function updateDiscreteOtherLab() {
+      const freq = parseFloat(document.getElementById('ctrl-dother-freq').value);
+      const fs = parseFloat(document.getElementById('ctrl-dother-fs').value);
+      const amp = parseFloat(document.getElementById('ctrl-dother-amp').value);
+      const phaseDeg = parseFloat(document.getElementById('ctrl-dother-phase').value);
+
+      const Ts = 1 / fs;
+      const samplesPerPeriod = fs / freq;
+
+      document.getElementById('val-dother-freq').textContent = `${freq} Hz`;
+      document.getElementById('val-dother-fs').textContent = `${fs} Hz`;
+      document.getElementById('val-dother-amp').textContent = `${amp.toFixed(1)} V`;
+      document.getElementById('val-dother-phase').textContent = `${phaseDeg > 0 ? '+' : ''}${phaseDeg}°`;
+
+      document.getElementById('dother-osd-freq').textContent =
+        `f = ${freq} Hz | fs = ${fs} Hz (${samplesPerPeriod.toFixed(1)} muestras/ciclo)`;
+      document.getElementById('dother-osd-params').textContent = `A = ${amp.toFixed(1)} V | φ = ${phaseDeg}°`;
+      document.getElementById('dother-scale-info').textContent =
+        `Ts = ${(Ts * 1e3).toFixed(2)} ms | N = ${samplesPerPeriod.toFixed(1)} muestras/período`;
+
+      drawDiscreteOtherCanvas(freq, fs, amp, phaseDeg);
+    }
+
+    function drawDiscreteOtherCanvas(freq, fs, amp, phaseDeg) {
+      const canvas = document.getElementById('discrete-other-canvas');
+      if (!canvas) return;
+      const container = canvas.parentElement;
+      const rect = container ? container.getBoundingClientRect() : canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 56, padR = 20, padT = 20, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const yDivStep = getNiceStep((amp * 1.2) / 4);
+      const yMax = yDivStep * 4;
+
+      const period = 1 / freq;
+      const targetTimeWindow = Math.max(period * 3.5, 12 / fs);
+      const xDivStep = getNiceStep(targetTimeWindow / 8);
+      const tMax = xDivStep * 8;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula X
+      ctx.font = '11px "DM Sans", sans-serif';
+      for (let i = 0; i <= 8; i++) {
+        const x = padL + (i / 8) * plotW;
+        ctx.strokeStyle = i === 0 ? 'rgba(216, 255, 244, 0.5)' : 'rgba(130, 227, 210, 0.15)';
+        ctx.lineWidth = i === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.textAlign = 'center';
+        ctx.fillText(formatTimeLabel(i * xDivStep), x, h - 10);
+      }
+
+      // Cuadrícula Y
+      const midY = padT + plotH / 2;
+      for (let j = -4; j <= 4; j++) {
+        const y = midY - (j / 4) * (plotH / 2);
+        ctx.strokeStyle = j === 0 ? 'rgba(216, 255, 244, 0.55)' : 'rgba(130, 227, 210, 0.15)';
+        ctx.lineWidth = j === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        const voltVal = j * yDivStep;
+        ctx.fillStyle = j === 0 ? '#d8fff4' : '#8faab0';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${voltVal > 0 ? '+' : ''}${voltVal.toFixed(yDivStep < 1 ? 1 : 0)}V`, padL - 8, y + 4);
+      }
+      ctx.textAlign = 'left';
+
+      const phaseCyclesOffset = phaseDeg / 360;
+
+      // Envolvente continua tenue
+      ctx.save();
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.35)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px += 1) {
+        const t = (px / plotW) * tMax;
+        const vCont = evaluateDiscreteOtherWave(currentDiscreteOtherWave, freq * t + phaseCyclesOffset, amp);
+        const y = midY - (vCont / yMax) * (plotH / 2);
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Muestras discretas (Stems)
+      const totalSamples = Math.floor(tMax * fs);
+      const sampleStep = totalSamples > 200 ? Math.ceil(totalSamples / 200) : 1;
+
+      for (let n = 0; n <= totalSamples; n += sampleStep) {
+        const tn = n / fs;
+        const x = padL + (tn / tMax) * plotW;
+        const vn = evaluateDiscreteOtherWave(currentDiscreteOtherWave, (freq / fs) * n + phaseCyclesOffset, amp);
+        const y = midY - (vn / yMax) * (plotH / 2);
+
+        ctx.strokeStyle = 'rgba(48, 255, 0, 0.72)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x, midY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#30FF00';
+        ctx.beginPath();
+        ctx.arc(x, y, totalSamples > 120 ? 2.5 : 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // =========================================================================
+    // 6. EJERCICIOS PRÁCTICOS INTERACTIVOS (8 PREGUNTAS)
+    // =========================================================================
+    const quizQuestions = [
+      {
+        q: '1. ¿Cuál es la diferencia principal entre una señal analógica x(t) y una señal discreta en el tiempo x[n]?',
+        options: [
+          'La señal discreta x[n] solo está definida en instantes específicos t = n·Ts (n entero) y no contiene valores entre muestra y muestra',
+          'La señal discreta siempre tiene amplitud negativa',
+          'La señal analógica solo existe dentro de memorias de computadora'
+        ],
+        answer: 0,
+        explanation: 'Una señal discreta es una secuencia indexada por enteros n, obtenida al muestrear cada Ts = 1/fs segundos.'
+      },
+      {
+        q: '2. Según el Teorema de Muestreo de Nyquist-Shannon, si deseas digitalizar sin aliasing una señal cuya frecuencia máxima es 1,200 Hz, ¿qué condición debe cumplir fs?',
+        options: [
+          'fs debe ser exactamente igual a 600 Hz',
+          'fs debe ser estrictamente mayor a 2,400 Hz (fs > 2·fmax)',
+          'fs debe ser menor que 1,200 Hz'
+        ],
+        answer: 1,
+        explanation: 'Para reconstruir sin ambigüedad una señal de frecuencia fmax, la frecuencia de muestreo fs debe superar 2·fmax = 2,400 Hz.'
+      },
+      {
+        q: '3. Se muestrea un tono de f = 500 Hz con una frecuencia de muestreo fs = 4,000 Hz, pero luego se reproduce a fplay = 8,000 Hz. ¿Qué tono se escuchará?',
+        options: [
+          '250 Hz (una octava más grave)',
+          '500 Hz (sin cambio)',
+          '1,000 Hz (el doble de agudo y al doble de velocidad)'
+        ],
+        answer: 2,
+        explanation: 'Al reproducir a fplay = 2·fs, las muestras se leen al doble de velocidad, duplicando la frecuencia audible: 500 Hz × (8000/4000) = 1,000 Hz.'
+      },
+      {
+        q: '4. ¿Qué ocurre si muestreas una señal senoidal de 900 Hz utilizando una frecuencia de muestreo insuficiente fs = 1,000 Hz?',
+        options: [
+          'Se produce Aliasing: las muestras coinciden con una onda falsa de |900 − 1000| = 100 Hz',
+          'La señal aumenta su amplitud al doble automáticamente',
+          'La señal se convierte en corriente continua de 0 V'
+        ],
+        answer: 0,
+        explanation: 'Como fs = 1000 Hz < 2×900 Hz, ocurre solapamiento espectral (aliasing) y el sistema interpreta la señal como un tono de 100 Hz.'
+      },
+      {
+        q: '5. Si una secuencia discreta se define como x[n] = 3.3 V para todo n, ¿cuál es su frecuencia digital Ω y su desfase?',
+        options: [
+          'Ω = π rad/muestra y desfase de 90°',
+          'Ω = 0 rad/muestra y no posee desfase aplicable, pues todas sus muestras tienen el mismo valor constante',
+          'Ω = 2π rad/muestra y desfase de 180°'
+        ],
+        answer: 1,
+        explanation: 'Una señal DC discreta es constante para todo n; al no oscilar, su frecuencia es cero y desplazarla en n no altera sus valores.'
+      },
+      {
+        q: '6. Si una señal se muestrea a fs = 5,000 Hz, ¿cuánto tiempo transcurre entre una muestra x[n] y la siguiente x[n + 1]?',
+        options: [
+          'Ts = 0.2 ms (200 µs)',
+          'Ts = 5 ms',
+          'Ts = 2 ms'
+        ],
+        answer: 0,
+        explanation: 'El período de muestreo es Ts = 1 / fs = 1 / 5000 s = 0.0002 s = 0.2 ms.'
+      },
+      {
+        q: '7. ¿Qué diferencia a una señal discreta en el tiempo de una señal propiamente digital?',
+        options: [
+          'No existe ninguna diferencia entre ambas',
+          'La señal digital tiene tiempo continuo pero amplitud discreta',
+          'La señal digital es discreta tanto en el tiempo (muestreo) como en la amplitud (cuantización en niveles binarios finitos)'
+        ],
+        answer: 2,
+        explanation: 'Muestrear discretiza el eje del tiempo; cuantizar discretiza el eje de amplitud para representarlo con bits.'
+      },
+      {
+        q: '8. En el estándar de audio CD, la frecuencia de muestreo es fs = 44.1 kHz. ¿Por qué se eligió ese valor?',
+        options: [
+          'Porque es ligeramente superior al doble del límite audible humano (~20 kHz × 2 = 40 kHz), dando margen al filtro antialiasing',
+          'Porque los parlantes no pueden vibrar a más de 44 Hz',
+          'Porque es la frecuencia de la red eléctrica domiciliaria'
+        ],
+        answer: 0,
+        explanation: '44.1 kHz supera la frecuencia de Nyquist de 40 kHz para audio audible, permitiendo diseñar filtros antialiasing realizables.'
+      }
+    ];
+
+    const userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((item, qIdx) => {
+        const answered = userAnswers[qIdx] !== null;
+        return `
+          <div class="quiz-item-card">
+            <p class="quiz-q-title">${item.q}</p>
+            <div class="quiz-options">
+              ${item.options.map((opt, oIdx) => {
+                let btnClass = 'quiz-opt-btn';
+                if (answered) {
+                  if (oIdx === item.answer) btnClass += ' correct';
+                  else if (oIdx === userAnswers[qIdx]) btnClass += ' wrong';
+                  else btnClass += ' dimmed';
+                }
+                return `<button type="button" onclick="answerQuiz(${qIdx}, ${oIdx})" class="${btnClass}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `<div class="quiz-feedback"><strong>Explicación:</strong> ${item.explanation}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${quizQuestions.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers.fill(null);
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 7. INICIALIZACIÓN Y REDIMENSIONAMIENTO ADAPTATIVO DE CANVAS
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      updateDiscreteLab();
+      updateDiscreteOtherLab();
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const canvasResizeObserver = new ResizeObserver(() => {
+        updateDiscreteLab();
+        updateDiscreteOtherLab();
+      });
+      const discWrap = document.getElementById('discrete-sine-canvas')?.parentElement;
+      const otherWrap = document.getElementById('discrete-other-canvas')?.parentElement;
+      if (discWrap) canvasResizeObserver.observe(discWrap);
+      if (otherWrap) canvasResizeObserver.observe(otherWrap);
+    }
+
+    updateDiscreteLab();
+    updateDiscreteOtherLab();
+    renderQuiz();
+  </script>
+</body>
+</html>

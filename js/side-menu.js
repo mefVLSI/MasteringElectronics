@@ -63,6 +63,11 @@
             num: "3.1",
             title: "Señales: conceptos, parámetros e importancia",
             path: "dsd/signals_base.html"
+          },
+          {
+            num: "3.2",
+            title: "Señales discretas y muestreo",
+            path: "dsd/signals_discrete.html"
           }
         ]
       }

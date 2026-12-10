@@ -73,6 +73,11 @@
             num: "3.2",
             title: "Señales discretas y muestreo",
             path: "dsd/signals_discrete.html"
+          },
+          {
+            num: "3.3",
+            title: "Periodicidad y rango de frecuencias en señales discretas",
+            path: "dsd/signals_period.html"
           }
         ]
       }

@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Periodicidad y rango de frecuencias en señales discretas</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía del laboratorio de referencia) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado antes del renderizado para evitar parpadeos
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Hoja de estilos compartida para todos los laboratorios -->
+  <link rel="stylesheet" href="../css/lab-styles.css" />
+
+  <!-- Estilos específicos complementarios para este módulo -->
+  <style>
+    .brand-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 16.5px;
+      line-height: 1.2;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .scope-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(29, 70, 82, 0.72);
+      border-left: 4px solid var(--mint-bright);
+      color: #e6f6f3;
+      font-size: 13.5px;
+      margin: 14px 0 20px;
+    }
+
+    .scope-notice strong {
+      color: var(--mint-bright);
+    }
+
+    .eq-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      color: var(--heading-color);
+      text-align: center;
+    }
+
+    .quiz-feedback {
+      font-size: 13px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--math-box-bg);
+      border-left: 4px solid var(--teal);
+      color: var(--text);
+    }
+
+    .signals-canvas-wrap {
+      aspect-ratio: 16 / 10;
+      min-height: 310px;
+    }
+
+    #period-dual-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .dual-controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .dual-controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sig-panel-box {
+      background: var(--cream);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sig-panel-box.sig1 {
+      border-top: 3px solid #22c55e;
+    }
+
+    .sig-panel-box.sig2 {
+      border-top: 3px solid #f59e0b;
+    }
+
+    .sig-panel-box.disabled-panel {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .arg-table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .arg-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: center;
+      font-family: "Space Grotesk", sans-serif;
+    }
+
+    .arg-table th,
+    .arg-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .arg-table th {
+      background: var(--math-box-bg);
+      color: var(--heading-color);
+      font-weight: 700;
+    }
+
+    .arg-table td.s1-cell {
+      color: #15803d;
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .arg-table td.s1-cell {
+      color: #86efac;
+    }
+
+    .arg-table td.s2-cell {
+      color: #b45309;
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .arg-table td.s2-cell {
+      color: #fcd34d;
+    }
+
+    .status-badge-period {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .status-badge-period.periodic {
+      background: rgba(21, 128, 61, 0.16);
+      color: #15803d;
+      border: 1px solid rgba(21, 128, 61, 0.35);
+    }
+
+    html[data-theme="dark"] .status-badge-period.periodic {
+      color: #86efac;
+      background: rgba(21, 128, 61, 0.25);
+    }
+
+    .status-badge-period.aperiodic {
+      background: var(--pale);
+      color: var(--orange);
+      border: 1px solid var(--tag-amber-border);
+    }
+
+    .status-badge-period.identical {
+      background: rgba(8, 125, 121, 0.18);
+      color: var(--teal);
+      border: 1px solid var(--teal);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #ffffff;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    html[data-theme="dark"] .step-badge {
+      color: #05181c;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido del laboratorio</a>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Icono de Periodicidad Discreta -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="2" y1="13" x2="22" y2="13" stroke-opacity="0.4" />
+            <line x1="4" y1="13" x2="4" y2="6" />
+            <circle cx="4" cy="5.5" r="1.7" fill="currentColor" />
+            <line x1="9" y1="13" x2="9" y2="19" />
+            <circle cx="9" cy="19.5" r="1.7" fill="currentColor" />
+            <line x1="15" y1="13" x2="15" y2="6" />
+            <circle cx="15" cy="5.5" r="1.7" fill="currentColor" />
+            <line x1="20" y1="13" x2="20" y2="19" />
+            <circle cx="20" cy="19.5" r="1.7" fill="currentColor" />
+            <path d="M4 2.5 H15" stroke-dasharray="2 2" />
+          </svg>
+        </div>
+        <div>
+          <p class="brand-title">Periodicidad en señales discretas</p>
+          <p class="brand-sub">Laboratorio Interactivo de Procesamiento Digital de Señales (DSP)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/8</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('concept')" id="tab-concept" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Periodicidad y Rango de Frecuencias</span>
+        </button>
+        <button type="button" onclick="switchSection('interactive')" id="tab-interactive" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Comparador Senoidal Interactivo</span>
+        </button>
+        <button type="button" onclick="switchSection('examples')" id="tab-examples" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Cómo Hallar el Período y Ejemplos</span>
+        </button>
+        <button type="button" onclick="switchSection('exercises')" id="tab-exercises" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Ejercicios Prácticos</span>
+        </button>
+      </nav>
+
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle-btn"
+        onclick="toggleTheme()"
+        aria-label="Cambiar entre tema claro y tema oscuro"
+        title="Cambiar tema de color"
+      >
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        onclick="toggleSidebar()"
+        aria-label="Abrir panel de navegación del sitio"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo oscuro para menú móvil -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== -->
+  <div class="layout-wrapper">
+    <main id="main">
+      <div>
+
+        <!-- =======================================================================
+             SECCIÓN 01: CONCEPTO DE PERÍODO EN SEÑALES DISCRETAS Y RANGO DE FRECUENCIAS
+        ======================================================================== -->
+        <section id="section-concept" class="section-view space-y-lg">
+          <!-- Hero -->
+          <div class="hero-box">
+            <div>
+              <span class="pill">
+                <span class="pill-dot"></span>
+                Periodicidad en Tiempo Discreto • Análisis de Senoidales
+              </span>
+              <h1>
+                Período y rango de frecuencias en <span>señales discretas</span>
+              </h1>
+              <p>
+                En el mundo continuo, toda señal senoidal <em>x(t) = A · sen(2π f t + φ)</em> es periódica para cualquier frecuencia <em>f</em>. Sin embargo, al pasar al dominio discreto <strong>x[n] = A · sen(Ω n + φ)</strong>, el índice <strong>n</strong> solo puede tomar <strong>valores enteros</strong>, lo que cambia radicalmente las reglas de la periodicidad.
+              </p>
+
+              <div class="scope-notice">
+                <span>🔁</span>
+                <div>
+                  <strong>Dos propiedades únicas del mundo discreto:</strong> (1) Una senoidal discreta solo es periódica si su frecuencia relativa <strong>f / f<sub>s</sub></strong> es un <strong>número racional</strong>; y (2) las senoidales discretas tienen un <strong>rango limitado de frecuencias únicas</strong>: sumar múltiplos enteros de <em>f<sub>s</sub></em> (o de <em>2π</em> en Ω) produce exactamente la misma secuencia de muestras.
+                </div>
+              </div>
+
+              <div class="hero-actions">
+                <button type="button" onclick="switchSection('interactive')" class="btn primary">
+                  <span>Abrir Comparador Interactivo</span>
+                  <span>→</span>
+                </button>
+                <a href="signals_discrete.html" class="btn">
+                  <span>← Repasar Muestreo y Nyquist</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Tarjetas conceptuales -->
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon">📏</div>
+                <div>
+                  <h3>Definición de Período Fundamental (N)</h3>
+                  <p>
+                    Una secuencia <em>x[n]</em> es periódica si existe un <strong>entero positivo N</strong> tal que <strong>x[n + N] = x[n]</strong> para todo <em>n ∈ ℤ</em>. El menor entero <em>N &gt; 0</em> que cumple esto es el <strong>período fundamental</strong> (medido en <em>muestras</em>).
+                  </p>
+                </div>
+              </div>
+
+              <div class="analogy-card">
+                <div class="analogy-icon">🎡</div>
+                <div>
+                  <h3>Rango Limitado de Frecuencias</h3>
+                  <p>
+                    Como <em>sen((Ω + 2πk)n + φ) = sen(Ωn + φ + 2πkn) = sen(Ωn + φ)</em> para cualquier entero <em>k</em>, todas las frecuencias discretas distintas caben dentro de un intervalo de ancho <strong>2π</strong> (es decir, <strong>−π &lt; Ω ≤ π</strong> o <strong>−f<sub>s</sub>/2 &lt; f ≤ f<sub>s</sub>/2</strong>).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FUNDAMENTOS MATEMÁTICOS DEL ARGUMENTO SENOIDAL -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Análisis del Argumento Senoidal Discreto</span>
+              <h2>
+                ¿Por qué el Argumento θ[n] = Ω·n + φ Limita la Frecuencia y Condiciona el Período?
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Al evaluar una senoidal continua <em>x(t) = A · sen(2π f t + φ)</em> en los instantes <em>t = n · T<sub>s</sub> = n / f<sub>s</sub></em>, el argumento de la función seno se convierte en:
+              </p>
+            </div>
+
+            <div class="math-grid" style="grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));">
+              <div class="math-box">
+                <div class="math-label">1. Estructura del Argumento θ[n]</div>
+                <div class="math-formula">θ[n] = 2π · (f / f<sub>s</sub>) · n + φ = Ω · n + φ</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  En cada nueva muestra (al pasar de <em>n</em> a <em>n + 1</em>), el argumento avanza exactamente <strong>Δθ = Ω = 2π(f / f<sub>s</sub>)</strong> radianes.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">2. Condición de Periodicidad (N entero)</div>
+                <div class="math-formula">Ω · N = 2π · k &nbsp;⇒&nbsp; f / f<sub>s</sub> = k / N</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Para que <em>x[n + N] = x[n]</em>, tras <em>N</em> muestras el argumento debe haber dado un número <strong>entero k de vueltas completas (2πk)</strong>. Esto exige que <em>f / f<sub>s</sub></em> sea una fracción irreducible <strong>k / N</strong>.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">3. Equivalencia de Frecuencias (Módulo 2π)</div>
+                <div class="math-formula">f<sub>2</sub> = f<sub>1</sub> + m · f<sub>s</sub> &nbsp;(m ∈ ℤ)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Si dos señales tienen frecuencias separadas por un múltiplo entero de <em>f<sub>s</sub></em>, sus argumentos en cada muestra entera <em>n</em> difieren en <strong>2π · m · n</strong>, produciendo exactamente el mismo valor de seno.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">4. Máxima Oscilación Posible (Ω = π)</div>
+                <div class="math-formula">f<sub>max</sub> = f<sub>s</sub> / 2 &nbsp;⇒&nbsp; x[n] = A·sen(πn + φ)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  La oscilación discreta más rápida ocurre cuando el argumento salta <strong>π rad (180°)</strong> por muestra (<em>N = 2</em> muestras por ciclo). Si <em>f</em> sigue subiendo por encima de <em>f<sub>s</sub>/2</em>, la señal aparente vuelve a hacerse más lenta.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- COMPARATIVA VISUAL DE RANGO LIMITADO DE FRECUENCIAS -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Comportamiento al Aumentar la Frecuencia</span>
+              <h2>
+                ¿Qué Ocurre Cuando f Recorre de 0 a f<sub>s</sub>?
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                A diferencia de una señal continua cuya rapidez crece indefinidamente al aumentar <em>f</em>, una señal discreta alcanza su máxima velocidad de oscilación en <strong>f = f<sub>s</sub> / 2</strong> y luego retrocede.
+              </p>
+            </div>
+
+            <div class="waves-grid">
+              <div class="math-box space-y-md">
+                <div class="math-label">📈 Tramo 1: De f = 0 hasta f = f<sub>s</sub> / 2 (0 ≤ Ω ≤ π)</div>
+                <h3 style="margin:0">La oscilación se acelera hasta el límite de Nyquist</h3>
+                <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+                  <li><strong>f = 0 (Ω = 0):</strong> Argumento constante <em>θ[n] = φ</em>. Señal DC sin oscilación.</li>
+                  <li><strong>f = f<sub>s</sub> / 8 (Ω = π/4):</strong> El argumento avanza 45° por muestra. Se necesitan <strong>N = 8 muestras</strong> para completar 1 ciclo.</li>
+                  <li><strong>f = f<sub>s</sub> / 4 (Ω = π/2):</strong> El argumento avanza 90° por muestra. Período de <strong>N = 4 muestras</strong>.</li>
+                  <li><strong>f = f<sub>s</sub> / 2 (Ω = π):</strong> El argumento avanza 180° por muestra, alternando signo en cada índice (<em>+1, −1, +1, −1...</em>). Período mínimo de <strong>N = 2 muestras</strong>.</li>
+                </ul>
+              </div>
+
+              <div class="math-box space-y-md">
+                <div class="math-label">🔄 Tramo 2: Más allá de f<sub>s</sub> / 2 (π &lt; Ω &lt; 2π)</div>
+                <h3 style="margin:0">La oscilación vuelve a hacerse lenta (Solapamiento)</h3>
+                <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+                  <li><strong>f = 3f<sub>s</sub> / 4 (Ω = 3π/2):</strong> Avanzar +270° por muestra equivale a retroceder −90° (<em>−π/2</em>). Produce la misma velocidad que <em>f = f<sub>s</sub>/4</em> (solo invertida en fase/signo).</li>
+                  <li><strong>f = 7f<sub>s</sub> / 8 (Ω = 7π/4):</strong> Avanzar +315° equivale a retroceder −45° (<em>−π/4</em>). Misma rapidez lenta de <strong>N = 8 muestras</strong>.</li>
+                  <li><strong>f = f<sub>s</sub> (Ω = 2π):</strong> El argumento salta 360° en cada muestra: <em>sen(2πn + φ) = sen(φ)</em>. ¡Vuelve a verse como una señal DC constante!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer" style="justify-content:flex-end">
+            <button type="button" onclick="switchSection('interactive')" class="btn primary">
+              Siguiente: Explorar en el Comparador Senoidal Interactivo →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 02: LABORATORIO INTERACTIVO DE 1 O 2 SEÑALES SENOIDALES DISCRETAS
+        ======================================================================== -->
+        <section id="section-interactive" class="section-view hidden space-y-lg">
+          <div class="space-y-md">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Laboratorio Interactivo de Periodicidad y Argumento</span>
+                <h2>
+                  Comparador de Una o Dos Señales Senoidales Discretas
+                </h2>
+                <p>
+                  Activa una única señal para estudiar su argumento <em>θ[n]</em> y período <em>N</em>, o habilita la <strong>Señal 2</strong> para comprobar cómo frecuencias distintas pueden generar idénticas muestras discretas.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="applyPeriodPreset('single_N8')" class="btn small">1 Señal (N = 8 muestras)</button>
+                <button type="button" onclick="applyPeriodPreset('single_nyquist')" class="btn small">1 Señal Límite (Ω = π, N = 2)</button>
+                <button type="button" onclick="applyPeriodPreset('dual_alias')" class="btn small">Comparar Alias (f₁ = 100 Hz vs f₂ = 900 Hz)</button>
+                <button type="button" onclick="applyPeriodPreset('dual_mirror')" class="btn small">Comparar Espejo (Ω₁ = π/4 vs Ω₂ = 7π/4)</button>
+                <button type="button" onclick="applyPeriodPreset('dual_period')" class="btn small">Distinto Período (N₁ = 4 vs N₂ = 6)</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Columna izquierda: Pantalla + Tabla en vivo del argumento -->
+              <div class="sim-left-col">
+                <div class="scope-screen-card">
+                  <div class="osd-bar">
+                    <div class="osd-group">
+                      <span class="osd-ch1" id="per-osd-s1">x₁[n]: N₁ = 8 | Ω₁ = 0.25π rad</span>
+                      <span class="osd-trig" id="per-osd-s2">x₂[n]: N₂ = 8 | Ω₂ = 2.25π rad</span>
+                    </div>
+                    <div class="osd-group">
+                      <span style="color:#d8fff4" id="per-osd-fs">fs = 800 Hz</span>
+                    </div>
+                  </div>
+
+                  <div class="canvas-wrap signals-canvas-wrap">
+                    <canvas id="period-dual-canvas"></canvas>
+                  </div>
+
+                  <div class="cursor-footer">
+                    <span id="per-footer-info">Eje horizontal: índice de muestra n (0 a 16)</span>
+                    <span>
+                      <span style="color:#30FF00">● x₁[n]</span> &nbsp;|&nbsp;
+                      <span style="color:#ffb347">◆ x₂[n]</span>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Tabla en vivo del argumento θ[n] = Ω·n + φ -->
+                <div class="card">
+                  <div class="ctrl-head" style="margin-bottom:8px">
+                    <h3 class="ctrl-title">
+                      <span class="dot-indicator"></span>
+                      <span>Evaluación Muestra a Muestra del Argumento θ[n] = Ω·n + φ</span>
+                    </h3>
+                    <span class="wave-tag" id="arg-mode-tag">Modo: 2 Señales</span>
+                  </div>
+                  <p style="margin:0;font-size:13px;color:var(--muted)">
+                    Observa el valor exacto del argumento dentro de <strong>sen(θ[n])</strong> para los primeros índices enteros <em>n</em>. Cuando dos señales tienen argumentos que difieren en <strong>2π · k</strong> (múltiplos de 360°), sus valores de salida <em>x[n]</em> coinciden exactamente.
+                  </p>
+
+                  <div class="arg-table-wrap">
+                    <table class="arg-table" id="arg-values-table">
+                      <!-- Generado dinámicamente por JS -->
+                    </table>
+                  </div>
+
+                  <div id="comparison-diagnosis-box" class="status-badge-period identical" style="display:block;margin-top:12px">
+                    ✓ Observación: Aunque f₁ = 100 Hz y f₂ = 900 Hz son distintas, como f₂ = f₁ + fs, sus argumentos difieren en 2π·n y producen exactamente las mismas muestras.
+                  </div>
+                </div>
+              </div>
+
+              <!-- Columna derecha: Controles de Muestreo, Señal 1 y Señal 2 -->
+              <div class="sim-right-col">
+                <div class="card">
+                  <div class="ctrl-head">
+                    <h3 class="ctrl-title">
+                      <span class="dot-indicator"></span>
+                      <span>Reloj de Muestreo y Modo de Vista</span>
+                    </h3>
+                    <button type="button" id="btn-toggle-sig2" onclick="toggleSecondSignal()" class="btn small active">
+                      ✓ Señal 2 Activada
+                    </button>
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Frecuencia de Muestreo Global (f<sub>s</sub>)</span>
+                      <span class="slider-val" id="val-per-fs">800 Hz (Ts = 1.25 ms)</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="ctrl-per-fs"
+                      min="200"
+                      max="2000"
+                      step="100"
+                      value="800"
+                      oninput="updatePeriodLab()"
+                      class="lab-slider"
+                    />
+                  </div>
+
+                  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+                    <label style="font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:7px;cursor:pointer">
+                      <input type="checkbox" id="chk-show-envelope" checked onchange="updatePeriodLab()" />
+                      <span>Mostrar envolventes continuas x(t) de referencia</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Controles individuales de Señal 1 y Señal 2 -->
+                <div class="dual-controls-grid">
+                  <!-- SEÑAL 1 -->
+                  <div class="sig-panel-box sig1">
+                    <div class="ctrl-head" style="margin-bottom:10px">
+                      <h3 class="ctrl-title" style="font-size:14.5px">
+                        <span class="dot-indicator" style="background:#22c55e"></span>
+                        <span>Señal 1: x₁[n]</span>
+                      </h3>
+                    </div>
+
+                    <div class="slider-block">
+                      <div class="slider-label-row">
+                        <span>Amplitud (A₁)</span>
+                        <span class="slider-val" id="val-s1-amp">4.0 V</span>
+                      </div>
+                      <input type="range" id="ctrl-s1-amp" min="0.5" max="8" step="0.5" value="4.0" oninput="updatePeriodLab()" class="lab-slider" />
+                    </div>
+
+                    <div class="slider-block">
+                      <div class="slider-label-row">
+                        <span>Frecuencia (f₁)</span>
+                        <span class="slider-val" id="val-s1-freq">100 Hz</span>
+                      </div>
+                      <input type="range" id="ctrl-s1-freq" min="0" max="2000" step="25" value="100" oninput="updatePeriodLab()" class="lab-slider" />
+                    </div>
+
+                    <div class="slider-block">
+                      <div class="slider-label-row">
+                        <span>Desfase (φ₁)</span>
+                        <span class="slider-val" id="val-s1-phase">0°</span>
+                      </div>
+                      <input type="range" id="ctrl-s1-phase" min="-180" max="180" step="15" value="0" oninput="updatePeriodLab()" class="lab-slider" />
+                    </div>
+
+                    <div class="math-box" style="padding:10px;margin-top:8px">
+                      <div class="math-label">Argumento y Período x₁[n]</div>
+                      <div class="math-formula" style="font-size:12px" id="eq-s1-live">θ₁[n] = 0.25π·n + 0°</div>
+                      <div class="status-badge-period periodic" id="badge-s1-period">Período N₁ = 8 muestras</div>
+                    </div>
+                  </div>
+
+                  <!-- SEÑAL 2 -->
+                  <div class="sig-panel-box sig2" id="panel-sig2-controls">
+                    <div class="ctrl-head" style="margin-bottom:10px">
+                      <h3 class="ctrl-title" style="font-size:14.5px">
+                        <span class="dot-indicator orange"></span>
+                        <span>Señal 2: x₂[n]</span>
+                      </h3>
+                    </div>
+
+                    <div class="slider-block">
+                      <div class="slider-label-row">
+                        <span>Amplitud (A₂)</span>
+                        <span class="slider-val orange" id="val-s2-amp">4.0 V</span>
+                      </div>
+                      <input type="range" id="ctrl-s2-amp" min="0.5" max="8" step="0.5" value="4.0" oninput="updatePeriodLab()" class="lab-slider amber-slider" />
+                    </div>
+
+                    <div class="slider-block">
+                      <div class="slider-label-row">
+                        <span>Frecuencia (f₂)</span>
+                        <span class="slider-val orange" id="val-s2-freq">900 Hz</span>
+                      </div>
+                      <input type="range" id="ctrl-s2-freq" min="0" max="2000" step="25" value="900" oninput="updatePeriodLab()" class="lab-slider amber-slider" />
+                    </div>
+
+                    <div class="slider-block">
+                      <div class="slider-label-row">
+                        <span>Desfase (φ₂)</span>
+                        <span class="slider-val orange" id="val-s2-phase">0°</span>
+                      </div>
+                      <input type="range" id="ctrl-s2-phase" min="-180" max="180" step="15" value="0" oninput="updatePeriodLab()" class="lab-slider amber-slider" />
+                    </div>
+
+                    <div class="math-box" style="padding:10px;margin-top:8px">
+                      <div class="math-label">Argumento y Período x₂[n]</div>
+                      <div class="math-formula" style="font-size:12px" id="eq-s2-live">θ₂[n] = 2.25π·n + 0°</div>
+                      <div class="status-badge-period periodic" id="badge-s2-period">Período N₂ = 8 muestras</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('concept')" class="btn">
+              ← Anterior: Periodicidad y Rango de Frecuencias
+            </button>
+            <button type="button" onclick="switchSection('examples')" class="btn primary">
+              Siguiente: Cómo Hallar el Período y Ejemplos →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 03: CÓMO ENCONTRAR EL PERÍODO Y EJEMPLOS RESUELTOS
+        ======================================================================== -->
+        <section id="section-examples" class="section-view hidden space-y-lg">
+          <!-- Procedimiento paso a paso -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Procedimiento Analítico</span>
+              <h2>
+                ¿Cómo Encontrar el Período Fundamental (N) de una Señal Discreta?
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Sigue estos cuatro pasos para determinar si cualquier secuencia senoidal discreta (o combinación de ellas) es periódica y cuál es su período fundamental <em>N</em>.
+              </p>
+            </div>
+
+            <div class="math-grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+              <div class="math-box">
+                <div class="math-label"><span class="step-badge">1</span> Identificar la Frecuencia Digital Ω</div>
+                <div class="math-formula">x[n] = A · sen(Ω · n + φ)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Extrae el coeficiente <strong>Ω</strong> que multiplica directamente a la variable entera <em>n</em>. Si la señal viene dada con <em>f</em> y <em>f<sub>s</sub></em>, calcula <strong>Ω = 2π · (f / f<sub>s</sub>)</strong>.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label"><span class="step-badge">2</span> Calcular la Relación Ω / (2π)</div>
+                <div class="math-formula">Ω / (2π) = f / f<sub>s</sub></div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Divide Ω entre <em>2π</em>. Si el resultado contiene factores irracionales como <strong>π</strong> (por ejemplo <em>Ω = 2 rad/muestra</em>, donde <em>Ω/2π = 1/π</em>) o <em>√2</em>, la señal <strong>NO es periódica</strong>.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label"><span class="step-badge">3</span> Simplificar a Fracción Irreducible</div>
+                <div class="math-formula">Ω / (2π) = k / N &nbsp;(MCD(k, N) = 1)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Si <em>Ω / 2π</em> es racional, simplifica la fracción al máximo dividiendo numerador y denominador por su máximo común divisor. El denominador <strong>N</strong> es el <strong>período fundamental</strong> y <strong>k</strong> es el número de ciclos completos contenidos en esas <em>N</em> muestras.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label"><span class="step-badge">4</span> Suma de Varias Señales Periódicas</div>
+                <div class="math-formula">N<sub>total</sub> = MCM(N<sub>1</sub>, N<sub>2</sub>, ...)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Si <em>x[n] = x₁[n] + x₂[n]</em> y ambas son periódicas con períodos <em>N₁</em> y <em>N₂</em>, la señal compuesta es periódica con período igual al <strong>Mínimo Común Múltiplo (MCM)</strong> de ambos.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Ejemplos Resueltos Detallados -->
+          <div>
+            <span class="num">Casos de Estudio Paso a Paso</span>
+            <h2>Ejemplos Resueltos de Cálculo de Período Discreto</h2>
+          </div>
+
+          <div class="waves-grid">
+            <!-- Ejemplo 1 -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">Ejemplo 1: Senoidal con Frecuencia Racional</h3>
+                <span class="wave-tag">Periódica • N = 12</span>
+              </div>
+              <div class="eq-pill">x[n] = 5 · sen((5π / 6) · n + π/4)</div>
+              <div style="font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+                <p style="margin:0"><strong>1. Identificar Ω:</strong> El coeficiente de <em>n</em> es <em>Ω = 5π / 6</em> rad/muestra (el desfase <em>φ = π/4</em> no afecta el período).</p>
+                <p style="margin:0"><strong>2. Dividir entre 2π:</strong> (5π / 6) / (2π) = 5 / 12.</p>
+                <p style="margin:0"><strong>3. Fracción irreducible:</strong> Como 5 y 12 no tienen divisores comunes distintos de 1, la fracción ya es irreducible: <em>k = 5</em> y <strong>N = 12 muestras</strong>.</p>
+              </div>
+              <div class="callout" style="padding:10px 14px">
+                <strong>Interpretación:</strong> La secuencia repite exactamente sus valores cada <strong>12 muestras</strong>, completando <strong>5 ciclos</strong> completos dentro de ese intervalo.
+              </div>
+            </article>
+
+            <!-- Ejemplo 2 -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">Ejemplo 2: Argumento sin Factor π</h3>
+                <span class="wave-tag amber">Aperiódica • No existe N</span>
+              </div>
+              <div class="eq-pill">x[n] = 3 · cos(2 · n − 0.5)</div>
+              <div style="font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+                <p style="margin:0"><strong>1. Identificar Ω:</strong> Aquí <em>Ω = 2</em> rad/muestra (observa que no está multiplicado por π).</p>
+                <p style="margin:0"><strong>2. Dividir entre 2π:</strong> Ω / (2π) = 2 / (2π) = <strong>1 / π</strong>.</p>
+                <p style="margin:0"><strong>3. Evaluar racionalidad:</strong> Como π es un número irracional, <em>1/π</em> jamás puede escribirse como <em>k/N</em> con enteros.</p>
+              </div>
+              <div class="callout warning" style="padding:10px 14px">
+                <strong>Conclusión:</strong> Aunque en tiempo continuo <em>cos(2t)</em> es periódica con <em>T = π s</em>, la secuencia discreta <strong>x[n] = 3·cos(2n − 0.5) NO es periódica</strong>; nunca repite exactamente el mismo valor.
+              </div>
+            </article>
+
+            <!-- Ejemplo 3 -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">Ejemplo 3: Muestreo y Equivalencia de Frecuencias</h3>
+                <span class="wave-tag">Periódica • N = 5</span>
+              </div>
+              <div class="eq-pill">f = 1,400 Hz &nbsp;|&nbsp; f<sub>s</sub> = 1,000 Hz</div>
+              <div style="font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+                <p style="margin:0"><strong>1. Calcular Ω:</strong> Ω = 2π · (1400 / 1000) = 2π · (7 / 5) = 14π / 5 rad/muestra.</p>
+                <p style="margin:0"><strong>2. Fracción irreducible:</strong> f / f<sub>s</sub> = 1400 / 1000 = <strong>7 / 5</strong>. Por tanto, el período fundamental es <strong>N = 5 muestras</strong>.</p>
+                <p style="margin:0"><strong>3. Frecuencia equivalente en el rango base:</strong> Restando <em>f<sub>s</sub></em>, <em>1400 − 1000 = 400 Hz</em> (Ω<sub>eq</sub> = 4π/5), que comparte exactamente el mismo período <strong>N = 5</strong>.</p>
+              </div>
+              <div class="callout" style="padding:10px 14px">
+                <strong>Dato clave:</strong> Ambas señales (1,400 Hz y 400 Hz muestreadas a 1,000 Hz) generan las mismas muestras y se repiten cada <strong>5 índices</strong>.
+              </div>
+            </article>
+
+            <!-- Ejemplo 4 -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">Ejemplo 4: Suma de Dos Senoidales Discretas</h3>
+                <span class="wave-tag">Periódica • N = 12</span>
+              </div>
+              <div class="eq-pill">x[n] = sen((π / 2)·n) + 2·cos((π / 3)·n)</div>
+              <div style="font-size:13.5px;display:flex;flex-direction:column;gap:6px">
+                <p style="margin:0"><strong>1. Primer término:</strong> Ω₁ = π/2 ⇒ Ω₁/(2π) = 1/4 ⇒ <strong>N₁ = 4 muestras</strong>.</p>
+                <p style="margin:0"><strong>2. Segundo término:</strong> Ω₂ = π/3 ⇒ Ω₂/(2π) = 1/6 ⇒ <strong>N₂ = 6 muestras</strong>.</p>
+                <p style="margin:0"><strong>3. Período compuesto:</strong> Calculamos el mínimo común múltiplo: <strong>N = MCM(4, 6) = 12 muestras</strong>.</p>
+              </div>
+              <div class="callout" style="padding:10px 14px">
+                <strong>Verificación:</strong> En 12 muestras, el primer término realiza exactamente 3 ciclos (12/4) y el segundo realiza 2 ciclos (12/6), volviendo ambos simultáneamente a su fase inicial.
+              </div>
+            </article>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('interactive')" class="btn">
+              ← Anterior: Comparador Senoidal Interactivo
+            </button>
+            <button type="button" onclick="switchSection('exercises')" class="btn primary">
+              Siguiente: Ejercicios Prácticos →
+            </button>
+          </div>
+        </section>
+
+        <!-- =======================================================================
+             SECCIÓN 04: EJERCICIOS PRÁCTICOS SOBRE PERIODICIDAD EN SEÑALES DISCRETAS
+        ======================================================================== -->
+        <section id="section-exercises" class="section-view hidden space-y-md">
+          <div class="quiz-topbar">
+            <div>
+              <span class="num">Evaluación de Comprensión DSP</span>
+              <h2>
+                Ejercicios Prácticos: Período y Frecuencias en Señales Discretas
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Resuelve cada ejercicio aplicando las condiciones de racionalidad, simplificación de fracciones y equivalencia módulo 2π.
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="score-pill" id="desktop-score-badge">
+                Puntuación: 0 / 8
+              </div>
+              <button type="button" onclick="resetQuiz()" class="btn small">
+                Reiniciar Ejercicios
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="quiz-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('examples')" class="btn">
+              ← Anterior: Cómo Hallar el Período y Ejemplos
+            </button>
+            <a href="signals_discrete.html" class="btn">
+              Repasar Muestreo y Aliasing (signals_discrete.html) →
+            </a>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =======================================================================
+           BOTÓN INFERIOR PARA VOLVER A INDEX.HTML
+      ======================================================================== -->
+      <div class="back-home-bar">
+        <p>
+          ¿Deseas explorar otro módulo de <strong>Aprendizaje electrónico interactivo</strong>?
+        </p>
+        <a href="../index.html" class="btn dark">
+          <span>←</span>
+          <span>Volver a la Página Principal</span>
+        </a>
+      </div>
+    </main>
+
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio"></aside>
+    <script src="../js/side-menu.js"></script>
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    // =========================================================================
+    // 0. GESTIÓN DE TEMA CLARO / OSCURO
+    // =========================================================================
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+
+      if (nextTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      try {
+        localStorage.setItem('site-theme', nextTheme);
+      } catch (e) {}
+
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('side-panel');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (sidebar) sidebar.classList.toggle('open');
+      if (backdrop) backdrop.classList.toggle('open');
+    }
+
+    // =========================================================================
+    // 1. NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchSection(sectionId) {
+      const sections = ['concept', 'interactive', 'examples', 'exercises'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      if (sectionId === 'interactive') {
+        requestAnimationFrame(() => updatePeriodLab());
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 2. MATEMÁTICA EXACTA DE PERIODICIDAD DISCRETA (MCD Y FRACCIONES)
+    // =========================================================================
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a;
+    }
+
+    function lcm(a, b) {
+      if (a === 0 || b === 0) return 0;
+      return Math.abs(a * b) / gcd(a, b);
+    }
+
+    // Calcula k y N irreducibles para f / fs
+    function computeDiscretePeriodInfo(freq, fs) {
+      if (freq === 0) {
+        return { isConstant: true, k: 0, N: 1, omegaPi: 0 };
+      }
+      // Multiplicamos por 100 para manejar pasos de 25 Hz exactamente como enteros
+      const num = Math.round(freq * 100);
+      const den = Math.round(fs * 100);
+      const divisor = gcd(num, den);
+      const k = num / divisor;
+      const N = den / divisor;
+      const omegaPi = (2 * freq) / fs; // múltiplo de pi: Omega = omegaPi * pi
+      return { isConstant: false, k, N, omegaPi };
+    }
+
+    function getNiceStep(rawStep) {
+      if (rawStep <= 0) return 1;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / mag;
+      let factor = 10;
+      if (norm <= 1) factor = 1;
+      else if (norm <= 2) factor = 2;
+      else if (norm <= 5) factor = 5;
+      return factor * mag;
+    }
+
+    // =========================================================================
+    // 3. LABORATORIO INTERACTIVO DE 1 O 2 SEÑALES SENOIDALES DISCRETAS
+    // =========================================================================
+    let isSecondSignalActive = true;
+
+    function toggleSecondSignal() {
+      isSecondSignalActive = !isSecondSignalActive;
+      const btn = document.getElementById('btn-toggle-sig2');
+      const panel2 = document.getElementById('panel-sig2-controls');
+      const osd2 = document.getElementById('per-osd-s2');
+      const tag = document.getElementById('arg-mode-tag');
+
+      if (isSecondSignalActive) {
+        btn.classList.add('active');
+        btn.textContent = '✓ Señal 2 Activada';
+        panel2.classList.remove('disabled-panel');
+        osd2.style.display = 'inline-block';
+        tag.textContent = 'Modo: 2 Señales';
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = '+ Activar Señal 2';
+        panel2.classList.add('disabled-panel');
+        osd2.style.display = 'none';
+        tag.textContent = 'Modo: 1 Señal Única';
+      }
+
+      updatePeriodLab();
+    }
+
+    function applyPeriodPreset(preset) {
+      if (preset === 'single_N8') {
+        if (isSecondSignalActive) toggleSecondSignal();
+        document.getElementById('ctrl-per-fs').value = 800;
+        document.getElementById('ctrl-s1-amp').value = 5.0;
+        document.getElementById('ctrl-s1-freq').value = 100;
+        document.getElementById('ctrl-s1-phase').value = 0;
+      } else if (preset === 'single_nyquist') {
+        if (isSecondSignalActive) toggleSecondSignal();
+        document.getElementById('ctrl-per-fs').value = 800;
+        document.getElementById('ctrl-s1-amp').value = 5.0;
+        document.getElementById('ctrl-s1-freq').value = 400;
+        document.getElementById('ctrl-s1-phase').value = 90;
+      } else if (preset === 'dual_alias') {
+        if (!isSecondSignalActive) toggleSecondSignal();
+        document.getElementById('ctrl-per-fs').value = 800;
+        document.getElementById('ctrl-s1-amp').value = 4.5;
+        document.getElementById('ctrl-s1-freq').value = 100;
+        document.getElementById('ctrl-s1-phase').value = 0;
+        document.getElementById('ctrl-s2-amp').value = 4.5;
+        document.getElementById('ctrl-s2-freq').value = 900; // 100 + 800
+        document.getElementById('ctrl-s2-phase').value = 0;
+      } else if (preset === 'dual_mirror') {
+        if (!isSecondSignalActive) toggleSecondSignal();
+        document.getElementById('ctrl-per-fs').value = 800;
+        document.getElementById('ctrl-s1-amp').value = 4.5;
+        document.getElementById('ctrl-s1-freq').value = 100; // pi/4
+        document.getElementById('ctrl-s1-phase').value = 0;
+        document.getElementById('ctrl-s2-amp').value = 4.5;
+        document.getElementById('ctrl-s2-freq').value = 700; // 7pi/4 -> imagen especular invertida
+        document.getElementById('ctrl-s2-phase').value = 180;
+      } else if (preset === 'dual_period') {
+        if (!isSecondSignalActive) toggleSecondSignal();
+        document.getElementById('ctrl-per-fs').value = 1200;
+        document.getElementById('ctrl-s1-amp').value = 4.0;
+        document.getElementById('ctrl-s1-freq').value = 300; // N1 = 4
+        document.getElementById('ctrl-s1-phase').value = 0;
+        document.getElementById('ctrl-s2-amp').value = 4.0;
+        document.getElementById('ctrl-s2-freq').value = 200; // N2 = 6
+        document.getElementById('ctrl-s2-phase').value = 0;
+      }
+      updatePeriodLab();
+    }
+
+    function updatePeriodLab() {
+      const fs = parseFloat(document.getElementById('ctrl-per-fs').value);
+      const showEnvelope = document.getElementById('chk-show-envelope').checked;
+
+      // Señal 1
+      const a1 = parseFloat(document.getElementById('ctrl-s1-amp').value);
+      const f1 = parseFloat(document.getElementById('ctrl-s1-freq').value);
+      const p1Deg = parseFloat(document.getElementById('ctrl-s1-phase').value);
+      const p1Rad = (p1Deg * Math.PI) / 180;
+
+      // Señal 2
+      const a2 = parseFloat(document.getElementById('ctrl-s2-amp').value);
+      const f2 = parseFloat(document.getElementById('ctrl-s2-freq').value);
+      const p2Deg = parseFloat(document.getElementById('ctrl-s2-phase').value);
+      const p2Rad = (p2Deg * Math.PI) / 180;
+
+      const info1 = computeDiscretePeriodInfo(f1, fs);
+      const info2 = computeDiscretePeriodInfo(f2, fs);
+
+      // Actualizar etiquetas de UI
+      document.getElementById('val-per-fs').textContent = `${fs} Hz (Ts = ${(1000 / fs).toFixed(2)} ms)`;
+      document.getElementById('per-osd-fs').textContent = `fs = ${fs} Hz (Nyquist = ${fs / 2} Hz)`;
+
+      document.getElementById('val-s1-amp').textContent = `${a1.toFixed(1)} V`;
+      document.getElementById('val-s1-freq').textContent = `${f1} Hz`;
+      document.getElementById('val-s1-phase').textContent = `${p1Deg > 0 ? '+' : ''}${p1Deg}°`;
+      document.getElementById('eq-s1-live').textContent =
+        `θ₁[n] = ${info1.omegaPi.toFixed(2)}π·n ${p1Deg >= 0 ? '+' : '−'} ${Math.abs(p1Deg)}°`;
+      document.getElementById('badge-s1-period').textContent = info1.isConstant
+        ? 'Constante DC (f₁ = 0 Hz)'
+        : `Período N₁ = ${info1.N} muestras (${info1.k}/${info1.N})`;
+      document.getElementById('per-osd-s1').textContent = info1.isConstant
+        ? 'x₁[n]: Constante DC'
+        : `x₁[n]: N₁ = ${info1.N} | Ω₁ = ${info1.omegaPi.toFixed(2)}π`;
+
+      document.getElementById('val-s2-amp').textContent = `${a2.toFixed(1)} V`;
+      document.getElementById('val-s2-freq').textContent = `${f2} Hz`;
+      document.getElementById('val-s2-phase').textContent = `${p2Deg > 0 ? '+' : ''}${p2Deg}°`;
+      document.getElementById('eq-s2-live').textContent =
+        `θ₂[n] = ${info2.omegaPi.toFixed(2)}π·n ${p2Deg >= 0 ? '+' : '−'} ${Math.abs(p2Deg)}°`;
+      document.getElementById('badge-s2-period').textContent = info2.isConstant
+        ? 'Constante DC (f₂ = 0 Hz)'
+        : `Período N₂ = ${info2.N} muestras (${info2.k}/${info2.N})`;
+      document.getElementById('per-osd-s2').textContent = info2.isConstant
+        ? 'x₂[n]: Constante DC'
+        : `x₂[n]: N₂ = ${info2.N} | Ω₂ = ${info2.omegaPi.toFixed(2)}π`;
+
+      // Determinar número de muestras visibles en pantalla
+      let maxN = Math.max(info1.N, isSecondSignalActive ? info2.N : 1);
+      if (maxN < 8) maxN = 12;
+      if (maxN > 28) maxN = 28;
+      const numSamplesToShow = Math.max(12, Math.min(28, maxN * 2));
+
+      document.getElementById('per-footer-info').textContent =
+        `Mostrando n = 0 hasta n = ${numSamplesToShow} | f/fs = ${f1}/${fs}${isSecondSignalActive ? ` vs ${f2}/${fs}` : ''}`;
+
+      renderArgumentTable(fs, a1, f1, p1Rad, info1, a2, f2, p2Rad, info2);
+      updateComparisonDiagnosis(fs, a1, f1, p1Deg, info1, a2, f2, p2Deg, info2);
+      drawDualPeriodCanvas(numSamplesToShow, fs, showEnvelope, a1, f1, p1Rad, info1, a2, f2, p2Rad, info2);
+    }
+
+    function renderArgumentTable(fs, a1, f1, p1Rad, info1, a2, f2, p2Rad, info2) {
+      const table = document.getElementById('arg-values-table');
+      const cols = 7; // n = 0 .. 6
+      let headerCells = '<th>Índice n</th>';
+      for (let n = 0; n < cols; n++) {
+        headerCells += `<th>n = ${n}</th>`;
+      }
+
+      let row1Arg = '<td><strong>θ₁[n] (rad)</strong></td>';
+      let row1Val = '<td><strong>x₁[n] (V)</strong></td>';
+      for (let n = 0; n < cols; n++) {
+        const theta1 = 2 * Math.PI * (f1 / fs) * n + p1Rad;
+        const val1 = a1 * Math.sin(theta1);
+        const piMult = theta1 / Math.PI;
+        row1Arg += `<td class="s1-cell">${piMult.toFixed(2)}π</td>`;
+        row1Val += `<td class="s1-cell">${val1.toFixed(2)}</td>`;
+      }
+
+      let html = `<thead><tr>${headerCells}</tr></thead><tbody><tr>${row1Arg}</tr><tr>${row1Val}</tr>`;
+
+      if (isSecondSignalActive) {
+        let row2Arg = '<td><strong>θ₂[n] (rad)</strong></td>';
+        let row2Val = '<td><strong>x₂[n] (V)</strong></td>';
+        for (let n = 0; n < cols; n++) {
+          const theta2 = 2 * Math.PI * (f2 / fs) * n + p2Rad;
+          const val2 = a2 * Math.sin(theta2);
+          const piMult = theta2 / Math.PI;
+          row2Arg += `<td class="s2-cell">${piMult.toFixed(2)}π</td>`;
+          row2Val += `<td class="s2-cell">${val2.toFixed(2)}</td>`;
+        }
+        html += `<tr>${row2Arg}</tr><tr>${row2Val}</tr>`;
+      }
+
+      html += '</tbody>';
+      table.innerHTML = html;
+    }
+
+    function updateComparisonDiagnosis(fs, a1, f1, p1Deg, info1, a2, f2, p2Deg, info2) {
+      const box = document.getElementById('comparison-diagnosis-box');
+
+      if (!isSecondSignalActive) {
+        box.className = 'status-badge-period periodic';
+        if (info1.isConstant) {
+          box.innerHTML = `<strong>Modo 1 Señal:</strong> Con <em>f₁ = 0 Hz</em>, el argumento θ₁[n] = ${p1Deg}° es constante para todo <em>n</em>.`;
+        } else {
+          box.innerHTML = `<strong>Modo 1 Señal:</strong> La relación <em>f₁ / f<sub>s</sub> = ${f1} / ${fs} = ${info1.k} / ${info1.N}</em> indica que la señal completa <strong>${info1.k} ciclo(s)</strong> cada <strong>N₁ = ${info1.N} muestras</strong>.`;
+        }
+        return;
+      }
+
+      // Verificar si x1[n] y x2[n] producen muestras idénticas para n = 0..10
+      const p1Rad = (p1Deg * Math.PI) / 180;
+      const p2Rad = (p2Deg * Math.PI) / 180;
+      let maxDiff = 0;
+      for (let n = 0; n <= 12; n++) {
+        const y1 = a1 * Math.sin(2 * Math.PI * (f1 / fs) * n + p1Rad);
+        const y2 = a2 * Math.sin(2 * Math.PI * (f2 / fs) * n + p2Rad);
+        maxDiff = Math.max(maxDiff, Math.abs(y1 - y2));
+      }
+
+      if (maxDiff < 1e-3 && f1 !== f2) {
+        box.className = 'status-badge-period identical';
+        box.innerHTML = `✓ <strong>¡Muestras Idénticas (Rango Limitado)!</strong> Aunque <em>f₁ = ${f1} Hz</em> y <em>f₂ = ${f2} Hz</em> son frecuencias distintas, en cada entero <em>n</em> sus argumentos producen exactamente las mismas muestras <em>x₁[n] = x₂[n]</em>.`;
+      } else if (info1.N === info2.N && !info1.isConstant && !info2.isConstant) {
+        box.className = 'status-badge-period periodic';
+        box.innerHTML = `<strong>Mismo Período Fundamental:</strong> Ambas secuencias se repiten cada <strong>N = ${info1.N} muestras</strong> (<em>x₁</em> hace ${info1.k} ciclo(s) y <em>x₂</em> hace ${info2.k} ciclo(s) por período).`;
+      } else {
+        const totalPeriod = lcm(info1.N, info2.N);
+        box.className = 'status-badge-period aperiodic';
+        box.innerHTML = `<strong>Comparación de Períodos:</strong> <em>x₁[n]</em> tiene período <strong>N₁ = ${info1.N}</strong> y <em>x₂[n]</em> tiene período <strong>N₂ = ${info2.N}</strong>. Si se sumaran, la señal compuesta tendría período <strong>MCM(${info1.N}, ${info2.N}) = ${totalPeriod} muestras</strong>.`;
+      }
+    }
+
+    function drawDualPeriodCanvas(numSamples, fs, showEnvelope, a1, f1, p1Rad, info1, a2, f2, p2Rad, info2) {
+      const canvas = document.getElementById('period-dual-canvas');
+      if (!canvas) return;
+      const container = canvas.parentElement;
+      const rect = container ? container.getBoundingClientRect() : canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 52, padR = 24, padT = 28, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const maxAmp = Math.max(1.0, a1, isSecondSignalActive ? a2 : 0);
+      const yDivStep = getNiceStep((maxAmp * 1.25) / 4);
+      const yMax = yDivStep * 4;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula vertical por índice n
+      ctx.font = '11px "DM Sans", sans-serif';
+      const labelStep = numSamples > 18 ? 2 : 1;
+      for (let n = 0; n <= numSamples; n++) {
+        const x = padL + (n / numSamples) * plotW;
+        ctx.strokeStyle = n === 0 ? 'rgba(216, 255, 244, 0.5)' : 'rgba(130, 227, 210, 0.14)';
+        ctx.lineWidth = n === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        if (n % labelStep === 0) {
+          ctx.fillStyle = '#8faab0';
+          ctx.textAlign = 'center';
+          ctx.fillText(`n=${n}`, x, h - 10);
+        }
+      }
+
+      // Cuadrícula horizontal
+      const midY = padT + plotH / 2;
+      for (let j = -4; j <= 4; j++) {
+        const y = midY - (j / 4) * (plotH / 2);
+        ctx.strokeStyle = j === 0 ? 'rgba(216, 255, 244, 0.55)' : 'rgba(130, 227, 210, 0.14)';
+        ctx.lineWidth = j === 0 ? 1.5 : 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        const voltVal = j * yDivStep;
+        ctx.fillStyle = j === 0 ? '#d8fff4' : '#8faab0';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${voltVal > 0 ? '+' : ''}${voltVal.toFixed(yDivStep < 1 ? 1 : 0)}V`, padL - 8, y + 4);
+      }
+      ctx.textAlign = 'left';
+
+      // Marcador visual de 1 período fundamental N1 (de n = 0 a n = N1)
+      if (!info1.isConstant && info1.N <= numSamples) {
+        const xStart = padL;
+        const xEnd = padL + (info1.N / numSamples) * plotW;
+        ctx.save();
+        ctx.fillStyle = 'rgba(48, 255, 0, 0.08)';
+        ctx.fillRect(xStart, padT, xEnd - xStart, plotH);
+
+        ctx.strokeStyle = '#82e3d2';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(xStart, padT + 6);
+        ctx.lineTo(xEnd, padT + 6);
+        ctx.stroke();
+
+        ctx.fillStyle = '#d8fff4';
+        ctx.font = 'bold 11px "Space Grotesk", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Período N₁ = ${info1.N} muestras`, (xStart + xEnd) / 2, padT - 6);
+        ctx.restore();
+      }
+
+      // Envolventes continuas opcionales
+      if (showEnvelope) {
+        // Envolvente Señal 1
+        ctx.save();
+        ctx.strokeStyle = 'rgba(48, 255, 0, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px += 1.5) {
+          const nFloat = (px / plotW) * numSamples;
+          const v1 = a1 * Math.sin(2 * Math.PI * (f1 / fs) * nFloat + p1Rad);
+          const y = midY - (v1 / yMax) * (plotH / 2);
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Envolvente Señal 2
+        if (isSecondSignalActive) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 179, 71, 0.42)';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          for (let px = 0; px <= plotW; px += 1.5) {
+            const nFloat = (px / plotW) * numSamples;
+            const v2 = a2 * Math.sin(2 * Math.PI * (f2 / fs) * nFloat + p2Rad);
+            const y = midY - (v2 / yMax) * (plotH / 2);
+            if (px === 0) ctx.moveTo(padL + px, y);
+            else ctx.lineTo(padL + px, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Dibujar muestras discretas x1[n] (verde) y x2[n] (naranja)
+      for (let n = 0; n <= numSamples; n++) {
+        const x = padL + (n / numSamples) * plotW;
+
+        // Señal 1
+        const v1 = a1 * Math.sin(2 * Math.PI * (f1 / fs) * n + p1Rad);
+        const y1 = midY - (v1 / yMax) * (plotH / 2);
+
+        ctx.strokeStyle = 'rgba(48, 255, 0, 0.78)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, midY);
+        ctx.lineTo(x, y1);
+        ctx.stroke();
+
+        ctx.fillStyle = '#30FF00';
+        ctx.beginPath();
+        ctx.arc(x, y1, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Señal 2
+        if (isSecondSignalActive) {
+          const v2 = a2 * Math.sin(2 * Math.PI * (f2 / fs) * n + p2Rad);
+          const y2 = midY - (v2 / yMax) * (plotH / 2);
+
+          ctx.strokeStyle = 'rgba(255, 179, 71, 0.75)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(x, midY);
+          ctx.lineTo(x, y2);
+          ctx.stroke();
+
+          // Rombo naranja para distinguir incluso cuando coincide exactamente con el círculo verde
+          ctx.fillStyle = '#ffb347';
+          ctx.beginPath();
+          ctx.moveTo(x, y2 - 5.5);
+          ctx.lineTo(x + 5.5, y2);
+          ctx.lineTo(x, y2 + 5.5);
+          ctx.lineTo(x - 5.5, y2);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. EJERCICIOS PRÁCTICOS INTERACTIVOS (8 PREGUNTAS)
+    // =========================================================================
+    const quizQuestions = [
+      {
+        q: '1. ¿Qué condición matemática debe cumplir una señal discreta x[n] para ser periódica con período fundamental N?',
+        options: [
+          'Debe existir un entero positivo N > 0 mínimo tal que x[n + N] = x[n] para todo entero n',
+          'N puede ser cualquier número decimal positivo, como N = 3.5 muestras',
+          'La amplitud debe ser mayor que la frecuencia de muestreo'
+        ],
+        answer: 0,
+        explanation: 'Como el índice n solo toma valores enteros, el desplazamiento N también debe ser estrictamente un entero positivo.'
+      },
+      {
+        q: '2. ¿Cuál es el período fundamental de la secuencia discreta x[n] = 4 · sen((3π / 8) · n + 30°)?',
+        options: [
+          'N = 3 muestras',
+          'N = 16 muestras',
+          'N = 8 muestras'
+        ],
+        answer: 1,
+        explanation: 'Calculamos Ω / (2π) = (3π / 8) / (2π) = 3 / 16. Como 3 y 16 son coprimos, el período fundamental es N = 16 muestras.'
+      },
+      {
+        q: '3. Analiza la secuencia x[n] = cos(3 · n). ¿Es una señal discreta periódica?',
+        options: [
+          'Sí, su período es N = 3 muestras',
+          'No es periódica, porque Ω / (2π) = 3 / (2π) es un número irracional',
+          'Sí, su período es N = 2π muestras'
+        ],
+        answer: 1,
+        explanation: 'Al no existir el factor π en Ω = 3 rad/muestra, la relación 3/(2π) es irracional y nunca se completa un número entero de vueltas en un entero N de muestras.'
+      },
+      {
+        q: '4. Se muestrea una señal con frecuencia de muestreo fs = 1,000 Hz. ¿Qué otra frecuencia producirá exactamente las mismas muestras que f₁ = 150 Hz (con desfase 0°)?',
+        options: [
+          'f₂ = 1,150 Hz (porque 150 + 1,000 = 1,150 Hz, sumando 2π·n al argumento)',
+          'f₂ = 300 Hz',
+          'f₂ = 500 Hz'
+        ],
+        answer: 0,
+        explanation: 'Sumar un múltiplo entero de fs (150 + 1·1000 = 1150 Hz) añade 2π·n al argumento del seno, generando valores idénticos en cada entero n.'
+      },
+      {
+        q: '5. ¿Cuál es el mínimo período fundamental posible para una señal senoidal discreta oscilante (no constante)?',
+        options: [
+          'N = 1 muestra',
+          'N = 2 muestras (cuando Ω = π rad/muestra, es decir, f = fs / 2)',
+          'N = 10 muestras'
+        ],
+        answer: 1,
+        explanation: 'En el límite de Nyquist (Ω = π), la señal alterna +A y −A en cada muestra, repitiéndose cada N = 2 muestras.'
+      },
+      {
+        q: '6. Determina el período fundamental de x[n] = 2 · sen(2π · (250 / 1000) · n).',
+        options: [
+          'N = 4 muestras',
+          'N = 250 muestras',
+          'N = 1000 muestras'
+        ],
+        answer: 0,
+        explanation: 'Simplificando la relación f / fs = 250 / 1000 = 1 / 4, obtenemos k = 1 ciclo cada N = 4 muestras.'
+      },
+      {
+        q: '7. Si x₁[n] tiene período N₁ = 6 muestras y x₂[n] tiene período N₂ = 8 muestras, ¿cuál es el período fundamental de la suma x[n] = x₁[n] + x₂[n]?',
+        options: [
+          'N = 14 muestras',
+          'N = 48 muestras',
+          'N = 24 muestras (MCM de 6 y 8)'
+        ],
+        answer: 2,
+        explanation: 'El período de la suma de dos secuencias periódicas es el mínimo común múltiplo: MCM(6, 8) = 24 muestras.'
+      },
+      {
+        q: '8. ¿Qué ocurre con el argumento θ[n] = Ω·n + φ si cambias el desfase φ de 0° a 90° en una señal discreta?',
+        options: [
+          'Cambia el período fundamental N de la señal',
+          'Desplaza los valores de las muestras en el ciclo, pero el período fundamental N permanece exactamente igual',
+          'Convierte una señal periódica en aperiódica'
+        ],
+        answer: 1,
+        explanation: 'El período N depende únicamente de la frecuencia normalizada Ω = 2π(f/fs), nunca de la amplitud A ni del desfase φ.'
+      }
+    ];
+
+    const userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((item, qIdx) => {
+        const answered = userAnswers[qIdx] !== null;
+        return `
+          <div class="quiz-item-card">
+            <p class="quiz-q-title">${item.q}</p>
+            <div class="quiz-options">
+              ${item.options.map((opt, oIdx) => {
+                let btnClass = 'quiz-opt-btn';
+                if (answered) {
+                  if (oIdx === item.answer) btnClass += ' correct';
+                  else if (oIdx === userAnswers[qIdx]) btnClass += ' wrong';
+                  else btnClass += ' dimmed';
+                }
+                return `<button type="button" onclick="answerQuiz(${qIdx}, ${oIdx})" class="${btnClass}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `<div class="quiz-feedback"><strong>Explicación:</strong> ${item.explanation}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${quizQuestions.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers.fill(null);
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // 5. INICIALIZACIÓN Y REDIMENSIONAMIENTO ADAPTATIVO
+    // =========================================================================
+    window.addEventListener('resize', () => {
+      updatePeriodLab();
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const canvasResizeObserver = new ResizeObserver(() => {
+        updatePeriodLab();
+      });
+      const wrap = document.getElementById('period-dual-canvas')?.parentElement;
+      if (wrap) canvasResizeObserver.observe(wrap);
+    }
+
+    updatePeriodLab();
+    renderQuiz();
+  </script>
+</body>
+</html>

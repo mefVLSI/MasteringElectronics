@@ -132,7 +132,7 @@
                 La válvula unidireccional de la <span>electricidad</span>
               </h1>
               <p>
-                Un <strong>Diodo (Diode)</strong> es un componente semiconductor de dos terminales —<strong>Ánodo (Anode)</strong> y <strong>Cátodo (Cathode)</strong>— que permite el paso de la corriente eléctrica en un solo sentido y la bloquea en el sentido contrario. Descubre cómo nace a partir de la unión de dos materiales semiconductores dopados (contaminados).
+                Un <strong>Diodo (Diode)</strong> es un componente semiconductor de dos terminales —<strong>Ánodo (Anode)</strong> y <strong>Cátodo (Cathode)</strong>— que permite el paso de la corriente eléctrica en un solo sentido y la bloquea en el sentido contrario. Descubre cómo se construye a partir de la unión de dos materiales semiconductores dopados (contaminados).
               </p>
               <div class="hero-actions">
                 <a href="#simulador-juntura" class="btn primary">
@@ -189,17 +189,17 @@
 
               <div class="math-box">
                 <div class="math-label">Paso 2 • Región de Agotamiento (Depletion Region)</div>
-                <div class="math-formula">Zona libre de portadores móviles</div>
+                <div class="math-formula">Zona libre de portadores móviles (zona aislante)</div>
                 <p style="margin:8px 0 0;font-size:13.5px">
-                  Cerca de la unión desaparecen las cargas móviles, dejando iones fijos positivos en el lado N e iones fijos negativos en el lado P. Esta zona aislante es la <strong>Región de Juntura o Agotamiento (Depletion Region)</strong>.
+                  La zona cerca de la unión se convierte en aislante por la recombinación de los portadores libres formando iones en ambos lados de la unión. Formándose la <strong>Región de Juntura o Agotamiento (Depletion Region)</strong>.
                 </p>
               </div>
 
               <div class="math-box">
                 <div class="math-label">Paso 3 • Barrera de Potencial (Barrier Potential)</div>
-                <div class="math-formula">V<sub>B</sub> ≈ 0.7 V (Si) | 0.3 V (Ge)</div>
+                <div class="math-formula">V<sub>B</sub> ≈ 0.7 V (Si) o 0.3 V (Ge)</div>
                 <p style="margin:8px 0 0;font-size:13.5px">
-                  Los iones fijos crean un campo eléctrico interno que frena la difusión. Para que circule corriente, una fuente externa debe superar este <strong>Potencial de Barrera (Barrier Potential)</strong>.
+                  Estos iones están fijos y crean un campo eléctrico interno que frena la difusión. Para que circule corriente, una fuente externa debe superar este <strong>Potencial de Barrera (Barrier Potential)</strong>.
                 </p>
               </div>
             </div>
@@ -828,7 +828,7 @@
         </p>
         <a href="../index.html" class="btn dark">
           <span>←</span>
-          <span>Volver a la Página Principal (index.html)</span>
+          <span>Volver a la Página Principal</span>
         </a>
       </div>
     </main>
@@ -1101,13 +1101,13 @@
 
     // 4. GLOSARIO BILINGÜE INTERACTIVO
     const glossaryTerms = [
-      { en: 'Forward Bias', es: 'Polarización Directa', def: 'Conexión donde el ánodo es más positivo que el cátodo, reduciendo la barrera de potencial y permitiendo el paso de corriente.' },
+      { en: 'Forward Bias', es: 'Polarización Directa', def: 'Conexión donde el ánodo es más positivo que el cátodo, reduciendo la barrera de potencial al punto de permitir el paso de corriente.' },
       { en: 'Reverse Bias', es: 'Polarización Inversa', def: 'Conexión donde el cátodo es más positivo que el ánodo, ensanchando la región de agotamiento y bloqueando la corriente.' },
-      { en: 'Breakdown Voltage (VBR)', es: 'Voltaje de Ruptura', def: 'Tensión inversa crítica a partir de la cual el diodo pierde su capacidad de bloqueo y conduce una avalancha de corriente.' },
+      { en: 'Breakdown Voltage (VBR)', es: 'Voltaje de Ruptura', def: 'Tensión inversa crítica a partir de la cual el diodo pierde su capacidad de bloqueo y conduce una avalancha de corriente. Normalmente, el diodo se destruye.' },
       { en: 'Depletion Region', es: 'Región de Agotamiento / Juntura', def: 'Zona cercana a la unión PN libre de portadores móviles donde reside el campo eléctrico de la barrera de potencial.' },
       { en: 'Barrier Potential (Vγ)', es: 'Potencial de Barrera / Umbral', def: 'Voltaje mínimo necesario para iniciar la conducción directa (~0.7 V en Silicio y ~0.3 V en Germanio).' },
       { en: 'Reverse Saturation Current (IS)', es: 'Corriente de Saturación Inversa', def: 'Pequeña corriente de fuga (nA o µA) que circula en polarización inversa debido a portadores minoritarios térmicos.' },
-      { en: 'Rectifier', es: 'Rectificador', def: 'Circuito con diodos que convierte corriente alterna (AC) en corriente continua pulsante (DC).' },
+      { en: 'Rectifier', es: 'Rectificador', def: 'Circuito con diodos que convierte corriente alterna (AC) en corriente continua pulsante (DC pulsante).' },
       { en: 'Anode & Cathode', es: 'Ánodo y Cátodo', def: 'Terminales del diodo: el Ánodo (+) corresponde al material tipo P y el Cátodo (−, marcado con una banda) al tipo N.' }
     ];
 

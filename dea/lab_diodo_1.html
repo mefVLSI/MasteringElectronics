@@ -362,7 +362,7 @@
 
                 <div class="cursor-footer">
                   <span id="iv-cursor-info">Selecciona un botón superior o inferior para inspeccionar cada región</span>
-                  <span>Nota: Ejes no lineales para visualizar mA y µA juntos</span>
+                  <span>Nota: la gráfica no está a escala.</span>
                 </div>
               </div>
             </div>
@@ -380,10 +380,10 @@
                 </div>
 
                 <div class="anatomy-tabs-footer">
-                  <button type="button" onclick="highlightZone('subthreshold')" class="btn small">1. Sub-umbral (0–0.7 V)</button>
-                  <button type="button" onclick="highlightZone('forward')" class="btn small">2. Conducción (&gt; 0.7 V)</button>
-                  <button type="button" onclick="highlightZone('reverse')" class="btn small">3. Bloqueo Inverso</button>
-                  <button type="button" onclick="highlightZone('breakdown')" class="btn small">4. Ruptura (Breakdown)</button>
+                  <button type="button" onclick="highlightZone('subthreshold')" class="btn small">Sub-umbral (0–0.7 V)</button>
+                  <button type="button" onclick="highlightZone('forward')" class="btn small">Conducción (&gt; 0.7 V)</button>
+                  <button type="button" onclick="highlightZone('reverse')" class="btn small">Bloqueo Inverso</button>
+                  <button type="button" onclick="highlightZone('breakdown')" class="btn small">Ruptura (Breakdown)</button>
                 </div>
               </div>
 
@@ -602,7 +602,7 @@
                   <path d="M 10 55 Q 35 15, 60 55 Q 85 15, 110 55 Q 135 15, 160 55 Q 185 15, 210 55" fill="none" stroke="#d8fff4" stroke-width="2.6" />
                 </svg>
                 <p style="margin:0;font-size:14px">
-                  Cuatro diodos en puente invierten el semiciclo negativo para aprovechar ambos semiciclos de la red AC, duplicando la frecuencia de rizado (100/120 Hz) y cayendo 2 × 0.7 V = 1.4 V.
+                  Cuatro diodos en puente invierten el semiciclo negativo para aprovechar ambos semiciclos de la red AC, duplicando la frecuencia de rizado (pasa de 60 a 120 Hz) y cayendo 2 × 0.7 V = 1.4 V.
                 </p>
               </article>
 
@@ -673,37 +673,37 @@
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>RRM</sub></td>
                       <td style="padding:10px 12px;border:1px solid var(--line)">Voltaje Inverso Repetitivo Máximo <em>(Max Repetitive Peak Reverse Voltage)</em></td>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">1000 V</td>
-                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('vrrm')" class="btn small">Analizar</button></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('vrrm')" class="btn small">Interpretar</button></td>
                     </tr>
                     <tr>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>F(AV)</sub></td>
                       <td style="padding:10px 12px;border:1px solid var(--line)">Corriente Directa Promedio Máxima <em>(Max Average Forward Current)</em></td>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">1.0 A</td>
-                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ifav')" class="btn small">Analizar</button></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ifav')" class="btn small">Interpretar</button></td>
                     </tr>
                     <tr>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>FSM</sub></td>
                       <td style="padding:10px 12px;border:1px solid var(--line)">Corriente Pico No Repetitiva <em>(Peak Forward Surge Current, 8.3 ms)</em></td>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">30 A</td>
-                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ifsm')" class="btn small">Analizar</button></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ifsm')" class="btn small">Interpretar</button></td>
                     </tr>
                     <tr>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>F</sub></td>
                       <td style="padding:10px 12px;border:1px solid var(--line)">Caída de Voltaje Directa <em>(Forward Voltage Drop @ 1.0 A)</em></td>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">1.1 V máx (0.7 V típ.)</td>
-                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('vf')" class="btn small">Analizar</button></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('vf')" class="btn small">Interpretar</button></td>
                     </tr>
                     <tr>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>R</sub></td>
                       <td style="padding:10px 12px;border:1px solid var(--line)">Corriente de Fuga Inversa <em>(Max Reverse Leakage Current @ 25 °C)</em></td>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">5.0 µA</td>
-                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ir')" class="btn small">Analizar</button></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('ir')" class="btn small">Interpretar</button></td>
                     </tr>
                     <tr>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">t<sub>rr</sub></td>
                       <td style="padding:10px 12px;border:1px solid var(--line)">Tiempo de Recuperación Inversa <em>(Reverse Recovery Time)</em></td>
                       <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">~ 2 µs (Baja freq.)</td>
-                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('trr')" class="btn small">Analizar</button></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectDatasheetParam('trr')" class="btn small">Interpretar</button></td>
                     </tr>
                   </tbody>
                 </table>
@@ -754,7 +754,7 @@
                 <div class="osd-bar">
                   <div class="osd-group">
                     <span class="osd-ch1">CH1: V<sub>in</sub> (Entrada)</span>
-                    <span class="osd-trig">CH2: V<sub>out</sub> (Salida)</span>
+                    <span class="osd-ch1">CH2: V<sub>out</sub> (Salida)</span>
                   </div>
                 </div>
 
@@ -1152,28 +1152,28 @@
 
     const ivZoneDescriptions = {
       subthreshold: {
-        tag: '1. ZONA SUB-UMBRAL EN DIRECTA (0 V < VD < 0.7 V)',
+        tag: 'ZONA SUB-UMBRAL EN DIRECTA (0 V < VD < 0.7 V)',
         title: 'Polarización Directa por Debajo del Umbral (Sub-threshold / Cut-in Region)',
         text: 'Aunque el ánodo es positivo respecto al cátodo (0 V < VD < 0.7 V), el voltaje aplicado todavía no logra vencer por completo el Potencial de Barrera (Barrier Potential ≈ 0.7 V) del silicio. La región de agotamiento se estrecha, pero la corriente ID sigue siendo diminuta (apenas unos microamperios).',
         tip: 'En modelos simplificados (como el modelo ideal o el de caída constante), esta zona se aproxima como circuito abierto (ID ≈ 0 A) hasta alcanzar exactamente 0.7 V.',
         osd: 'Zona: Sub-umbral Directa (0 V < VD < 0.7 V)'
       },
       forward: {
-        tag: '2. ZONA DE CONDUCCIÓN DIRECTA (VD ≥ 0.7 V)',
+        tag: 'ZONA DE CONDUCCIÓN DIRECTA (VD ≥ 0.7 V)',
         title: 'Conducción Directa Activa (Forward Conduction Region)',
         text: 'Una vez superado el Voltaje de Rodilla o Umbral (Knee / Threshold Voltage, Vγ ≈ 0.7 V), la barrera de potencial es vencida y la corriente ID crece exponencialmente (de mA a varios Amperios) ante incrementos muy pequeños de voltaje.',
         tip: 'En análisis de circuitos prácticos, un diodo de silicio operando en esta región se modela como una caída de tensión constante de VD ≈ 0.7 V.',
         osd: 'Zona: Conducción Directa (VD ≥ 0.7 V)'
       },
       reverse: {
-        tag: '3. ZONA DE BLOQUEO INVERSO (-VBR < VD < 0 V)',
+        tag: 'ZONA DE BLOQUEO INVERSO (-VBR < VD < 0 V)',
         title: 'Polarización Inversa / Bloqueo (Reverse Blocking Region)',
         text: 'Para voltajes negativos entre 0 V y -VBR, la región de agotamiento se ensancha y bloquea el paso de portadores mayoritarios. Solo circula una diminuta Corriente de Fuga Inversa (Reverse Saturation Current, IS) del orden de nanoamperios o microamperios.',
         tip: 'En condiciones normales de trabajo, el diodo actúa aquí como un interruptor abierto (ID ≈ 0 A).',
         osd: 'Zona: Bloqueo Inverso (-VBR < VD < 0 V)'
       },
       breakdown: {
-        tag: '4. ZONA DE RUPTURA / AVALANCHA (VD ≤ -VBR)',
+        tag: 'ZONA DE RUPTURA / AVALANCHA (VD ≤ -VBR)',
         title: 'Región de Ruptura Inversa (Breakdown Region)',
         text: 'Si el voltaje inverso alcanza o supera el Voltaje de Ruptura (Breakdown Voltage, VBR), el intenso campo eléctrico acelera los portadores generando una avalancha. La corriente inversa crece bruscamente manteniendo el voltaje casi constante.',
         tip: 'Un diodo rectificador estándar se destruye en esta zona por exceso de calor; los diodos Zener están diseñados específicamente para trabajar aquí.',

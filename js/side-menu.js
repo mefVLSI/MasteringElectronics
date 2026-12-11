@@ -10,7 +10,7 @@
     groups: [
       {
         id: "grupo-basicos",
-        title: "Conocimientos electrónicos básicos",
+        title: "1. Conocimientos electrónicos básicos",
         items: [
           {
             num: "1.1",
@@ -41,7 +41,7 @@
       },
       {
         id: "grupo-dea",
-        title: "Diseño Electrónico Analógico",
+        title: "2. Diseño Electrónico Analógico",
         items: [
           {
             num: "2.1",
@@ -62,20 +62,20 @@
       },
       {
         id: "grupo-dsd",
-        title: "Procesamiento digital de señales",
+        title: "5. Procesamiento digital de señales",
         items: [
           {
-            num: "3.1",
+            num: "5.1",
             title: "Señales: conceptos, parámetros e importancia",
             path: "dsd/signals_base.html"
           },
           {
-            num: "3.2",
+            num: "5.2",
             title: "Señales discretas y muestreo",
             path: "dsd/signals_discrete.html"
           },
           {
-            num: "3.3",
+            num: "5.3",
             title: "Periodicidad y rango de frecuencias en señales discretas",
             path: "dsd/signals_period.html"
           }

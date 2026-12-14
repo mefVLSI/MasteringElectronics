@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>El transistor BJT como interruptor de estado sólido</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk (misma tipografía del sitio) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado (compartido con index.html y lab_diodo_1.html) antes del renderizado
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Hoja de estilos compartida sin modificaciones -->
+  <link rel="stylesheet" href="../css/lab-styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al laboratorio</a>
+
+  <!-- ==================== BARRA DE NAVEGACIÓN SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Símbolo esquemático de Transistor BJT NPN -->
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13" cy="12" r="9" stroke-opacity="0.45" />
+            <line x1="2" y1="12" x2="9" y2="12" />
+            <line x1="9" y1="7" x2="9" y2="17" stroke-width="2.6" />
+            <line x1="9" y1="10" x2="16" y2="5" />
+            <line x1="16" y1="2" x2="16" y2="5" />
+            <line x1="9" y1="14" x2="16" y2="19" />
+            <line x1="16" y1="19" x2="16" y2="22" />
+            <polygon points="15.8,19.2 12.2,18.2 14.3,15.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <p class="brand-sub">El transistor BJT como interruptor de estado sólido (BJT Solid-State Switch)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/6</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('fundamentos')" id="tab-fundamentos" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Estructura, Símbolos y Portadores</span>
+        </button>
+        <button type="button" onclick="switchSection('simulador')" id="tab-simulador" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Corte, Saturación y Simulador DC</span>
+        </button>
+        <button type="button" onclick="switchSection('aplicaciones')" id="tab-aplicaciones" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Aplicaciones, Datasheet y Potencia</span>
+        </button>
+        <button type="button" onclick="switchSection('ejercicios')" id="tab-ejercicios" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Ejercicios Prácticos</span>
+        </button>
+      </nav>
+
+      <!-- Botón selector entre Tema Claro y Tema Oscuro -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle-btn"
+        onclick="toggleTheme()"
+        aria-label="Cambiar entre tema claro y tema oscuro"
+        title="Cambiar tema de color"
+      >
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+
+      <button
+        type="button"
+        class="mobile-menu-btn"
+        onclick="toggleSidebar()"
+        aria-label="Abrir panel de navegación del sitio"
+      >
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Fondo oscuro para menú móvil -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" onclick="toggleSidebar()"></div>
+
+  <!-- ==================== CONTENEDOR PRINCIPAL + PANEL DERECHO ==================== -->
+  <div class="layout-wrapper">
+
+    <main id="main">
+      <div>
+
+        <!-- =======================================================================
+             SECCIÓN 1: INTERRUPTOR DE ESTADO SÓLIDO, CONSTRUCCIÓN, SÍMBOLOS Y PORTADORES
+        ======================================================================== -->
+        <section id="section-fundamentos" class="section-view space-y-lg">
+          <!-- Hero -->
+          <div class="hero-box">
+            <div>
+              <span class="pill">
+                <span class="pill-dot"></span>
+                Electrónica Analógica y Digital • Dispositivos de Conmutación
+              </span>
+              <h1>
+                El transistor BJT como <span>interruptor de estado sólido</span>
+              </h1>
+              <p>
+                Un <strong>Transistor de Unión Bipolar (BJT — Bipolar Junction Transistor)</strong> es un dispositivo semiconductor de tres terminales —<strong>Emisor (Emitter)</strong>, <strong>Base (Base)</strong> y <strong>Colector (Collector)</strong>— capaz de abrir o cerrar un circuito eléctrico sin partes móviles, utilizando una pequeña corriente de control para gobernar una corriente mucho mayor.
+              </p>
+              <div class="hero-actions">
+                <button type="button" onclick="switchSection('simulador')" class="btn primary">
+                  <span>Simular Interruptor NPN y PNP</span>
+                  <span>→</span>
+                </button>
+                <a href="#conduccion-portadores" class="btn">
+                  Ver Flujo de Portadores ↓
+                </a>
+              </div>
+            </div>
+
+            <!-- Tarjetas explicativas sobre Interruptor de Estado Sólido -->
+            <div class="hero-analogies">
+              <div class="analogy-card">
+                <div class="analogy-icon">⚡</div>
+                <div>
+                  <h3>¿Por qué se llama "Interruptor de Estado Sólido"?</h3>
+                  <p>
+                    A diferencia de un interruptor mecánico o un relé electromagnético, el BJT <strong>no posee contactos metálicos ni piezas móviles</strong>. La conmutación ocurre íntegramente dentro de un cristal semiconductor sólido mediante la redistribución de cargas eléctricas.
+                  </p>
+                </div>
+              </div>
+
+              <div class="analogy-card">
+                <div class="analogy-icon">🚀</div>
+                <div>
+                  <h3>Ventajas frente a Interruptores Mecánicos</h3>
+                  <p>
+                    Conmuta millones de veces por segundo (alta velocidad), <strong>no produce arcos eléctricos ni rebotes mecánicos (bouncing)</strong>, no sufre desgaste físico por fricción y puede controlarse directamente desde microcontroladores (3.3 V / 5 V).
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONSTRUCCIÓN FÍSICA Y SÍMBOLOS ESQUEMÁTICOS (NPN Y PNP) -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Arquitectura Interna y Representación Esquemática</span>
+              <h2>
+                Construcción Física y Símbolos del BJT <span class="muted-sub">(NPN vs PNP Construction & Symbols)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Un BJT está formado por <strong>tres capas semiconductoras dopadas</strong> que crean dos junturas PN espalda con espalda (Juntura Base-Emisor y Juntura Base-Colector). Si aún no dominas el comportamiento de una unión PN, repasa primero la guía en <a href="lab_diodo_1.html"><strong>lab_diodo_1.html</strong></a>.
+              </p>
+            </div>
+
+            <div class="waves-grid">
+              <!-- Tarjeta NPN -->
+              <article class="card wave-card" style="background:var(--cream)">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">Transistor BJT NPN <span class="muted-sub">(Negativo - Positivo - Negativo)</span></h3>
+                  <span class="wave-tag">Más común en conmutación</span>
+                </div>
+
+                <!-- SVG Construcción + Símbolo NPN -->
+                <svg viewBox="0 0 360 125" class="wave-svg-preview" style="height:132px">
+                  <!-- Estructura de 3 capas (Izquierda) -->
+                  <rect x="16" y="24" width="46" height="76" rx="4" fill="#133d47" stroke="#82e3d2" stroke-width="1.8" />
+                  <text x="39" y="58" fill="#82e3d2" font-size="13" font-weight="700" text-anchor="middle">N⁺</text>
+                  <text x="39" y="75" fill="#cee7e4" font-size="9.5" text-anchor="middle">Emisor</text>
+
+                  <rect x="62" y="24" width="24" height="76" fill="#3a2818" stroke="#ffb347" stroke-width="1.8" />
+                  <text x="74" y="58" fill="#ffd29d" font-size="13" font-weight="700" text-anchor="middle">P</text>
+                  <text x="74" y="75" fill="#ffd29d" font-size="8.5" text-anchor="middle">Base</text>
+
+                  <rect x="86" y="24" width="58" height="76" rx="4" fill="#133d47" stroke="#82e3d2" stroke-width="1.8" />
+                  <text x="115" y="58" fill="#82e3d2" font-size="13" font-weight="700" text-anchor="middle">N</text>
+                  <text x="115" y="75" fill="#cee7e4" font-size="9.5" text-anchor="middle">Colector</text>
+
+                  <!-- Terminales en bloque -->
+                  <line x1="74" y1="24" x2="74" y2="8" stroke="#ffb347" stroke-width="2" />
+                  <text x="80" y="16" fill="#ffd29d" font-size="10" font-weight="700">B</text>
+
+                  <!-- Divisor -->
+                  <line x1="168" y1="16" x2="168" y2="108" stroke="#82e3d2" stroke-opacity="0.25" stroke-dasharray="3 3" />
+
+                  <!-- Símbolo Esquemático NPN (Derecha) -->
+                  <circle cx="268" cy="62" r="42" fill="none" stroke="#82e3d2" stroke-opacity="0.4" stroke-width="1.6" />
+                  <!-- Base -->
+                  <line x1="196" y1="62" x2="250" y2="62" stroke="#ffd29d" stroke-width="2.4" />
+                  <line x1="250" y1="38" x2="250" y2="86" stroke="#ffffff" stroke-width="3.2" />
+                  <text x="196" y="54" fill="#ffd29d" font-size="11" font-weight="700">Base (B)</text>
+                  <!-- Colector -->
+                  <line x1="250" y1="50" x2="288" y2="28" stroke="#82e3d2" stroke-width="2.4" />
+                  <line x1="288" y1="12" x2="288" y2="28" stroke="#82e3d2" stroke-width="2.4" />
+                  <text x="296" y="24" fill="#82e3d2" font-size="11" font-weight="700">Colector (C)</text>
+                  <!-- Emisor con flecha SALIENDO -->
+                  <line x1="250" y1="74" x2="288" y2="96" stroke="#30FF00" stroke-width="2.4" />
+                  <line x1="288" y1="96" x2="288" y2="114" stroke="#30FF00" stroke-width="2.4" />
+                  <polygon points="288,96 271,94 279,81" fill="#30FF00" />
+                  <text x="296" y="108" fill="#30FF00" font-size="11" font-weight="700">Emisor (E)</text>
+                </svg>
+
+                <p style="margin:0;font-size:13.5px">
+                  <strong>Regla mnemotécnica del símbolo:</strong> La flecha siempre está en el <strong>Emisor</strong> e indica el sentido convencional de la corriente. En el <strong>NPN</strong>, la flecha apunta hacia afuera (<em>"No Penetra"</em>). Se activa aplicando un voltaje positivo en la Base respecto al Emisor (V<sub>BE</sub> &gt; 0.7 V).
+                </p>
+              </article>
+
+              <!-- Tarjeta PNP -->
+              <article class="card wave-card" style="background:var(--cream)">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">Transistor BJT PNP <span class="muted-sub">(Positivo - Negativo - Positivo)</span></h3>
+                  <span class="wave-tag amber">Conmutación lado alto</span>
+                </div>
+
+                <!-- SVG Construcción + Símbolo PNP -->
+                <svg viewBox="0 0 360 125" class="wave-svg-preview" style="height:132px">
+                  <!-- Estructura de 3 capas (Izquierda) -->
+                  <rect x="16" y="24" width="46" height="76" rx="4" fill="#3a2818" stroke="#ffb347" stroke-width="1.8" />
+                  <text x="39" y="58" fill="#ffd29d" font-size="13" font-weight="700" text-anchor="middle">P⁺</text>
+                  <text x="39" y="75" fill="#ffd29d" font-size="9.5" text-anchor="middle">Emisor</text>
+
+                  <rect x="62" y="24" width="24" height="76" fill="#133d47" stroke="#82e3d2" stroke-width="1.8" />
+                  <text x="74" y="58" fill="#82e3d2" font-size="13" font-weight="700" text-anchor="middle">N</text>
+                  <text x="74" y="75" fill="#cee7e4" font-size="8.5" text-anchor="middle">Base</text>
+
+                  <rect x="86" y="24" width="58" height="76" rx="4" fill="#3a2818" stroke="#ffb347" stroke-width="1.8" />
+                  <text x="115" y="58" fill="#ffd29d" font-size="13" font-weight="700" text-anchor="middle">P</text>
+                  <text x="115" y="75" fill="#ffd29d" font-size="9.5" text-anchor="middle">Colector</text>
+
+                  <!-- Terminales en bloque -->
+                  <line x1="74" y1="24" x2="74" y2="8" stroke="#82e3d2" stroke-width="2" />
+                  <text x="80" y="16" fill="#82e3d2" font-size="10" font-weight="700">B</text>
+
+                  <!-- Divisor -->
+                  <line x1="168" y1="16" x2="168" y2="108" stroke="#82e3d2" stroke-opacity="0.25" stroke-dasharray="3 3" />
+
+                  <!-- Símbolo Esquemático PNP (Derecha) -->
+                  <circle cx="268" cy="62" r="42" fill="none" stroke="#ffb347" stroke-opacity="0.45" stroke-width="1.6" />
+                  <!-- Base -->
+                  <line x1="196" y1="62" x2="250" y2="62" stroke="#82e3d2" stroke-width="2.4" />
+                  <line x1="250" y1="38" x2="250" y2="86" stroke="#ffffff" stroke-width="3.2" />
+                  <text x="196" y="54" fill="#82e3d2" font-size="11" font-weight="700">Base (B)</text>
+                  <!-- Emisor arriba con flecha ENTRANDO -->
+                  <line x1="250" y1="50" x2="288" y2="28" stroke="#ffb347" stroke-width="2.4" />
+                  <line x1="288" y1="12" x2="288" y2="28" stroke="#ffb347" stroke-width="2.4" />
+                  <polygon points="252,49 269,47 261,34" fill="#ffb347" />
+                  <text x="296" y="24" fill="#ffd29d" font-size="11" font-weight="700">Emisor (E)</text>
+                  <!-- Colector abajo -->
+                  <line x1="250" y1="74" x2="288" y2="96" stroke="#ffd29d" stroke-width="2.4" />
+                  <line x1="288" y1="96" x2="288" y2="114" stroke="#ffd29d" stroke-width="2.4" />
+                  <text x="296" y="108" fill="#ffd29d" font-size="11" font-weight="700">Colector (C)</text>
+                </svg>
+
+                <p style="margin:0;font-size:13.5px">
+                  <strong>Regla mnemotécnica del símbolo:</strong> En el <strong>PNP</strong>, la flecha del Emisor apunta hacia adentro (<em>"Penetra"</em>). Conduce cuando la Base es más negativa que el Emisor en al menos 0.7 V (V<sub>EB</sub> &gt; 0.7 V, típicamente llevando la Base hacia 0 V / GND).
+                </p>
+              </article>
+            </div>
+
+            <!-- CARACTERÍSTICAS DE DOPAJE Y GEOMETRÍA DE LAS 3 REGIONES -->
+            <div class="math-grid">
+              <div class="math-box">
+                <div class="math-label">1. Emisor (Emitter — E)</div>
+                <div class="math-formula">Dopaje: Muy Alto (N⁺ o P⁺) • Área: Media</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Su función es <strong>inyectar (emitir)</strong> una gran cantidad de portadores mayoritarios hacia la Base. Por ello está fuertemente dopado para maximizar la eficiencia de inyección.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">2. Base (Base — B)</div>
+                <div class="math-formula">Dopaje: Muy Ligero • Espesor: Ultra delgado (&lt; 1 µm)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Actúa como la compuerta de control. Al ser extremadamente delgada y poco dopada, <strong>casi ninguno de los portadores se recombina aquí</strong> (&lt; 1–2%), permitiendo que el 98–99% cruce hacia el Colector.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">3. Colector (Collector — C)</div>
+                <div class="math-formula">Dopaje: Moderado • Área: La más grande</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Su función es <strong>recolectar</strong> los portadores que atraviesan la Base. Posee el mayor volumen físico para disipar el calor generado por la corriente de carga.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONDUCCIÓN MEDIANTE PORTADORES MAYORITARIOS Y MINORITARIOS -->
+          <div id="conduccion-portadores" class="card space-y-md">
+            <div class="section-header-row" style="margin-bottom:0">
+              <div>
+                <span class="num">Física Interna del Semiconductor</span>
+                <h2>
+                  Conducción con Portadores Mayoritarios y Minoritarios <span class="muted-sub">(Carrier Transport in E, B, C)</span>
+                </h2>
+                <p>
+                  Se denomina <strong>Bipolar</strong> porque en su funcionamiento intervienen simultáneamente ambos tipos de portadores de carga: <strong>electrones (−)</strong> y <strong>huecos (+)</strong>. Observa cómo cambia su papel en cada una de las tres regiones.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="setCarrierType('NPN')" id="btn-carrier-npn" class="btn small active">Ver Flujo en NPN</button>
+                <button type="button" onclick="setCarrierType('PNP')" id="btn-carrier-pnp" class="btn small">Ver Flujo en PNP</button>
+              </div>
+            </div>
+
+            <div class="anatomy-grid">
+              <!-- Canvas animado de portadores -->
+              <div class="scope-hardware-box">
+                <div class="scope-hardware-top">
+                  <span id="carrier-osd-title">● TRANSISTOR NPN EN SATURACIÓN (Conducción Activa)</span>
+                  <span id="carrier-osd-ratio">I<sub>E</sub> = I<sub>C</sub> + I<sub>B</sub> (≈ 99% a Colector)</span>
+                </div>
+
+                <div class="canvas-wrap" style="aspect-ratio: 16 / 9;">
+                  <canvas id="carrier-canvas" style="width:100%;height:100%;display:block;"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span><strong style="color:#82e3d2">●</strong> Electrones (−) | <strong style="color:#ffd29d">●</strong> Huecos (+)</span>
+                  <span>Nota: Los portadores inyectados del Emisor se vuelven <strong>minoritarios</strong> al entrar a la Base.</span>
+                </div>
+              </div>
+
+              <!-- Explicación detallada por región -->
+              <div class="card anatomy-detail-card" id="carrier-explanation-card">
+                <!-- Rellenado dinámicamente por JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer" style="justify-content:flex-end">
+            <button type="button" onclick="switchSection('simulador')" class="btn primary">
+              <span>Siguiente: Corte, Saturación y Simulador DC</span>
+              <span>→</span>
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 2: ZONAS DE CORTE Y SATURACIÓN + SIMULADOR INTERACTIVO NPN Y PNP
+        ======================================================================== -->
+        <section id="section-simulador" class="section-view hidden space-y-lg">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Regiones de Operación para Conmutación DC</span>
+              <h2>
+                Zonas de Corte y Saturación <span class="muted-sub">(Cutoff & Saturation Regions)</span>
+              </h2>
+              <p>
+                Para utilizar un BJT como interruptor digital (ON/OFF) y evitar que se sobrecaliente en la zona lineal, se opera exclusivamente en sus dos extremos: <strong>Corte (OFF)</strong> y <strong>Saturación (ON)</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- COMPARATIVA DE CORTE VS SATURACIÓN -->
+          <div class="waves-grid">
+            <!-- Zona de Corte -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">1. Zona de Corte <span class="muted-sub">(Cutoff Region — Interruptor ABIERTO / OFF)</span></h3>
+                <span class="wave-tag amber">Estado Lógico 0 (OFF)</span>
+              </div>
+              <p style="margin:0;font-size:14px">
+                Ocurre cuando la juntura <strong>Base-Emisor</strong> no alcanza el voltaje de umbral de conducción (<strong>V<sub>BE</sub> &lt; 0.7 V</strong> en NPN, o <strong>V<sub>EB</sub> &lt; 0.7 V</strong> en PNP; típicamente V<sub>in</sub> = 0 V en NPN o V<sub>in</sub> = V<sub>CC</sub> en PNP).
+              </p>
+              <div class="math-box">
+                <div class="math-label">Condiciones Eléctricas en Corte</div>
+                <div class="math-formula">I<sub>B</sub> ≈ 0 A  |  I<sub>C</sub> ≈ 0 A  |  V<sub>CE</sub> ≈ V<sub>CC</sub></div>
+                <p style="margin:6px 0 0;font-size:13px">
+                  Ambas junturas (Base-Emisor y Base-Colector) están polarizadas en inversa. No circula corriente por la carga y todo el voltaje de la fuente cae entre Colector y Emisor.
+                </p>
+              </div>
+            </article>
+
+            <!-- Zona de Saturación -->
+            <article class="card wave-card">
+              <div class="wave-card-top">
+                <h3 style="margin:0">2. Zona de Saturación <span class="muted-sub">(Saturation Region — Interruptor CERRADO / ON)</span></h3>
+                <span class="wave-tag">Estado Lógico 1 (ON)</span>
+              </div>
+              <p style="margin:0;font-size:14px">
+                Ocurre cuando se inyecta suficiente corriente de base (<strong>I<sub>B</sub> &gt; I<sub>C(sat)</sub> / β<sub>mín</sub></strong>) para que tanto la juntura Base-Emisor como la Base-Colector queden polarizadas en directa.
+              </p>
+              <div class="math-box">
+                <div class="math-label">Condiciones Eléctricas en Saturación</div>
+                <div class="math-formula">V<sub>BE(sat)</sub> ≈ 0.7 V  |  V<sub>CE(sat)</sub> ≈ 0.1 V – 0.3 V  |  I<sub>C(sat)</sub> ≈ (V<sub>CC</sub> − V<sub>CE(sat)</sub>) / R<sub>C</sub></div>
+                <p style="margin:6px 0 0;font-size:13px">
+                  El transistor presenta una resistencia mínima entre Colector y Emisor. La corriente de colector queda limitada únicamente por la resistencia de carga <strong>R<sub>C</sub></strong>, no por la ganancia β.
+                </p>
+              </div>
+            </article>
+          </div>
+
+
+          <div class="callout warning">
+            <strong>Regla práctica de diseño para asegurar saturación profunda (Hard Saturation):</strong> En conmutación DC nunca diseñes con el β típico (ej. 200), porque varía con la temperatura y entre lotes. Calcula la corriente máxima de carga <strong>I<sub>C(sat)</sub></strong> y asegura una corriente de base de al menos <strong>I<sub>B</sub> = I<sub>C(sat)</sub> / 10</strong> (o usando β<sub>mín</sub> con un factor de sobremarcha de 2× a 5×).
+          </div>
+
+          <!-- GRÁFICA INTERACTIVA DE CURVAS CARACTERÍSTICAS DE SALIDA (IC vs VCE) -->
+          <div id="curva-salida-bjt" class="card space-y-md">
+            <div class="section-header-row" style="margin-bottom:0">
+              <div>
+                <span class="num">Familia de Curvas de Salida del BJT</span>
+                <h2>
+                  Curva Característica I<sub>C</sub> vs V<sub>CE</sub> <span class="muted-sub">(Output Characteristic Curves &amp; Operating Regions)</span>
+                </h2>
+                <p>
+                  Observa cómo varía la corriente de colector <strong>I<sub>C</sub></strong> frente al voltaje <strong>V<sub>CE</sub></strong> para distintos escalones de corriente de base <strong>I<sub>B</sub></strong>. Haz clic en los botones o directamente sobre cada región del gráfico para inspeccionarla.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="selectBjtCurveZone('saturation')" id="btn-bjt-zone-saturation" class="btn small active">⚡ Zona de Saturación (ON)</button>
+                <button type="button" onclick="selectBjtCurveZone('active')" id="btn-bjt-zone-active" class="btn small">📈 Zona Activa (Lineal)</button>
+                <button type="button" onclick="selectBjtCurveZone('cutoff')" id="btn-bjt-zone-cutoff" class="btn small">🛑 Zona de Corte (OFF)</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Canvas con familia de curvas IC vs VCE -->
+              <div class="scope-screen-card">
+                <div class="osd-bar">
+                  <div class="osd-group">
+                    <span class="osd-ch1">CURVAS DE SALIDA BJT (β = 100)</span>
+                    <span id="bjt-curve-osd-zone" style="color:var(--mint-bright)">Región: Saturación (VCE &lt; VCE(sat))</span>
+                  </div>
+                  <div class="osd-group">
+                    <span class="osd-trig">Recta de Carga: VCC = 12 V, RC = 220 Ω</span>
+                  </div>
+                </div>
+
+                <div class="canvas-wrap" style="aspect-ratio: 10 / 7;">
+                  <canvas id="bjt-ic-vce-canvas" style="width:100%;height:100%;display:block;cursor:pointer;"></canvas>
+                </div>
+
+                <div class="cursor-footer">
+                  <span>Haz clic sobre una región sombreada del gráfico o usa los botones superiores</span>
+                  <span style="color:#ffd29d">Línea punteada: Recta de carga DC</span>
+                </div>
+              </div>
+
+              <!-- Tarjeta de descripción interactiva de la zona seleccionada -->
+              <div class="card anatomy-detail-card" style="background:var(--cream)">
+                <div>
+                  <span class="anatomy-tag" id="bjt-zone-tag">ZONA DE SATURACIÓN • INTERRUPTOR CERRADO (ON)</span>
+                  <h3 id="bjt-zone-title">Zona de Saturación (V<sub>CE</sub> ≤ V<sub>CE(sat)</sub> ≈ 0.2 V)</h3>
+                  <p id="bjt-zone-desc" style="font-size:14px;margin:0 0 12px">
+                    Se ubica en el extremo izquierdo de la gráfica, donde las curvas de distintos valores de <strong>I<sub>B</sub></strong> convergen en una pendiente muy pronunciada. Aquí tanto la juntura Base-Emisor como la Base-Colector están polarizadas en directa, por lo que <strong>V<sub>CE</sub> cae al mínimo (0.1 V – 0.3 V)</strong> y la corriente <strong>I<sub>C</sub></strong> queda fijada por la resistencia externa de carga (punto superior de la recta de carga).
+                  </p>
+                  <div class="callout" id="bjt-zone-callout">
+                    <strong>Uso en conmutación DC:</strong> Es el estado encendido (<strong>ON</strong>) del interruptor de estado sólido. Al ser mínimo V<sub>CE(sat)</sub>, la potencia disipada P<sub>D</sub> ≈ V<sub>CE(sat)</sub> × I<sub>C</sub> se mantiene baja.
+                  </div>
+                </div>
+
+                <div class="anatomy-tabs-footer">
+                  <button type="button" onclick="selectBjtCurveZone('saturation')" class="btn small">Saturación (ON)</button>
+                  <button type="button" onclick="selectBjtCurveZone('active')" class="btn small">Zona Activa (Lineal)</button>
+                  <button type="button" onclick="selectBjtCurveZone('cutoff')" class="btn small">Corte (OFF)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- SIMULADOR INTERACTIVO DE INTERRUPTOR BJT DC (NPN Y PNP) -->
+          <div id="simulador-bjt-dc">
+            <div class="section-header-row">
+              <div>
+                <span class="num">Banco de Pruebas Interactivo</span>
+                <h2>
+                  Simulador de Interruptor BJT DC <span class="muted-sub">(NPN Low-Side & PNP High-Side)</span>
+                </h2>
+                <p>
+                  Alterna entre topología <strong>NPN</strong> y <strong>PNP</strong>, ajusta los componentes y verifica si el transistor opera en <strong>Corte</strong>, <strong>Zona Activa</strong> o <strong>Saturación</strong>.
+                </p>
+              </div>
+
+              <div class="presets-bar">
+                <button type="button" onclick="setSwitchPreset('cut')" class="btn small">Preset: Corte (OFF)</button>
+                <button type="button" onclick="setSwitchPreset('sat')" class="btn small">Preset: Saturación (ON)</button>
+                <button type="button" onclick="setSwitchPreset('active')" class="btn small">Preset: Zona Activa (⚠️)</button>
+              </div>
+            </div>
+
+            <div class="sim-layout">
+              <!-- Columna izquierda: Esquemático animado + Resultados matemáticos -->
+              <div class="sim-left-col">
+                <div class="scope-screen-card">
+                  <div class="osd-bar">
+                    <div class="osd-group">
+                      <span class="osd-ch1" id="sim-osd-topo">TOPOLOGÍA: NPN</span>
+                      <span id="sim-osd-region" style="color:var(--mint-bright)">ZONA: SATURACIÓN (INTERRUPTOR CERRADO)</span>
+                    </div>
+                    <div class="osd-group">
+                      <span class="osd-trig" id="sim-osd-vce">V<sub>CE</sub> = 0.20 V</span>
+                    </div>
+                  </div>
+
+                  <div class="canvas-wrap" style="aspect-ratio: 10 / 7;">
+                    <canvas id="bjt-sim-canvas" style="width:100%;height:100%;display:block;"></canvas>
+                  </div>
+
+                  <div class="cursor-footer">
+                    <span id="sim-footer-note">La carga (LED / Relé / Motor) recibe prácticamente toda la tensión V<sub>CC</sub>.</span>
+                    <span>β<sub>DC</sub> = 100 (Silicio)</span>
+                  </div>
+                </div>
+
+                <!-- Resultados calculados en tiempo real -->
+                <div class="card">
+                  <div class="math-header">
+                    <span class="fx-badge">DC</span>
+                    <div>
+                      <h3 style="margin:0;font-size:18px">Análisis del Punto de Operación en Tiempo Real</h3>
+                      <p style="margin:2px 0 0;font-size:13px;color:var(--muted)">
+                        Cálculo automático de corrientes, caída V<sub>CE</sub> y potencia disipada
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="math-grid">
+                    <div class="math-box">
+                      <div class="math-label">Corriente de Base (I<sub>B</sub>)</div>
+                      <div class="math-result" id="res-ib">4.30 mA</div>
+                      <div class="math-formula" id="form-ib">(5.0V - 0.7V) / 1kΩ</div>
+                    </div>
+
+                    <div class="math-box">
+                      <div class="math-label">Corriente de Colector (I<sub>C</sub>)</div>
+                      <div class="math-result" id="res-ic">53.6 mA</div>
+                      <div class="math-formula" id="form-ic">I<sub>C(sat)</sub> = 53.6 mA</div>
+                    </div>
+
+                    <div class="math-box">
+                      <div class="math-label">Tensión V<sub>CE</sub> / V<sub>EC</sub></div>
+                      <div class="math-result orange" id="res-vce">0.20 V</div>
+                      <div class="math-formula" id="form-vce">V<sub>CE(sat)</sub> ≈ 0.2 V</div>
+                    </div>
+                  </div>
+
+                  <div class="math-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                    <div class="math-box">
+                      <div class="math-label">Potencia Disipada en el BJT (P<sub>D</sub>)</div>
+                      <div class="math-result" id="res-pd">13.7 mW</div>
+                      <div class="math-formula">P<sub>D</sub> = (V<sub>CE</sub> × I<sub>C</sub>) + (V<sub>BE</sub> × I<sub>B</sub>)</div>
+                    </div>
+
+                    <div class="math-box">
+                      <div class="math-label">Estado del Interruptor</div>
+                      <div class="math-result" id="res-state" style="font-size:17px">ON (Saturado)</div>
+                      <div class="math-formula" id="form-state">β<sub>forzado</sub> = I<sub>C</sub> / I<sub>B</sub> = 12.5</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Columna derecha: Controles del circuito -->
+              <div class="sim-right-col">
+                <div class="card">
+                  <div class="ctrl-head">
+                    <h3 class="ctrl-title"><span class="dot-indicator"></span> Configuración del Transistor</h3>
+                  </div>
+
+                  <div class="wave-selector" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+                    <button type="button" onclick="setSimTopology('NPN')" id="topo-btn-npn" class="wave-btn active">
+                      NPN (Interruptor Lado Bajo / GND)
+                    </button>
+                    <button type="button" onclick="setSimTopology('PNP')" id="topo-btn-pnp" class="wave-btn">
+                      PNP (Interruptor Lado Alto / +V<sub>CC</sub>)
+                    </button>
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Fuente de Alimentación V<sub>CC</sub></span>
+                      <span class="slider-val" id="val-vcc">12.0 V</span>
+                    </div>
+                    <input type="range" id="ctrl-vcc" min="5" max="24" step="1" value="12" oninput="updateBjtSim()" class="lab-slider" />
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span id="lbl-vin">Voltaje de Control en Base V<sub>in</sub></span>
+                      <span class="slider-val orange" id="val-vin">5.0 V</span>
+                    </div>
+                    <input type="range" id="ctrl-vin" min="0" max="24" step="0.5" value="5.0" oninput="updateBjtSim()" class="lab-slider amber-slider" />
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Resistencia de Base R<sub>B</sub></span>
+                      <span class="slider-val" id="val-rb">1.0 kΩ</span>
+                    </div>
+                    <input type="range" id="ctrl-rb" min="0.22" max="47" step="0.22" value="1.0" oninput="updateBjtSim()" class="lab-slider" />
+                  </div>
+
+                  <div class="slider-block">
+                    <div class="slider-label-row">
+                      <span>Resistencia de Carga R<sub>C</sub></span>
+                      <span class="slider-val" id="val-rc">220 Ω</span>
+                    </div>
+                    <input type="range" id="ctrl-rc" min="47" max="2200" step="10" value="220" oninput="updateBjtSim()" class="lab-slider" />
+                  </div>
+                </div>
+
+                <div id="sim-diagnostic-callout" class="callout">
+                  <strong>Diagnóstico:</strong> Con V<sub>in</sub> = 5 V en un NPN, la base recibe suficiente corriente para llevar el colector a saturación profunda (V<sub>CE(sat)</sub> = 0.2 V).
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('fundamentos')" class="btn">
+              ← Anterior: Estructura y Portadores
+            </button>
+            <button type="button" onclick="switchSection('aplicaciones')" class="btn primary">
+              Siguiente: Aplicaciones, Datasheet y Potencia →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 3: APLICACIONES, DIODOS DE PROTECCIÓN, DATASHEET 2N2222, ENCAPSULADOS Y POTENCIA
+        ======================================================================== -->
+        <section id="section-aplicaciones" class="section-view hidden space-y-lg">
+          <!-- APLICACIONES PRÁCTICAS Y DIODOS DE PROTECCIÓN -->
+          <div>
+            <span class="num">Circuitos Prácticos de Conmutación</span>
+            <h2>
+              Aplicaciones del BJT como Interruptor DC y Diodos de Protección
+            </h2>
+            <p style="margin:4px 0 18px;color:var(--muted);font-size:14px">
+              Un pin de un microcontrolador (Arduino, ESP32, PIC) suele entregar entre 10 mA y 20 mA a 3.3 V o 5 V. Con un BJT en conmutación podemos controlar cargas de mayor corriente o voltaje.
+            </p>
+
+            <div class="waves-grid">
+              <!-- Aplicación 1: Control de LEDs de Alta Potencia o Tiras LED -->
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">1. Control de Carga Resistiva / LEDs</h3>
+                  <span class="wave-tag">Conmutación Lado Bajo (NPN)</span>
+                </div>
+                <p style="margin:0;font-size:14px">
+                  Permite encender múltiples LEDs o lámparas DC alimentadas a 12 V o 24 V desde una señal lógica de 3.3 V / 5 V. La resistencia de base <strong>R<sub>B</sub></strong> limita la corriente que sale del microcontrolador y protege la juntura Base-Emisor.
+                </p>
+                <div class="math-box">
+                  <div class="math-label">Ejemplo Rápido</div>
+                  <div class="math-formula">V<sub>CC</sub> = 12 V, Carga = 100 mA → Con 2N2222, R<sub>B</sub> = (5 V − 0.7 V) / 10 mA = 430 Ω (usar 390 Ω o 470 Ω).</div>
+                </div>
+              </article>
+
+              <!-- Aplicación 2: Control de Relés y Motores DC con Diodo Flyback -->
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">2. Control de Relés, Solenoides y Motores DC</h3>
+                  <span class="wave-tag amber">Requiere Diodo de Protección</span>
+                </div>
+                <p style="margin:0;font-size:14px">
+                  Las bobinas de relés y motores son <strong>cargas inductivas</strong>. Al pasar el BJT de saturación a corte abruptamente, la inductancia intenta mantener la corriente generando un pico inverso de cientos de voltios (<em>V = −L · di/dt</em>) que perforaría el colector del transistor.
+                </p>
+                <div class="callout warning" style="margin-top:4px">
+                  <strong>Uso de Diodo Volante (Flyback / Freewheeling Diode):</strong> Se coloca un diodo (como el 1N4007 o 1N4148) en <strong>paralelo inverso</strong> con la bobina (cátodo a +V<sub>CC</sub>, ánodo al colector) para recircular la energía magnética de forma segura. <a href="lab_diodo_1.html"><strong>Ver funcionamiento y hojas de datos de diodos en lab_diodo_1.html →</strong></a>
+                </div>
+              </article>
+
+              <!-- Aplicación 3: Adaptador de Niveles Lógicos (Level Shifter) -->
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">3. Adaptador de Niveles Lógicos (3.3 V ↔ 12 V)</h3>
+                  <span class="wave-tag">Interfaz Digital</span>
+                </div>
+                <p style="margin:0;font-size:14px">
+                  Un transistor NPN con resistencia pull-up en el colector convierte una señal digital de 3.3 V en una señal invertida de 0 V a 12 V o 24 V para comunicarse con autómatas industriales (PLC) o etapas de potencia.
+                </p>
+              </article>
+
+              <!-- Aplicación 4: Conmutación High-Side con PNP + NPN -->
+              <article class="card wave-card">
+                <div class="wave-card-top">
+                  <h3 style="margin:0">4. Interruptor de Lado Alto (High-Side Switch PNP)</h3>
+                  <span class="wave-tag">Alimentación Conmutada</span>
+                </div>
+                <p style="margin:0;font-size:14px">
+                  Cuando una carga debe permanecer conectada permanentemente a masa (GND) por seguridad (como en automoción), se usa un transistor <strong>PNP</strong> entre +V<sub>CC</sub> y la carga para interrumpir el positivo.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <!-- HOJA DE DATOS (DATASHEET) DEL 2N2222 PARA CONMUTACIÓN DC -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Parámetros Clave para Interruptor DC</span>
+              <h2>
+                Hoja de Datos de Ejemplo: Transistor NPN 2N2222 / PN2222A <span class="muted-sub">(Switching Datasheet)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Un datasheet completo contiene decenas de curvas de pequeña señal y frecuencia. Cuando usas el <strong>2N2222</strong> como interruptor DC, estos son los <strong>únicos parámetros críticos</strong> que debes revisar. Haz clic en cada fila para interpretarlo:
+              </p>
+            </div>
+
+            <div class="sim-layout">
+              <div style="overflow-x:auto">
+                <table style="width:100%;border-collapse:collapse;font-size:13.5px">
+                  <thead>
+                    <tr style="background:var(--mint);color:var(--heading-color);text-align:left">
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Símbolo</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Parámetro (ES / EN)</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Valor 2N2222A</th>
+                      <th style="padding:10px 12px;border:1px solid var(--line)">Detalle</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>CEO</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Voltaje Colector-Emisor Máximo <em>(Collector-Emitter Breakdown Voltage)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">40 V</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectBjtParam('vceo')" class="btn small">Ver uso</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">I<sub>C(máx)</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Corriente Continua Máxima de Colector <em>(Max Continuous Collector Current)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">600 mA – 800 mA</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectBjtParam('icmax')" class="btn small">Ver uso</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">P<sub>D</sub> / P<sub>tot</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Disipación de Potencia Total Máxima <em>(Total Power Dissipation @ 25 °C)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">625 mW (TO-92)</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectBjtParam('pd')" class="btn small">Ver uso</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">h<sub>FE</sub> (β<sub>DC</sub>)</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Ganancia de Corriente DC <em>(DC Current Gain @ I<sub>C</sub> = 150 mA)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">100 mín – 300 máx</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectBjtParam('hfe')" class="btn small">Ver uso</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>CE(sat)</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Voltaje Colector-Emisor de Saturación <em>(@ I<sub>C</sub> = 150 mA, I<sub>B</sub> = 15 mA)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">0.3 V máx</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectBjtParam('vcesat')" class="btn small">Ver uso</button></td>
+                    </tr>
+                    <tr>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700;color:var(--teal)">V<sub>BE(sat)</sub></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)">Voltaje Base-Emisor de Saturación <em>(@ I<sub>C</sub> = 150 mA, I<sub>B</sub> = 15 mA)</em></td>
+                      <td style="padding:10px 12px;border:1px solid var(--line);font-weight:700">0.6 V – 1.2 V máx</td>
+                      <td style="padding:10px 12px;border:1px solid var(--line)"><button type="button" onclick="inspectBjtParam('vbesat')" class="btn small">Ver uso</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="card" style="background:var(--cream)" id="bjt-datasheet-inspector">
+                <span class="anatomy-tag">INTERPRETACIÓN • V<sub>CEO</sub> (40 V)</span>
+                <h3>Voltaje Colector-Emisor Máximo en Corte (40 V)</h3>
+                <p style="font-size:14px;margin:0 0 12px">
+                  Cuando el transistor está en <strong>Corte (OFF)</strong>, soporta toda la tensión de la fuente V<sub>CC</sub> entre sus terminales Colector y Emisor. Si V<sub>CC</sub> supera los 40 V, ocurre una ruptura por avalancha que destruye el componente.
+                </p>
+                <div class="callout warning">
+                  <strong>Regla de seguridad:</strong> Elige un transistor cuyo V<sub>CEO</sub> sea al menos <strong>1.5× a 2× mayor</strong> que el voltaje de alimentación V<sub>CC</sub> del circuito.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CONCEPTO DE POTENCIA DISIPADA, CÁLCULO E IMPORTANCIA -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Gestión Térmica y Selección del Componente</span>
+              <h2>
+                Potencia Disipada en el Transistor BJT <span class="muted-sub">(Power Dissipation — P<sub>D</sub>)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Ningún interruptor real es perfecto. Durante el estado encendido (saturación), la pequeña caída residual <strong>V<sub>CE(sat)</sub></strong> multiplicada por la corriente de carga <strong>I<sub>C</sub></strong> transforma energía eléctrica directamente en <strong>calor</strong> dentro de la pastilla de silicio.
+              </p>
+            </div>
+
+            <div class="math-grid">
+              <div class="math-box">
+                <div class="math-label">1. Fórmula Exacta de Potencia Disipada</div>
+                <div class="math-formula">P<sub>D</sub> = (V<sub>CE</sub> × I<sub>C</sub>) + (V<sub>BE</sub> × I<sub>B</sub>)</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Como en saturación I<sub>B</sub> es mucho menor que I<sub>C</sub>, suele aproximarse como <strong>P<sub>D</sub> ≈ V<sub>CE(sat)</sub> × I<sub>C</sub></strong> (sumando el aporte de base en cargas medianas para mayor precisión).
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">2. Ejemplo Numérico con 2N2222</div>
+                <div class="math-formula">Si I<sub>C</sub> = 400 mA, V<sub>CE(sat)</sub> = 0.4 V, I<sub>B</sub> = 40 mA:</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  P<sub>D</sub> = (0.4 V × 0.4 A) + (0.8 V × 0.04 A) = 160 mW + 32 mW = <strong>192 mW</strong>. Como 192 mW &lt; 625 mW (límite del PN2222A), el transistor opera de forma segura.
+                </p>
+              </div>
+
+              <div class="math-box">
+                <div class="math-label">3. ¿Por qué es vital al elegir un BJT?</div>
+                <div class="math-formula">Límite Térmico: T<sub>J(máx)</sub> = 150 °C</div>
+                <p style="margin:8px 0 0;font-size:13.5px">
+                  Un transistor puede cumplir con I<sub>C(máx)</sub> y V<sub>CEO</sub>, <strong>pero quemarse si supera su potencia máxima P<sub>D(máx)</sub></strong>. Además, al subir la temperatura ambiente por encima de 25 °C, la potencia admisible disminuye (<em>Thermal Derating</em>).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ENCAPSULADOS DE EJEMPLO DE TRANSISTORES BJT -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Formatos Físicos y Disipación Térmica</span>
+              <h2>
+                Encapsulados Típicos de Transistores BJT <span class="muted-sub">(Common Transistor Packages)</span>
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                El tamaño y material del encapsulado determinan cuánta potencia puede disipar el transistor al aire libre o mediante un disipador metálico (<em>Heatsink</em>).
+              </p>
+            </div>
+
+            <div class="glossary-grid">
+              <!-- TO-92 -->
+              <div class="card" style="background:var(--cream);padding:16px">
+                <svg viewBox="0 0 140 90" class="wave-svg-preview" style="height:86px;margin-bottom:10px">
+                  <path d="M 48 16 L 92 16 L 92 44 Q 70 52 48 44 Z" fill="#1d4652" stroke="#82e3d2" stroke-width="1.8" />
+                  <line x1="56" y1="47" x2="56" y2="80" stroke="#ffd29d" stroke-width="2.2" />
+                  <line x1="70" y1="48" x2="70" y2="80" stroke="#ffd29d" stroke-width="2.2" />
+                  <line x1="84" y1="47" x2="84" y2="80" stroke="#ffd29d" stroke-width="2.2" />
+                  <text x="70" y="34" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">TO-92</text>
+                </svg>
+                <h3 style="font-size:16px;margin:0 0 4px">TO-92 (Through-Hole)</h3>
+                <p style="font-size:12.5px;color:var(--teal);font-weight:700;margin:0 0 6px">P<sub>D</sub> máx: ~500 mW – 625 mW</p>
+                <p style="font-size:13px;margin:0">
+                  Pequeño cuerpo plástico con cara plana. Usado en baja potencia y señal (ej. <strong>PN2222A, BC547, 2N3904, 2N3906</strong>).
+                </p>
+              </div>
+
+              <!-- SOT-23 -->
+              <div class="card" style="background:var(--cream);padding:16px">
+                <svg viewBox="0 0 140 90" class="wave-svg-preview" style="height:86px;margin-bottom:10px">
+                  <rect x="44" y="26" width="52" height="34" rx="3" fill="#1d4652" stroke="#82e3d2" stroke-width="1.8" />
+                  <rect x="65" y="14" width="10" height="12" fill="#ffd29d" />
+                  <rect x="52" y="60" width="10" height="12" fill="#ffd29d" />
+                  <rect x="78" y="60" width="10" height="12" fill="#ffd29d" />
+                  <text x="70" y="47" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">SOT-23</text>
+                </svg>
+                <h3 style="font-size:16px;margin:0 0 4px">SOT-23 (Montaje Superficial SMD)</h3>
+                <p style="font-size:12.5px;color:var(--teal);font-weight:700;margin:0 0 6px">P<sub>D</sub> máx: ~250 mW – 350 mW</p>
+                <p style="font-size:13px;margin:0">
+                  Versión miniatura SMD para PCBs modernas compactas (ej. <strong>MMBT2222A, BC847, MMBT3904</strong>).
+                </p>
+              </div>
+
+              <!-- TO-220 -->
+              <div class="card" style="background:var(--cream);padding:16px">
+                <svg viewBox="0 0 140 90" class="wave-svg-preview" style="height:86px;margin-bottom:10px">
+                  <rect x="48" y="8" width="44" height="16" rx="2" fill="#8faab0" stroke="#ffffff" stroke-width="1.2" />
+                  <circle cx="70" cy="16" r="4" fill="#091d26" />
+                  <rect x="46" y="24" width="48" height="30" rx="2" fill="#1d4652" stroke="#82e3d2" stroke-width="1.8" />
+                  <line x1="56" y1="54" x2="56" y2="82" stroke="#ffd29d" stroke-width="2.4" />
+                  <line x1="70" y1="54" x2="70" y2="82" stroke="#ffd29d" stroke-width="2.4" />
+                  <line x1="84" y1="54" x2="84" y2="82" stroke="#ffd29d" stroke-width="2.4" />
+                  <text x="70" y="43" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">TO-220</text>
+                </svg>
+                <h3 style="font-size:16px;margin:0 0 4px">TO-220 (Media / Alta Potencia)</h3>
+                <p style="font-size:12.5px;color:var(--orange);font-weight:700;margin:0 0 6px">P<sub>D</sub> máx: 2 W (aire) / 40–65 W (con disipador)</p>
+                <p style="font-size:13px;margin:0">
+                  Incluye pestaña metálica perforada para atornillar un disipador de aluminio (ej. <strong>TIP120, TIP31C, BD139</strong>).
+                </p>
+              </div>
+
+              <!-- TO-3 / TO-247 -->
+              <div class="card" style="background:var(--cream);padding:16px">
+                <svg viewBox="0 0 140 90" class="wave-svg-preview" style="height:86px;margin-bottom:10px">
+                  <polygon points="70,12 108,45 70,78 32,45" fill="#8faab0" stroke="#ffffff" stroke-width="1.4" />
+                  <circle cx="70" cy="45" r="18" fill="#1d4652" stroke="#82e3d2" stroke-width="1.8" />
+                  <circle cx="43" cy="45" r="3" fill="#091d26" />
+                  <circle cx="97" cy="45" r="3" fill="#091d26" />
+                  <text x="70" y="48" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">TO-3</text>
+                </svg>
+                <h3 style="font-size:16px;margin:0 0 4px">TO-3 / TO-247 (Alta Potencia)</h3>
+                <p style="font-size:12.5px;color:var(--orange);font-weight:700;margin:0 0 6px">P<sub>D</sub> máx: 100 W – 250 W (con disipador)</p>
+                <p style="font-size:13px;margin:0">
+                  Cápsula metálica o plástica robusta para motores pesados y fuentes lineales de alta corriente (ej. <strong>2N3055, TIP3055</strong>).
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('simulador')" class="btn">
+              ← Anterior: Corte, Saturación y Simulador
+            </button>
+            <button type="button" onclick="switchSection('ejercicios')" class="btn primary">
+              Siguiente: Ejercicios Prácticos →
+            </button>
+          </div>
+        </section>
+
+
+        <!-- =======================================================================
+             SECCIÓN 4: EJERCICIOS PRÁCTICOS RESUELTOS Y EVALUACIÓN INTERACTIVA
+        ======================================================================== -->
+        <section id="section-ejercicios" class="section-view hidden space-y-lg">
+          <!-- EJERCICIOS RESUELTOS PASO A PASO -->
+          <div class="card space-y-md">
+            <div>
+              <span class="num">Problemas Modelo de Ingeniería</span>
+              <h2>
+                Ejercicios Resueltos de Diseño de Interruptores BJT
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Analiza cómo dimensionar la resistencia de base, verificar la saturación y comprobar la potencia disipada.
+              </p>
+            </div>
+
+            <div class="waves-grid">
+              <!-- Ejercicio Resuelto 1 -->
+              <div class="math-box">
+                <div class="math-label">Ejercicio Resuelto 1 • Control de Relé de 12 V con 2N2222</div>
+                <p style="margin:6px 0;font-size:13.5px">
+                  <strong>Enunciado:</strong> Se desea activar la bobina de un relé de <strong>12 V / 150 Ω</strong> mediante un pin de Arduino de <strong>5 V</strong> usando un transistor NPN <strong>2N2222</strong> (β<sub>mín</sub> = 100, V<sub>CE(sat)</sub> = 0.2 V, V<sub>BE(sat)</sub> = 0.7 V). Calcula R<sub>B</sub> para saturación profunda y la potencia disipada P<sub>D</sub>.
+                </p>
+                <hr style="border:none;border-top:1px solid var(--line);margin:10px 0" />
+                <p style="margin:4px 0;font-size:13.5px"><strong>1. Corriente de saturación del colector:</strong><br/>I<sub>C(sat)</sub> = (12 V − 0.2 V) / 150 Ω = 11.8 V / 150 Ω = <strong>78.7 mA</strong></p>
+                <p style="margin:4px 0;font-size:13.5px"><strong>2. Corriente de base mínima y sobremarcha (factor 10):</strong><br/>I<sub>B(mín)</sub> = 78.7 mA / 100 = 0.787 mA. Para saturación segura usamos I<sub>B</sub> = I<sub>C(sat)</sub> / 10 = <strong>7.87 mA</strong>.</p>
+                <p style="margin:4px 0;font-size:13.5px"><strong>3. Resistencia de Base R<sub>B</sub>:</strong><br/>R<sub>B</sub> = (5.0 V − 0.7 V) / 7.87 mA = <strong>546 Ω</strong> → Valor comercial: <strong>470 Ω</strong> (I<sub>B</sub> = 9.15 mA).</p>
+                <p style="margin:4px 0 0;font-size:13.5px"><strong>4. Potencia disipada y protección:</strong><br/>P<sub>D</sub> = (0.2 V × 78.7 mA) + (0.7 V × 9.15 mA) = <strong>22.1 mW</strong> (&lt; 625 mW). <em>Nota:</em> Colocar un diodo 1N4007 en paralelo inverso con la bobina.</p>
+              </div>
+
+              <!-- Ejercicio Resuelto 2 -->
+              <div class="math-box">
+                <div class="math-label">Ejercicio Resuelto 2 • Interruptor PNP de Lado Alto (High-Side)</div>
+                <p style="margin:6px 0;font-size:13.5px">
+                  <strong>Enunciado:</strong> Un transistor PNP (<strong>2N2907</strong>, β<sub>mín</sub> = 100, V<sub>EC(sat)</sub> = 0.3 V, V<sub>EB(sat)</sub> = 0.7 V) tiene su Emisor conectado a <strong>+9 V</strong> y alimenta una carga de <strong>R<sub>C</sub> = 90 Ω</strong> conectada a masa (GND). Si R<sub>B</sub> = 680 Ω, determina el estado del transistor cuando V<sub>in</sub> = 9 V y cuando V<sub>in</sub> = 0 V.
+                </p>
+                <hr style="border:none;border-top:1px solid var(--line);margin:10px 0" />
+                <p style="margin:4px 0;font-size:13.5px"><strong>Caso A (V<sub>in</sub> = 9 V):</strong><br/>V<sub>EB</sub> = V<sub>E</sub> − V<sub>B</sub> = 9 V − 9 V = 0 V (&lt; 0.7 V). El transistor está en <strong>CORTE (OFF)</strong> → I<sub>C</sub> = 0 A, voltaje en la carga = 0 V.</p>
+                <p style="margin:4px 0;font-size:13.5px"><strong>Caso B (V<sub>in</sub> = 0 V):</strong><br/>I<sub>B</sub> = (9 V − 0.7 V − 0 V) / 680 Ω = <strong>12.2 mA</strong>.<br/>Corriente máxima de carga: I<sub>C(sat)</sub> = (9 V − 0.3 V) / 90 Ω = <strong>96.7 mA</strong>.</p>
+                <p style="margin:4px 0 0;font-size:13.5px"><strong>Verificación de Saturación:</strong><br/>β × I<sub>B</sub> = 100 × 12.2 mA = 1220 mA &gt; 96.7 mA → <strong>SATURADO (ON)</strong>. La carga recibe 8.7 V y P<sub>D</sub> ≈ 37.5 mW.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- QUIZ INTERACTIVO DE 6 PREGUNTAS -->
+          <div class="quiz-topbar">
+            <div>
+              <span class="num">Autoevaluación Interactiva</span>
+              <h2>
+                Cuestionario Práctico: BJT como Interruptor DC
+              </h2>
+              <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+                Pon a prueba tus conocimientos sobre portadores, corte/saturación, datasheet 2N2222, diodos flyback y potencia disipada.
+              </p>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <div class="score-pill" id="desktop-score-badge">
+                Puntuación: 0 / 6
+              </div>
+              <button type="button" onclick="resetQuiz()" class="btn small">
+                Reiniciar
+              </button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="quiz-grid">
+            <!-- Renderizado dinámico por JS -->
+          </div>
+
+          <div class="section-nav-footer">
+            <button type="button" onclick="switchSection('aplicaciones')" class="btn">
+              ← Anterior: Aplicaciones, Datasheet y Potencia
+            </button>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- =======================================================================
+           BOTÓN INFERIOR PARA VOLVER A INDEX.HTML
+      ======================================================================== -->
+      <div class="back-home-bar">
+        <p>
+          ¿Deseas repasar diodos o explorar otro módulo de <strong>Aprendizaje electrónico interactivo</strong>?
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="lab_diodo_1.html" class="btn">
+            <span>Ver Guía de Diodos (lab_diodo_1.html)</span>
+          </a>
+          <a href="../index.html" class="btn dark">
+            <span>←</span>
+            <span>Volver a la Página Principal</span>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== PANEL DE NAVEGACIÓN DERECHO ==================== -->
+    <aside id="side-panel" class="side-panel" aria-label="Navegación del sitio"></aside>
+    <script src="../js/side-menu.js"></script>
+
+  </div>
+
+  <!-- ==================== SCRIPTS INTERACTIVOS ==================== -->
+  <script>
+    // 0. CONTROL DEL SELECTOR DE TEMA CLARO / TEMA OSCURO
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      const nextTheme = isDark ? 'light' : 'dark';
+
+      if (nextTheme === 'dark') {
+        root.setAttribute('data-theme', 'dark');
+      } else {
+        root.removeAttribute('data-theme');
+      }
+
+      try {
+        localStorage.setItem('site-theme', nextTheme);
+      } catch (e) {}
+
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    // 1. PANEL LATERAL MÓVIL
+    function toggleSidebar() {
+      document.getElementById('side-panel').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    }
+
+    // 2. NAVEGACIÓN ENTRE PESTAÑAS
+    function switchSection(sectionId) {
+      const sections = ['fundamentos', 'simulador', 'aplicaciones', 'ejercicios'];
+      sections.forEach(id => {
+        const el = document.getElementById('section-' + id);
+        const tab = document.getElementById('tab-' + id);
+        if (id === sectionId) {
+          el.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          el.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      if (sectionId === 'simulador') {
+        requestAnimationFrame(() => {
+          drawBjtIcVceChart();
+          updateBjtSim();
+        });
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 3. VISUALIZACIÓN DE PORTADORES MAYORITARIOS Y MINORITARIOS EN E, B, C
+    let carrierType = 'NPN';
+    let carrierAnimPhase = 0;
+
+    const carrierDescriptions = {
+      NPN: `
+        <div>
+          <span class="anatomy-tag">TRANSPORTE DE CARGA • BJT NPN</span>
+          <h3>Electrones como protagonistas en el NPN</h3>
+          <ul style="margin:8px 0 14px;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+            <li><strong>1. Emisor (Tipo N⁺):</strong> Los <strong>electrones son portadores mayoritarios</strong>. Al polarizar en directa la unión Base-Emisor, el Emisor inyecta millones de electrones hacia la Base.</li>
+            <li><strong>2. Base (Tipo P):</strong> Al entrar en la región P, esos electrones se convierten en <strong>portadores minoritarios</strong>. Simultáneamente, unos pocos huecos (mayoritarios en P) pasan al Emisor formando la pequeña corriente I<sub>B</sub>. Como la Base es muy delgada, el 99% de los electrones la cruzan por difusión sin recombinarse.</li>
+            <li><strong>3. Colector (Tipo N):</strong> Al cruzar la juntura Base-Colector, los electrones vuelven a ser <strong>portadores mayoritarios</strong> en el cristal N y son barridos hacia el terminal positivo +V<sub>CC</sub>, formando la gran corriente I<sub>C</sub>.</li>
+          </ul>
+        </div>
+        <div class="callout">
+          <strong>Relación fundamental:</strong> I<sub>E</sub> = I<sub>C</sub> + I<sub>B</sub>. La corriente convencional entra por Colector y Base, y sale por el Emisor (opuesta al flujo de electrones).
+        </div>
+      `,
+      PNP: `
+        <div>
+          <span class="anatomy-tag">TRANSPORTE DE CARGA • BJT PNP</span>
+          <h3>Huecos como protagonistas en el PNP</h3>
+          <ul style="margin:8px 0 14px;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
+            <li><strong>1. Emisor (Tipo P⁺):</strong> Los <strong>huecos (+) son portadores mayoritarios</strong>. Cuando el Emisor es al menos 0.7 V más positivo que la Base, inyecta una avalancha de huecos hacia la Base.</li>
+            <li><strong>2. Base (Tipo N):</strong> Dentro de la capa N, los huecos inyectados actúan como <strong>portadores minoritarios</strong>. Una pequeña fracción de electrones (mayoritarios en N) fluye hacia el Emisor constituyendo la corriente de salida de Base (I<sub>B</sub>).</li>
+            <li><strong>3. Colector (Tipo P):</strong> El 99% de los huecos atraviesan la delgada Base y alcanzan el Colector P, donde vuelven a ser <strong>portadores mayoritarios</strong> y fluyen hacia la carga conectada a masa (GND).</li>
+          </ul>
+        </div>
+        <div class="callout warning">
+          <strong>Diferencia clave con el NPN:</strong> En el PNP los portadores principales son <strong>huecos</strong> (menor movilidad que los electrones) y tanto las polaridades de voltaje como el sentido de las corrientes se invierten.
+        </div>
+      `
+    };
+
+    function setCarrierType(type) {
+      carrierType = type;
+      document.getElementById('btn-carrier-npn').classList.toggle('active', type === 'NPN');
+      document.getElementById('btn-carrier-pnp').classList.toggle('active', type === 'PNP');
+      document.getElementById('carrier-osd-title').textContent =
+        type === 'NPN'
+          ? '● TRANSISTOR NPN EN CONDUCCIÓN (Flujo principal de Electrones)'
+          : '● TRANSISTOR PNP EN CONDUCCIÓN (Flujo principal de Huecos)';
+      document.getElementById('carrier-explanation-card').innerHTML = carrierDescriptions[type];
+    }
+
+    function drawCarrierCanvas() {
+      const canvas = document.getElementById('carrier-canvas');
+      if (canvas) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const dpr = window.devicePixelRatio || 1;
+          if (canvas.width !== Math.round(rect.width * dpr)) {
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+          }
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const w = rect.width;
+          const h = rect.height;
+          ctx.clearRect(0, 0, w, h);
+
+          const isNpn = carrierType === 'NPN';
+          const padX = 18;
+          const topY = 38;
+          const boxH = h - 76;
+          const totalW = w - padX * 2;
+          const eW = totalW * 0.34;
+          const bW = totalW * 0.16;
+          const cW = totalW * 0.50;
+
+          // Regiones Emisor, Base, Colector
+          ctx.fillStyle = isNpn ? '#133d47' : '#3a2818';
+          ctx.fillRect(padX, topY, eW, boxH);
+          ctx.strokeStyle = isNpn ? '#82e3d2' : '#ffb347';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(padX, topY, eW, boxH);
+
+          ctx.fillStyle = isNpn ? '#3a2818' : '#133d47';
+          ctx.fillRect(padX + eW, topY, bW, boxH);
+          ctx.strokeStyle = isNpn ? '#ffb347' : '#82e3d2';
+          ctx.strokeRect(padX + eW, topY, bW, boxH);
+
+          ctx.fillStyle = isNpn ? '#133d47' : '#3a2818';
+          ctx.fillRect(padX + eW + bW, topY, cW, boxH);
+          ctx.strokeStyle = isNpn ? '#82e3d2' : '#ffb347';
+          ctx.strokeRect(padX + eW + bW, topY, cW, boxH);
+
+          // Títulos superiores de regiones
+          ctx.font = '700 12px "Space Grotesk", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isNpn ? '#82e3d2' : '#ffd29d';
+          ctx.fillText(isNpn ? 'EMISOR (N⁺)' : 'EMISOR (P⁺)', padX + eW / 2, 22);
+          ctx.fillStyle = isNpn ? '#ffd29d' : '#82e3d2';
+          ctx.fillText(isNpn ? 'BASE (P)' : 'BASE (N)', padX + eW + bW / 2, 22);
+          ctx.fillStyle = isNpn ? '#82e3d2' : '#ffd29d';
+          ctx.fillText(isNpn ? 'COLECTOR (N)' : 'COLECTOR (P)', padX + eW + bW + cW / 2, 22);
+
+          // Terminal Base inferior
+          const baseCenterX = padX + eW + bW / 2;
+          ctx.strokeStyle = '#ffb347';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(baseCenterX, topY + boxH);
+          ctx.lineTo(baseCenterX, h - 10);
+          ctx.stroke();
+          ctx.fillStyle = '#ffd29d';
+          ctx.font = '700 11px "DM Sans", sans-serif';
+          ctx.fillText(isNpn ? '↑ IB (entra a Base)' : '↓ IB (sale de Base)', baseCenterX, h - 14);
+          ctx.textAlign = 'left';
+
+          // Animación de portadores principales (Emisor -> Base -> Colector)
+          carrierAnimPhase = (carrierAnimPhase + 1.5) % totalW;
+          const mainColor = isNpn ? '#82e3d2' : '#f4a261';
+          const mainSign = isNpn ? '−' : '+';
+
+          for (let row = 0; row < 4; row++) {
+            const py = topY + 24 + row * ((boxH - 48) / 3);
+            for (let col = 0; col < 5; col++) {
+              const offset = (col * (totalW / 5) + carrierAnimPhase) % totalW;
+              const px = padX + 10 + offset;
+              if (px < padX + totalW - 10) {
+                ctx.beginPath();
+                ctx.arc(px, py, 6.5, 0, Math.PI * 2);
+                ctx.fillStyle = mainColor;
+                ctx.fill();
+                ctx.fillStyle = '#081217';
+                ctx.font = '700 11px sans-serif';
+                ctx.fillText(mainSign, px - 3.2, py + 3.8);
+              }
+            }
+          }
+
+          // Pequeño flujo de recombinación hacia terminal de Base
+          const baseY = topY + boxH - 18 - ((carrierAnimPhase * 0.4) % 36);
+          ctx.beginPath();
+          ctx.arc(baseCenterX, baseY, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = isNpn ? '#f4a261' : '#82e3d2';
+          ctx.fill();
+        }
+      }
+      requestAnimationFrame(drawCarrierCanvas);
+    }
+
+
+    // 3B. GRÁFICA INTERACTIVA DE CURVAS DE SALIDA IC vs VCE (CORTE, ACTIVA Y SATURACIÓN)
+    let selectedBjtCurveZone = 'saturation';
+
+    const bjtCurveZoneInfo = {
+      saturation: {
+        tag: 'ZONA DE SATURACIÓN • INTERRUPTOR CERRADO (ON)',
+        title: 'Zona de Saturación (VCE ≤ VCE(sat) ≈ 0.2 V)',
+        desc: 'Se ubica en el extremo izquierdo de la gráfica, donde las curvas de distintos valores de IB convergen en una pendiente muy pronunciada. Aquí tanto la juntura Base-Emisor como la Base-Colector están polarizadas en directa, por lo que VCE cae al mínimo (0.1 V – 0.3 V) y la corriente IC queda fijada por la resistencia externa de carga (extremo superior de la recta de carga).',
+        calloutClass: 'callout',
+        calloutHtml: '<strong>Uso en conmutación DC:</strong> Es el estado encendido (<strong>ON</strong>) del interruptor de estado sólido. Al ser mínimo V<sub>CE(sat)</sub>, la potencia disipada P<sub>D</sub> ≈ V<sub>CE(sat)</sub> × I<sub>C</sub> se mantiene baja.',
+        osd: 'Región: Saturación (VCE ≤ VCE(sat))'
+      },
+      active: {
+        tag: 'ZONA ACTIVA LINEAL • AMPLIFICACIÓN (EVITAR EN SWITCH)',
+        title: 'Zona Activa / Lineal (VCE(sat) < VCE < VCC)',
+        desc: 'Ocupa toda la región central donde las curvas de IB son casi horizontales y están espaciadas proporcionalmente según IC = β · IB. En esta zona la juntura Base-Emisor está en directa y la Base-Colector en inversa. Es la región ideal para amplificadores analógicos de audio o señal.',
+        calloutClass: 'callout danger',
+        calloutHtml: '<strong>Precaución como interruptor DC:</strong> Si el transistor queda operando en el centro de esta zona, soporta simultáneamente alta corriente I<sub>C</sub> y alto voltaje V<sub>CE</sub>, disipando gran potencia en calor (P<sub>D</sub> = V<sub>CE</sub> × I<sub>C</sub>) y arriesgándose a destruirse.',
+        osd: 'Región: Activa Lineal (IC = β · IB)'
+      },
+      cutoff: {
+        tag: 'ZONA DE CORTE • INTERRUPTOR ABIERTO (OFF)',
+        title: 'Zona de Corte (IB = 0 µA, IC ≈ 0 mA, VCE ≈ VCC)',
+        desc: 'Se encuentra en la parte inferior pegada al eje horizontal (debajo de la curva IB = 0 µA). Al no aplicarse corriente de base (VBE < 0.7 V), ambas junturas permanecen polarizadas en inversa, bloqueando el paso de corriente (IC ≈ 0 mA) y haciendo que toda la tensión de la fuente caiga entre Colector y Emisor (VCE ≈ VCC).',
+        calloutClass: 'callout warning',
+        calloutHtml: '<strong>Uso en conmutación DC:</strong> Es el estado apagado (<strong>OFF</strong>) del interruptor. Como I<sub>C</sub> ≈ 0 A, la potencia disipada es prácticamente nula (P<sub>D</sub> ≈ 0 mW).',
+        osd: 'Región: Corte (IB = 0 µA • OFF)'
+      }
+    };
+
+    function selectBjtCurveZone(zone) {
+      selectedBjtCurveZone = zone;
+      const info = bjtCurveZoneInfo[zone];
+      if (!info) return;
+
+      document.getElementById('bjt-zone-tag').textContent = info.tag;
+      document.getElementById('bjt-zone-title').textContent = info.title;
+      document.getElementById('bjt-zone-desc').textContent = info.desc;
+      const calloutEl = document.getElementById('bjt-zone-callout');
+      calloutEl.className = info.calloutClass;
+      calloutEl.innerHTML = info.calloutHtml;
+      document.getElementById('bjt-curve-osd-zone').textContent = info.osd;
+
+      ['saturation', 'active', 'cutoff'].forEach(z => {
+        const btn = document.getElementById('btn-bjt-zone-' + z);
+        if (btn) btn.classList.toggle('active', z === zone);
+      });
+
+      drawBjtIcVceChart();
+    }
+
+    function drawBjtIcVceChart() {
+      const canvas = document.getElementById('bjt-ic-vce-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      const padL = 56;
+      const padR = 24;
+      const padT = 24;
+      const padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const maxVce = 14; // Eje X: 0 a 14 V
+      const maxIc = 65;  // Eje Y: 0 a 65 mA
+      const vceSatKnee = 0.75; // Ancho visual didáctico de la zona de saturación en el gráfico
+      const cutoffTopIc = 3.2; // Franja visual de la zona de corte bajo IB = 0
+
+      const xOfV = v => padL + (v / maxVce) * plotW;
+      const yOfI = i => padT + plotH - (i / maxIc) * plotH;
+
+      const satRightX = xOfV(vceSatKnee);
+      const cutoffTopY = yOfI(cutoffTopIc);
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 1. Sombreado interactivo de las 3 zonas (Saturación, Activa, Corte)
+      // Zona de Saturación (franja vertical izquierda)
+      ctx.fillStyle = selectedBjtCurveZone === 'saturation'
+        ? 'rgba(48, 255, 0, 0.22)'
+        : 'rgba(48, 255, 0, 0.07)';
+      ctx.fillRect(padL, padT, satRightX - padL, cutoffTopY - padT);
+
+      // Zona Activa (región central)
+      ctx.fillStyle = selectedBjtCurveZone === 'active'
+        ? 'rgba(130, 227, 210, 0.18)'
+        : 'rgba(130, 227, 210, 0.03)';
+      ctx.fillRect(satRightX, padT, w - padR - satRightX, cutoffTopY - padT);
+
+      // Zona de Corte (franja inferior bajo IB = 0)
+      ctx.fillStyle = selectedBjtCurveZone === 'cutoff'
+        ? 'rgba(255, 179, 71, 0.26)'
+        : 'rgba(255, 179, 71, 0.08)';
+      ctx.fillRect(padL, cutoffTopY, plotW, padT + plotH - cutoffTopY);
+
+      // Cuadrícula de fondo
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.12)';
+      ctx.lineWidth = 1;
+      for (let v = 2; v <= maxVce; v += 2) {
+        const gx = xOfV(v);
+        ctx.beginPath();
+        ctx.moveTo(gx, padT);
+        ctx.lineTo(gx, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.font = '11px "DM Sans", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${v}V`, gx, h - 14);
+      }
+      for (let ic = 10; ic <= 60; ic += 10) {
+        const gy = yOfI(ic);
+        ctx.beginPath();
+        ctx.moveTo(padL, gy);
+        ctx.lineTo(w - padR, gy);
+        ctx.stroke();
+
+        ctx.fillStyle = '#8faab0';
+        ctx.font = '11px "DM Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${ic}mA`, padL - 7, gy + 4);
+      }
+      ctx.textAlign = 'left';
+
+      // Ejes principales
+      ctx.strokeStyle = 'rgba(216, 255, 244, 0.75)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.lineTo(w - padR, padT + plotH);
+      ctx.stroke();
+
+      // Etiquetas de ejes
+      ctx.fillStyle = '#d8fff4';
+      ctx.font = '700 11.5px "Space Grotesk", sans-serif';
+      ctx.fillText('IC (mA)', padL + 6, padT + 12);
+      ctx.fillText('VCE (V)', w - padR - 42, padT + plotH - 8);
+
+      // Línea frontera vertical de Saturación
+      ctx.save();
+      ctx.strokeStyle = selectedBjtCurveZone === 'saturation' ? '#30FF00' : 'rgba(48, 255, 0, 0.45)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(satRightX, padT);
+      ctx.lineTo(satRightX, padT + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Familia de Curvas IC vs VCE para distintos valores de IB (con β = 100)
+      const ibStepsUa = [0, 100, 200, 300, 400, 500, 600];
+      ibStepsUa.forEach(ibUa => {
+        const icNominal = (ibUa / 1000) * 100; // en mA (β = 100)
+        ctx.strokeStyle = ibUa === 0 ? '#ffb347' : '#82e3d2';
+        ctx.lineWidth = ibUa === 0 ? 2.2 : 2.0;
+        ctx.beginPath();
+
+        for (let px = 0; px <= plotW; px += 2) {
+          const vce = (px / plotW) * maxVce;
+          let icVal = 0;
+          if (ibUa === 0) {
+            // Pequeña corriente de fuga ICEO en corte
+            icVal = 0.6 + 0.04 * vce;
+          } else {
+            // Subida rápida en saturación (1 - exp(-vce / 0.22)) + ligera pendiente Early en activa
+            const satFactor = 1 - Math.exp(-vce / 0.22);
+            const earlyFactor = 1 + 0.008 * Math.max(0, vce - vceSatKnee);
+            icVal = icNominal * satFactor * earlyFactor;
+          }
+          const x = padL + px;
+          const y = Math.max(padT, Math.min(padT + plotH, yOfI(icVal)));
+          if (px === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Etiqueta de cada curva IB al extremo derecho
+        const endIc = ibUa === 0 ? 1.1 : icNominal * (1 + 0.008 * (maxVce - vceSatKnee));
+        const labelY = Math.max(padT + 10, Math.min(padT + plotH - 4, yOfI(endIc) - 4));
+        ctx.fillStyle = ibUa === 0 ? '#ffd29d' : '#cee7e4';
+        ctx.font = '700 10.5px "DM Sans", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(ibUa === 0 ? 'IB = 0 µA (Corte)' : `IB = ${ibUa} µA`, w - padR - 6, labelY);
+      });
+      ctx.textAlign = 'left';
+
+      // 3. Recta de Carga DC (VCC = 12 V, RC = 220 Ω -> IC(sat) = 53.6 mA)
+      const vccLoad = 12.0;
+      const icLoadMax = (12.0 - 0.2) / 0.22; // ~53.6 mA
+      ctx.save();
+      ctx.strokeStyle = '#ff9f43';
+      ctx.setLineDash([6, 4]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xOfV(0.2), yOfI(icLoadMax));
+      ctx.lineTo(xOfV(vccLoad), yOfI(0.6));
+      ctx.stroke();
+      ctx.restore();
+
+      // Puntos operativos extremos en la recta de carga (ON Saturación y OFF Corte)
+      // Punto Q_ON (Saturación)
+      ctx.fillStyle = '#30FF00';
+      ctx.beginPath();
+      ctx.arc(xOfV(0.2), yOfI(icLoadMax), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#30FF00';
+      ctx.font = '700 11px "Space Grotesk", sans-serif';
+      ctx.fillText('Q_ON (Saturación)', xOfV(0.2) + 8, yOfI(icLoadMax) + 4);
+
+      // Punto Q_OFF (Corte)
+      ctx.fillStyle = '#ffb347';
+      ctx.beginPath();
+      ctx.arc(xOfV(vccLoad), yOfI(0.6), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffd29d';
+      ctx.fillText('Q_OFF (Corte)', xOfV(vccLoad) - 78, yOfI(0.6) - 10);
+
+      // Rótulo de Zona Activa en el centro superior
+      ctx.fillStyle = selectedBjtCurveZone === 'active' ? '#82e3d2' : 'rgba(206, 231, 228, 0.55)';
+      ctx.font = '700 12px "Space Grotesk", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ZONA ACTIVA (Lineal)', (satRightX + (w - padR)) / 2, padT + 18);
+      ctx.textAlign = 'left';
+    }
+
+    // Permitir hacer clic directamente sobre el canvas IC vs VCE para seleccionar la región
+    (function attachBjtCurveClick() {
+      const canvas = document.getElementById('bjt-ic-vce-canvas');
+      if (!canvas) return;
+      canvas.addEventListener('click', function (evt) {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = evt.clientX - rect.left;
+        const clickY = evt.clientY - rect.top;
+        const padL = 56;
+        const padR = 24;
+        const padT = 24;
+        const padB = 38;
+        const plotW = rect.width - padL - padR;
+        const plotH = rect.height - padT - padB;
+
+        const satRightX = padL + (0.75 / 14) * plotW;
+        const cutoffTopY = padT + plotH - (3.2 / 65) * plotH;
+
+        if (clickY >= cutoffTopY) {
+          selectBjtCurveZone('cutoff');
+        } else if (clickX <= satRightX + 12) {
+          selectBjtCurveZone('saturation');
+        } else {
+          selectBjtCurveZone('active');
+        }
+      });
+    })();
+
+    // 4. SIMULADOR INTERACTIVO DE INTERRUPTOR BJT DC (NPN Y PNP)
+    let simTopology = 'NPN';
+
+    function setSimTopology(topo) {
+      simTopology = topo;
+      document.getElementById('topo-btn-npn').classList.toggle('active', topo === 'NPN');
+      document.getElementById('topo-btn-pnp').classList.toggle('active', topo === 'PNP');
+      const vcc = parseFloat(document.getElementById('ctrl-vcc').value);
+      // Ajustar Vin por defecto coherente al cambiar topología
+      document.getElementById('ctrl-vin').value = topo === 'NPN' ? 5.0 : 0.0;
+      document.getElementById('lbl-vin').innerHTML =
+        topo === 'NPN'
+          ? 'Voltaje de Control V<sub>in</sub> (ref. a GND)'
+          : 'Voltaje de Control V<sub>in</sub> (ref. a GND)';
+      updateBjtSim();
+    }
+
+    function setSwitchPreset(mode) {
+      const vcc = parseFloat(document.getElementById('ctrl-vcc').value);
+      if (simTopology === 'NPN') {
+        if (mode === 'cut') {
+          document.getElementById('ctrl-vin').value = 0.0;
+          document.getElementById('ctrl-rb').value = 1.0;
+          document.getElementById('ctrl-rc').value = 220;
+        } else if (mode === 'sat') {
+          document.getElementById('ctrl-vin').value = 5.0;
+          document.getElementById('ctrl-rb').value = 1.0;
+          document.getElementById('ctrl-rc').value = 220;
+        } else if (mode === 'active') {
+          document.getElementById('ctrl-vin').value = 2.0;
+          document.getElementById('ctrl-rb').value = 22.0;
+          document.getElementById('ctrl-rc').value = 220;
+        }
+      } else {
+        if (mode === 'cut') {
+          document.getElementById('ctrl-vin').value = vcc;
+          document.getElementById('ctrl-rb').value = 1.0;
+          document.getElementById('ctrl-rc').value = 220;
+        } else if (mode === 'sat') {
+          document.getElementById('ctrl-vin').value = 0.0;
+          document.getElementById('ctrl-rb').value = 1.0;
+          document.getElementById('ctrl-rc').value = 220;
+        } else if (mode === 'active') {
+          document.getElementById('ctrl-vin').value = Math.max(0, vcc - 2.0);
+          document.getElementById('ctrl-rb').value = 22.0;
+          document.getElementById('ctrl-rc').value = 220;
+        }
+      }
+      updateBjtSim();
+    }
+
+    function formatMilliamps(amps) {
+      if (amps < 1e-6) return '0.00 mA';
+      if (amps < 1e-3) return `${(amps * 1e6).toFixed(1)} µA`;
+      return `${(amps * 1e3).toFixed(2)} mA`;
+    }
+
+    function formatMilliwatts(watts) {
+      if (watts < 1e-6) return '0.00 mW';
+      if (watts >= 1) return `${watts.toFixed(2)} W`;
+      return `${(watts * 1e3).toFixed(1)} mW`;
+    }
+
+    function updateBjtSim() {
+      const vcc = parseFloat(document.getElementById('ctrl-vcc').value);
+      const vin = parseFloat(document.getElementById('ctrl-vin').value);
+      const rbK = parseFloat(document.getElementById('ctrl-rb').value);
+      const rc = parseFloat(document.getElementById('ctrl-rc').value);
+
+      const rb = rbK * 1000;
+      const beta = 100;
+      const vbeOn = 0.7;
+      const vceSat = 0.2;
+
+      document.getElementById('val-vcc').textContent = `${vcc.toFixed(1)} V`;
+      document.getElementById('val-vin').textContent = `${vin.toFixed(1)} V`;
+      document.getElementById('val-rb').textContent = `${rbK.toFixed(2)} kΩ`;
+      document.getElementById('val-rc').textContent = `${rc} Ω`;
+
+      // Diferencia de voltaje disponible para polarizar juntura Base-Emisor
+      const vDrive = simTopology === 'NPN' ? vin : (vcc - vin);
+
+      let ib = 0;
+      let ic = 0;
+      let vce = vcc;
+      let region = 'CORTE';
+
+      const icSatMax = Math.max(0, (vcc - vceSat) / rc);
+
+      if (vDrive <= vbeOn) {
+        region = 'CORTE';
+        ib = 0;
+        ic = 0;
+        vce = vcc;
+      } else {
+        ib = (vDrive - vbeOn) / rb;
+        const icLinear = beta * ib;
+        if (icLinear >= icSatMax) {
+          region = 'SATURACIÓN';
+          ic = icSatMax;
+          vce = vceSat;
+        } else {
+          region = 'ACTIVA';
+          ic = icLinear;
+          vce = vcc - ic * rc;
+        }
+      }
+
+      const pd = vce * ic + (region === 'CORTE' ? 0 : vbeOn * ib);
+      const betaForced = ib > 0 ? (ic / ib).toFixed(1) : '—';
+
+      // Actualizar OSD y tarjetas
+      document.getElementById('sim-osd-topo').textContent = `TOPOLOGÍA: ${simTopology}`;
+      document.getElementById('sim-osd-vce').innerHTML = `${simTopology === 'NPN' ? 'V<sub>CE</sub>' : 'V<sub>EC</sub>'} = ${vce.toFixed(2)} V`;
+
+      document.getElementById('res-ib').textContent = formatMilliamps(ib);
+      document.getElementById('form-ib').textContent =
+        simTopology === 'NPN'
+          ? `(${vin.toFixed(1)}V - 0.7V) / ${rbK.toFixed(1)}kΩ`
+          : `(${vcc.toFixed(1)}V - ${vin.toFixed(1)}V - 0.7V) / ${rbK.toFixed(1)}kΩ`;
+
+      document.getElementById('res-ic').textContent = formatMilliamps(ic);
+      document.getElementById('form-ic').textContent = `I_C(sat) máx = ${formatMilliamps(icSatMax)}`;
+
+      document.getElementById('res-vce').textContent = `${vce.toFixed(2)} V`;
+      document.getElementById('form-vce').textContent =
+        region === 'CORTE' ? 'Circuito abierto (≈ VCC)' : region === 'SATURACIÓN' ? 'VCE(sat) ≈ 0.20 V' : 'Zona lineal intermedia';
+
+      document.getElementById('res-pd').textContent = formatMilliwatts(pd);
+      document.getElementById('res-state').textContent =
+        region === 'CORTE' ? 'OFF (Corte)' : region === 'SATURACIÓN' ? 'ON (Saturado)' : '⚠️ Zona Activa';
+      document.getElementById('form-state').textContent = `β_forzado = ${betaForced}`;
+
+      const diag = document.getElementById('sim-diagnostic-callout');
+      const osdReg = document.getElementById('sim-osd-region');
+      const footerNote = document.getElementById('sim-footer-note');
+
+      if (region === 'CORTE') {
+        osdReg.textContent = 'ZONA: CORTE (INTERRUPTOR ABIERTO)';
+        osdReg.style.color = '#ffd29d';
+        footerNote.textContent = 'Sin corriente de base suficiente (VBE < 0.7 V). La carga está apagada.';
+        diag.className = 'callout';
+        diag.innerHTML = `<strong>Modo Corte (OFF):</strong> La juntura Base-Emisor recibe ${vDrive.toFixed(1)} V (&lt; 0.7 V). No hay flujo de portadores y el transistor bloquea el paso de corriente.`;
+      } else if (region === 'SATURACIÓN') {
+        osdReg.textContent = 'ZONA: SATURACIÓN (INTERRUPTOR CERRADO)';
+        osdReg.style.color = '#30FF00';
+        footerNote.textContent = `Interruptor cerrado: la carga recibe ${(vcc - vce).toFixed(2)} V con mínima disipación en el BJT.`;
+        diag.className = 'callout';
+        diag.innerHTML = `<strong>Modo Saturación (ON):</strong> β × I<sub>B</sub> (${formatMilliamps(beta * ib)}) supera I<sub>C(sat)</sub> (${formatMilliamps(icSatMax)}). El transistor opera como interruptor cerrado eficiente (P<sub>D</sub> = ${formatMilliwatts(pd)}).`;
+      } else {
+        osdReg.textContent = 'ZONA: ACTIVA LINEAL (NO RECOMENDADA COMO SWITCH)';
+        osdReg.style.color = '#ff7b7b';
+        footerNote.textContent = '¡Atención! El transistor cae parcialmente en tensión y disipa calor elevado.';
+        diag.className = 'callout danger';
+        diag.innerHTML = `<strong>Advertencia — Zona Activa:</strong> La corriente de base es insuficiente para saturar el transistor. V<sub>CE</sub> queda en <strong>${vce.toFixed(2)} V</strong>, elevando la potencia disipada a <strong>${formatMilliwatts(pd)}</strong>. Reduce R<sub>B</sub> o aumenta V<sub>drive</sub>.`;
+      }
+
+      drawBjtSimCanvas({ vcc, vin, rbK, rc, ib, ic, vce, region });
+    }
+
+    function drawBjtSimCanvas(state) {
+      const canvas = document.getElementById('bjt-sim-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const w = rect.width;
+      const h = rect.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula de fondo
+      ctx.strokeStyle = 'rgba(130, 227, 210, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 20; gx < w; gx += 28) {
+        ctx.beginPath(); ctx.moveTo(gx, 10); ctx.lineTo(gx, h - 10); ctx.stroke();
+      }
+      for (let gy = 20; gy < h; gy += 28) {
+        ctx.beginPath(); ctx.moveTo(10, gy); ctx.lineTo(w - 10, gy); ctx.stroke();
+      }
+
+      const cx = w * 0.56;
+      const cy = h * 0.54;
+      const isOn = state.region !== 'CORTE';
+      const loadColor = state.region === 'SATURACIÓN' ? '#30FF00' : state.region === 'ACTIVA' ? '#ffb347' : '#8faab0';
+
+      // Riel superior +VCC y riel inferior GND
+      ctx.strokeStyle = '#82e3d2';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - 50, 24);
+      ctx.lineTo(cx + 80, 24);
+      ctx.stroke();
+      ctx.fillStyle = '#82e3d2';
+      ctx.font = '700 12px "Space Grotesk", sans-serif';
+      ctx.fillText(`+VCC = ${state.vcc.toFixed(1)} V`, cx - 44, 17);
+
+      // Símbolo GND abajo
+      const gndX = cx + 14;
+      const gndY = h - 24;
+      ctx.strokeStyle = '#cee7e4';
+      ctx.beginPath();
+      ctx.moveTo(gndX - 14, gndY); ctx.lineTo(gndX + 14, gndY);
+      ctx.moveTo(gndX - 9, gndY + 5); ctx.lineTo(gndX + 9, gndY + 5);
+      ctx.moveTo(gndX - 4, gndY + 10); ctx.lineTo(gndX + 4, gndY + 10);
+      ctx.stroke();
+
+      // Circuito de Base (Izquierda)
+      const baseInX = 52;
+      ctx.strokeStyle = isOn ? '#ffd29d' : '#8faab0';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(baseInX, cy);
+      ctx.lineTo(baseInX + 34, cy);
+      // Resistencia RB zig-zag
+      const rStart = baseInX + 34;
+      for (let i = 0; i < 6; i++) {
+        ctx.lineTo(rStart + i * 9 + 4.5, cy + (i % 2 === 0 ? -7 : 7));
+      }
+      ctx.lineTo(rStart + 56, cy);
+      ctx.lineTo(cx - 18, cy);
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffd29d';
+      ctx.font = '700 11.5px "DM Sans", sans-serif';
+      ctx.fillText(`Vin = ${state.vin.toFixed(1)} V`, 18, cy - 12);
+      ctx.fillText(`RB = ${state.rbK.toFixed(1)}k`, rStart + 6, cy - 13);
+
+      // Círculo del Transistor
+      ctx.beginPath();
+      ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(16, 44, 57, 0.85)';
+      ctx.fill();
+      ctx.strokeStyle = state.region === 'SATURACIÓN' ? '#30FF00' : state.region === 'ACTIVA' ? '#ffb347' : '#82e3d2';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Barra vertical de Base
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx - 16, cy - 18);
+      ctx.lineTo(cx - 16, cy + 18);
+      ctx.stroke();
+
+      if (state.simTopology === 'NPN' || simTopology === 'NPN') {
+        // NPN: Carga RC arriba (entre +VCC y Colector)
+        ctx.strokeStyle = loadColor;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx + 14, 24);
+        ctx.lineTo(cx + 14, 42);
+        // Zig-zag RC
+        for (let i = 0; i < 6; i++) {
+          ctx.lineTo(cx + 14 + (i % 2 === 0 ? -7 : 7), 42 + i * 7 + 3.5);
+        }
+        ctx.lineTo(cx + 14, 86);
+        ctx.lineTo(cx + 14, cy - 16);
+        ctx.lineTo(cx - 16, cy - 9);
+        ctx.stroke();
+
+        ctx.fillStyle = loadColor;
+        ctx.fillText(`Carga RC = ${state.rc}Ω`, cx + 28, 64);
+
+        // Emisor abajo hacia GND con flecha saliendo
+        ctx.strokeStyle = '#cee7e4';
+        ctx.beginPath();
+        ctx.moveTo(cx - 16, cy + 9);
+        ctx.lineTo(cx + 14, cy + 18);
+        ctx.lineTo(cx + 14, gndY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx, gndY);
+        ctx.lineTo(cx + 14, gndY);
+        ctx.stroke();
+        ctx.fillStyle = '#30FF00';
+        ctx.beginPath();
+        ctx.moveTo(cx + 14, cy + 18);
+        ctx.lineTo(cx + 1, cy + 18);
+        ctx.lineTo(cx + 6, cy + 9);
+        ctx.fill();
+      } else {
+        // PNP: Emisor arriba a +VCC con flecha entrando; Carga RC abajo hacia GND
+        ctx.strokeStyle = '#ffd29d';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx + 14, 24);
+        ctx.lineTo(cx + 14, cy - 18);
+        ctx.lineTo(cx - 16, cy - 9);
+        ctx.stroke();
+        ctx.fillStyle = '#ffb347';
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, cy - 9);
+        ctx.lineTo(cx - 1, cy - 17);
+        ctx.lineTo(cx + 3, cy - 8);
+        ctx.fill();
+
+        // Colector abajo hacia Carga RC y GND
+        ctx.strokeStyle = loadColor;
+        ctx.beginPath();
+        ctx.moveTo(cx - 16, cy + 9);
+        ctx.lineTo(cx + 14, cy + 18);
+        ctx.lineTo(cx + 14, cy + 36);
+        for (let i = 0; i < 5; i++) {
+          ctx.lineTo(cx + 14 + (i % 2 === 0 ? -7 : 7), cy + 36 + i * 7 + 3.5);
+        }
+        ctx.lineTo(cx+21+(6 % 2 === 0 ? -7 : 7), cy + 36 + 6 * 7 + 3.5)
+        ctx.lineTo(cx+14, gndY);
+        //ctx.lineTo(cx, gndY);
+        //ctx.lineTo(cx, gndY);
+        ctx.stroke();
+
+        ctx.fillStyle = loadColor;
+        ctx.fillText(`Carga RC = ${state.rc}Ω`, cx + 28, cy + 56);
+      }
+
+      // Etiqueta visual del equivalente de interruptor (Derecha)
+      const swX = w - 380;  //135
+      ctx.fillStyle = 'rgba(13, 36, 46, 0.9)';
+      ctx.strokeStyle = '#44717a';
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(swX - 10, 42, 130, 82);
+      ctx.strokeRect(swX - 10, 42, 130, 82);
+
+      ctx.fillStyle = '#d8fff4';
+      ctx.font = '700 11px "Space Grotesk", sans-serif';
+      ctx.fillText('Equivalente C-E:', swX, 60);
+
+      // Dibujo de interruptor abierto o cerrado
+      ctx.strokeStyle = loadColor;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(swX + 18, 92, 4, 0, Math.PI * 2);
+      ctx.arc(swX + 82, 92, 4, 0, Math.PI * 2);
+      ctx.moveTo(swX + 22, 92);
+      if (state.region === 'CORTE') {
+        ctx.lineTo(swX + 74, 72); // Abierto
+      } else {
+        ctx.lineTo(swX + 78, 92); // Cerrado
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = loadColor;
+      ctx.font = '700 11px "DM Sans", sans-serif';
+      ctx.fillText(
+        state.region === 'CORTE' ? 'ABIERTO (OFF)' : state.region === 'SATURACIÓN' ? 'CERRADO (ON)' : 'SEMI-ABIERTO',
+        swX + 12,
+        114
+      );
+    }
+
+    // 5. INSPECTOR DE HOJA DE DATOS 2N2222
+    const bjtDatasheetNotes = {
+      vceo: {
+        tag: 'INTERPRETACIÓN • VCEO (40 V)',
+        title: 'Voltaje Colector-Emisor Máximo en Corte (40 V)',
+        desc: 'Cuando el transistor está en Corte (OFF), soporta toda la tensión de la fuente VCC entre sus terminales Colector y Emisor. Si VCC supera los 40 V, ocurre una ruptura por avalancha que destruye el componente.',
+        tip: 'Elige un transistor cuyo VCEO sea al menos 1.5× a 2× mayor que el voltaje de alimentación VCC del circuito.'
+      },
+      icmax: {
+        tag: 'INTERPRETACIÓN • IC(máx) (600–800 mA)',
+        title: 'Corriente Continua Máxima de Colector',
+        desc: 'Indica la corriente máxima absoluta que puede atravesar el transistor sin fundir los hilos internos de unión ni saturar térmicamente la pastilla de silicio.',
+        tip: 'Aunque el 2N2222 soporta 600–800 mA pico, en encapsulado TO-92 conviene no superar los 400–500 mA continuos para respetar el límite de potencia PD.'
+      },
+      pd: {
+        tag: 'INTERPRETACIÓN • PD (625 mW @ 25 °C)',
+        title: 'Disipación de Potencia Total Máxima',
+        desc: 'Representa el calor máximo que el encapsulado TO-92 puede evacuar al ambiente sin que la unión interna supere los 150 °C.',
+        tip: 'Verifica siempre que PD = (VCE(sat) × IC) + (VBE(sat) × IB) sea inferior al 70% de PD(máx) del datasheet.'
+      },
+      hfe: {
+        tag: 'INTERPRETACIÓN • hFE / βDC (100 – 300)',
+        title: 'Ganancia de Corriente en Continua (hFE)',
+        desc: 'Relación IC / IB en zona activa. Observa que el datasheet especifica un rango amplio (de 100 a 300) porque cambia según la corriente IC y la temperatura.',
+        tip: 'Para garantizar saturación como interruptor, utiliza siempre el valor MÍNIMO de hFE y divide IC(sat) entre un factor conservador (ej. βforzado = 10 o 20).'
+      },
+      vcesat: {
+        tag: 'INTERPRETACIÓN • VCE(sat) (0.3 V máx)',
+        title: 'Voltaje Colector-Emisor en Saturación',
+        desc: 'Es la pequeña caída de tensión que queda entre Colector y Emisor cuando el interruptor está completamente cerrado (ON). Cuanto menor sea, menos energía se pierde en calor.',
+        tip: 'A corrientes bajas (< 50 mA), VCE(sat) suele rondar 0.1 V – 0.15 V; a 500 mA puede subir hasta ~0.4 V – 1.0 V según el datasheet.'
+      },
+      vbesat: {
+        tag: 'INTERPRETACIÓN • VBE(sat) (0.6 V – 1.2 V)',
+        title: 'Voltaje Base-Emisor en Saturación',
+        desc: 'Tensión necesaria entre Base y Emisor para mantener el transistor saturado. En cálculos prácticos estándar se toma 0.7 V (o 0.8 V–0.9 V para corrientes de colector elevadas).',
+        tip: 'Se utiliza directamente en la ecuación RB = (Vin − VBE(sat)) / IB para calcular la resistencia limitadora de base.'
+      }
+    };
+
+    function inspectBjtParam(key) {
+      const item = bjtDatasheetNotes[key];
+      if (!item) return;
+      document.getElementById('bjt-datasheet-inspector').innerHTML = `
+        <span class="anatomy-tag">${item.tag}</span>
+        <h3>${item.title}</h3>
+        <p style="font-size:14px;margin:0 0 12px">${item.desc}</p>
+        <div class="callout warning">
+          <strong>Regla de diseño:</strong> ${item.tip}
+        </div>
+      `;
+    }
+
+    // 6. CUESTIONARIO INTERACTIVO (6 PREGUNTAS)
+    const quizQuestions = [
+      {
+        q: '1. ¿Por qué razón principal se denomina al transistor BJT un "interruptor de estado sólido"?',
+        options: [
+          'Porque su carcasa está fabricada con metal macizo',
+          'Porque conmuta la corriente sin piezas móviles ni contactos mecánicos, usando propiedades semiconductoras internas',
+          'Porque únicamente funciona con corriente continua pura sin variaciones'
+        ],
+        answer: 1
+      },
+      {
+        q: '2. En un transistor BJT NPN en conducción, ¿qué tipo de portadores inyecta el Emisor hacia la Base y en qué se convierten dentro de ella?',
+        options: [
+          'Inyecta electrones (mayoritarios en Emisor N), que pasan a ser portadores minoritarios dentro de la Base P',
+          'Inyecta huecos (mayoritarios en Emisor N), que se recombinan al 100% en la Base',
+          'Inyecta protones desde el Colector hacia la Base'
+        ],
+        answer: 0
+      },
+      {
+        q: '3. ¿Qué condiciones caracterizan a un transistor BJT operando en la Zona de Saturación (interruptor cerrado ON)?',
+        options: [
+          'IB = 0 A, IC = 0 A y VCE = VCC',
+          'Suficiente corriente de base (IB > IC(sat)/βmín), VBE ≈ 0.7 V y VCE(sat) muy bajo (0.1 V – 0.3 V)',
+          'VCE igual a la mitad de VCC para máxima amplificación lineal'
+        ],
+        answer: 1
+      },
+      {
+        q: '4. Al controlar un relé o motor DC con un transistor BJT, ¿qué función cumple el diodo conectado en paralelo inverso con la bobina (diodo flyback)?',
+        options: [
+          'Aumentar el voltaje de alimentación de la bobina',
+          'Disipar los picos de alta tensión inductiva generados al apagar el BJT, evitando su destrucción',
+          'Limitar la corriente que sale del pin del microcontrolador hacia la Base'
+        ],
+        answer: 1
+      },
+      {
+        q: '5. Un BJT saturado conduce IC = 300 mA con VCE(sat) = 0.3 V, IB = 30 mA y VBE = 0.7 V. ¿Cuál es la potencia total disipada PD?',
+        options: [
+          '90 mW únicamente',
+          '111 mW (90 mW en colector + 21 mW en base)',
+          '300 mW'
+        ],
+        answer: 1
+      },
+      {
+        q: '6. ¿Por qué es crítico verificar el parámetro PD(máx) del encapsulado (ej. TO-92 vs TO-220) al diseñar un interruptor BJT?',
+        options: [
+          'Porque determina la ganancia β máxima del transistor',
+          'Porque si el calor generado por VCE(sat) × IC supera la capacidad térmica del encapsulado, el transistor se sobrecalienta y se destruye',
+          'Porque define el voltaje mínimo de umbral de la juntura Base-Emisor'
+        ],
+        answer: 1
+      }
+    ];
+
+    const userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((item, qIdx) => `
+        <div class="quiz-item-card">
+          <p class="quiz-q-title">${item.q}</p>
+          <div class="quiz-options">
+            ${item.options.map((opt, oIdx) => {
+              let btnClass = 'quiz-opt-btn';
+              if (userAnswers[qIdx] !== null) {
+                if (oIdx === item.answer) btnClass += ' correct';
+                else if (oIdx === userAnswers[qIdx]) btnClass += ' wrong';
+                else btnClass += ' dimmed';
+              }
+              return `<button type="button" onclick="answerQuiz(${qIdx}, ${oIdx})" class="${btnClass}">${opt}</button>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      const score = userAnswers.reduce((acc, ans, idx) => acc + (ans === quizQuestions[idx].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${quizQuestions.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers.fill(null);
+      renderQuiz();
+    }
+
+    // Inicialización general
+    window.addEventListener('resize', () => {
+      drawBjtIcVceChart();
+      updateBjtSim();
+    });
+
+    setCarrierType('NPN');
+    drawCarrierCanvas();
+    selectBjtCurveZone('saturation');
+    updateBjtSim();
+    renderQuiz();
+  </script>
+</body>
+</html>

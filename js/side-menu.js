@@ -55,8 +55,8 @@
           },
           {
             num: "2.3",
-            title: "WIP",
-            path: "dea/wip.html"
+            title: "El transistor BJT como interruptor de estado sólido",
+            path: "dea/bjt_DC_1.html"
           }
         ]
       },

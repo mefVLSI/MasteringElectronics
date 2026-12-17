@@ -427,7 +427,7 @@
 
 
           <div class="callout warning">
-            <strong>Regla práctica de diseño para asegurar saturación profunda (Hard Saturation):</strong> En conmutación DC nunca diseñes con el β típico (ej. 200), porque varía con la temperatura y entre lotes. Calcula la corriente máxima de carga <strong>I<sub>C(sat)</sub></strong> y asegura una corriente de base de al menos <strong>I<sub>B</sub> = I<sub>C(sat)</sub> / 10</strong> (o usando β<sub>mín</sub> con un factor multiplicador de 2× a 5×).
+            <strong>Regla práctica de diseño para asegurar saturación profunda (Hard Saturation):</strong> En conmutación DC nunca diseñes con el β típico (ej. 200), porque varía con la temperatura y entre lotes. Calcula la corriente máxima de carga <strong>I<sub>C(sat)</sub></strong> y asegura una corriente de base de al menos <strong>I<sub>B</sub> = I<sub>C(sat)</sub> / 10</strong> (o usando β<sub>mín</sub> dividido entre 2).
           </div>
 
           <!-- GRÁFICA INTERACTIVA DE CURVAS CARACTERÍSTICAS DE SALIDA (IC vs VCE) -->
@@ -695,7 +695,7 @@
                   Las bobinas de relés y motores son <strong>cargas inductivas</strong>. Al pasar el BJT de saturación a corte abruptamente, la inductancia intenta mantener la corriente generando un pico inverso de cientos de voltios (<em>V = −L · di/dt</em>) que perforaría el colector del transistor.
                 </p>
                 <div class="callout warning" style="margin-top:4px">
-                  <strong>Uso de Diodo Volante (Flyback / Freewheeling Diode):</strong> Se coloca un diodo (como el 1N4007 o 1N4148) en <strong>paralelo inverso</strong> con la bobina (cátodo a +V<sub>CC</sub>, ánodo al colector) para recircular la energía magnética de forma segura. <a href="lab_diodo_1.html"><strong>Ver funcionamiento y hojas de datos de diodos en lab_diodo_1.html →</strong></a>
+                  <strong>Uso de Diodo Volante (Flyback / Freewheeling Diode):</strong> Se coloca un diodo (como el 1N4007 o 1N4148) en <strong>paralelo inverso</strong> con la bobina (cátodo a +V<sub>CC</sub>, ánodo al colector) para recircular la energía magnética de forma segura. <a href="lab_diodo_1.html"><strong>Ver funcionamiento y hojas de datos de diodos en El didodo, la válvula unidireccional de la electricidad →</strong></a>
                 </div>
               </article>
 
@@ -864,7 +864,7 @@
                 <h3 style="font-size:16px;margin:0 0 4px">TO-92 (Through-Hole)</h3>
                 <p style="font-size:12.5px;color:var(--teal);font-weight:700;margin:0 0 6px">P<sub>D</sub> máx: ~500 mW – 625 mW</p>
                 <p style="font-size:13px;margin:0">
-                  Pequeño cuerpo plástico con cara plana. Usado en baja potencia y señal (ej. <strong>PN2222A, BC547, 2N3904, 2N3906</strong>).
+                  Pequeño cuerpo plástico con una cara plana. Usado en baja potencia y pequeñas señales (ej. <strong>PN2222A, BC547, 2N3904, 2N3906</strong>).
                 </p>
               </div>
 
@@ -904,13 +904,53 @@
 
               <!-- TO-3 / TO-247 -->
               <div class="card" style="background:var(--cream);padding:16px">
-                <svg viewBox="0 0 140 90" class="wave-svg-preview" style="height:86px;margin-bottom:10px">
-                  <polygon points="70,12 108,45 70,78 32,45" fill="#8faab0" stroke="#ffffff" stroke-width="1.4" />
-                  <circle cx="70" cy="45" r="18" fill="#1d4652" stroke="#82e3d2" stroke-width="1.8" />
-                  <circle cx="43" cy="45" r="3" fill="#091d26" />
-                  <circle cx="97" cy="45" r="3" fill="#091d26" />
-                  <text x="70" y="48" fill="#ffffff" font-size="9.5" font-weight="700" text-anchor="middle">TO-3</text>
-                </svg>
+<svg viewBox="0 0 140 90" class="wave-svg-preview" style="height:86px;margin-bottom:10px">
+  <defs>
+    <!-- Sutil brillo metálico para la brida exterior -->
+    <linearGradient id="to3-flange" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a8c2c7" />
+      <stop offset="50%" stop-color="#8faab0" />
+      <stop offset="100%" stop-color="#6b848a" />
+    </linearGradient>
+
+    <!-- Relieve para la cápsula central -->
+    <radialGradient id="to3-cap" cx="38%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#2c6373" />
+      <stop offset="70%" stop-color="#1d4652" />
+      <stop offset="100%" stop-color="#112b33" />
+    </radialGradient>
+  </defs>
+
+  <!-- Brida exterior con curvas tangentes reales (no rombo) -->
+  <path
+    d="M 50.8,14.5
+       A 36,36 0 0 1 89.2,14.5
+       L 121.4,34.8
+       A 12,12 0 0 1 121.4,55.2
+       L 89.2,75.5
+       A 36,36 0 0 1 50.8,75.5
+       L 18.6,55.2
+       A 12,12 0 0 1 18.6,34.8
+       Z"
+    fill="url(#to3-flange)"
+    stroke="#ffffff"
+    stroke-width="1.3"
+    stroke-linejoin="round"
+  />
+
+  <!-- Bisel/base de la cápsula metálica -->
+  <circle cx="70" cy="45" r="27.5" fill="#13303a" stroke="#6f8c92" stroke-width="0.9" />
+
+  <!-- Cápsula central elevada -->
+  <circle cx="70" cy="45" r="24.5" fill="url(#to3-cap)" stroke="#82e3d2" stroke-width="1.5" />
+
+  <!-- Agujeros de montaje con borde -->
+  <circle cx="25" cy="45" r="5.2" fill="#091d26" stroke="#d5e4e7" stroke-width="0.9" />
+  <circle cx="115" cy="45" r="5.2" fill="#091d26" stroke="#d5e4e7" stroke-width="0.9" />
+
+  <!-- Etiqueta -->
+  <text x="70" y="48.5" fill="#ffffff" font-size="10.5" font-weight="700" font-family="sans-serif" text-anchor="middle" letter-spacing="0.5">TO-3</text>
+</svg>
                 <h3 style="font-size:16px;margin:0 0 4px">TO-3 / TO-247 (Alta Potencia)</h3>
                 <p style="font-size:12.5px;color:var(--orange);font-weight:700;margin:0 0 6px">P<sub>D</sub> máx: 100 W – 250 W (con disipador)</p>
                 <p style="font-size:13px;margin:0">

@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transformada de Fourier: Señales Continuas</title>
+
+  <!-- Google Fonts: DM Sans y Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    // Aplicar el tema guardado antes del renderizado para evitar parpadeos
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem('site-theme');
+        if (savedTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* =====================================================================
+       ESTILOS BASE DE lab-styles.css (Tema Claro y Tema Oscuro)
+    ===================================================================== */
+    :root {
+      --navy: #102c39;
+      --navy-panel: #1d4652;
+      --teal: #087d79;
+      --teal-dark: #075e5c;
+      --mint: #e5f5f0;
+      --mint-bright: #82e3d2;
+      --cream: #f7f8f3;
+      --white: #ffffff;
+      --line: #c9d9d8;
+      --text: #17323b;
+      --muted: #465f67;
+      --orange: #b85717;
+      --pale: #fff2df;
+
+      --top-bg: #102c39;
+      --top-border: #234958;
+      --hero-bg: #102c39;
+      --hero-panel: #1d4652;
+      --hero-panel-border: #44717a;
+      --heading-color: #102c39;
+      --link-color: #075f64;
+      --btn-text: #075b59;
+      --tag-text: #075f5d;
+      --tag-border: #b5dfd5;
+      --tag-amber-border: #f0cfa4;
+      --math-box-bg: #edf6f3;
+      --slider-track: #d5e4e2;
+      --input-border: #718f91;
+      --callout-warn-text: #5c2d0c;
+      --callout-danger-bg: #fdeceb;
+      --callout-danger-border: #b42318;
+      --callout-danger-text: #7a1c15;
+      --card-shadow: 0 5px 24px #153b3b08;
+    }
+
+    html[data-theme="dark"] {
+      --navy: #e6f4f1;
+      --navy-panel: #10222b;
+      --teal: #17b89c;
+      --teal-dark: #119881;
+      --mint: #16343d;
+      --mint-bright: #82e3d2;
+      --cream: #0a1419;
+      --white: #102129;
+      --line: #213c47;
+      --text: #d7e7e6;
+      --muted: #8faab0;
+      --orange: #f4a261;
+      --pale: #2c2115;
+
+      --top-bg: #070f13;
+      --top-border: #1b323c;
+      --hero-bg: #081217;
+      --hero-panel: #10222b;
+      --hero-panel-border: #254654;
+      --heading-color: #eef8f6;
+      --link-color: #6ee7d4;
+      --btn-text: #7beadd;
+      --tag-text: #82e3d2;
+      --tag-border: #265459;
+      --tag-amber-border: #5c3d22;
+      --math-box-bg: #0d1d24;
+      --slider-track: #1f3c47;
+      --input-border: #2c515f;
+      --callout-warn-text: #ffd6a5;
+      --callout-danger-bg: #2f1415;
+      --callout-danger-border: #f87171;
+      --callout-danger-text: #fecaca;
+      --card-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body, button, input, select {
+      font-family: "DM Sans", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select { font-size: inherit; }
+    button { cursor: pointer; }
+    a { color: var(--link-color); }
+
+    :focus-visible {
+      outline: 3px solid #e17622;
+      outline-offset: 3px;
+    }
+
+    .skip {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--white);
+      color: var(--heading-color);
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 8px;
+      z-index: 100;
+    }
+    .skip:focus { left: 8px; }
+
+    /* BARRA SUPERIOR FIJA */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      width: 100%;
+      background: var(--top-bg);
+      color: #ffffff;
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--top-border);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #1d4652;
+      border: 1px solid #44717a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--mint-bright);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 16.5px;
+      line-height: 1.2;
+      color: #ffffff;
+      margin: 0;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: #cee7e4;
+    }
+
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .theme-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #d8fff4;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 1px solid #85d9cc;
+      background: rgba(29, 70, 82, 0.8);
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .theme-toggle-btn:hover {
+      background: var(--teal);
+      border-color: #82e3d2;
+      color: #06181c;
+    }
+
+    .mobile-score-badge {
+      display: none;
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--pale);
+      color: var(--orange);
+      border: 1px solid var(--tag-amber-border);
+    }
+
+    .tab-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid #44717a;
+      background: rgba(29, 70, 82, 0.55);
+      color: #d3e6e5;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      background: #1d4652;
+      color: #ffffff;
+      border-color: #85d9cc;
+    }
+
+    .nav-tab.active {
+      background: var(--teal);
+      color: #ffffff;
+      border-color: var(--mint-bright);
+    }
+
+    html[data-theme="dark"] .nav-tab.active { color: #05181c; }
+
+    .nav-tab-num {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 11.5px;
+      opacity: 0.85;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 44px;
+    }
+
+    h1, h2, h3 {
+      font-family: "Space Grotesk", sans-serif;
+      line-height: 1.16;
+      letter-spacing: -0.03em;
+    }
+
+    h1 {
+      font-size: clamp(30px, 4.2vw, 48px);
+      margin: 12px 0 16px;
+      color: #ffffff;
+    }
+
+    h2 {
+      font-size: clamp(24px, 3vw, 34px);
+      margin: 4px 0 6px;
+      color: var(--heading-color);
+    }
+
+    h3 {
+      font-size: 19px;
+      margin: 0 0 8px;
+      color: var(--heading-color);
+    }
+
+    .num {
+      color: var(--teal);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+      display: block;
+    }
+
+    .muted-sub {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.72em;
+    }
+
+    .section-view { animation: fadeSlideIn 0.3s ease-out; }
+    .section-view.hidden { display: none; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .space-y-lg > * + * { margin-top: 32px; }
+    .space-y-md > * + * { margin-top: 20px; }
+
+    /* HERO */
+    .hero-box {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border: 1px solid var(--top-border);
+      border-radius: 24px;
+      padding: 36px 34px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #85d9cc;
+      color: #d8fff4;
+      border-radius: 30px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint-bright);
+    }
+
+    .hero-box h1 span { color: var(--mint-bright); }
+    .hero-box p { color: #d3e6e5; font-size: 16px; margin: 0 0 18px; }
+    .hero-box p strong { color: #ffffff; }
+
+    .scope-notice {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 15px;
+      border-radius: 12px;
+      background: rgba(29, 70, 82, 0.72);
+      border-left: 4px solid var(--mint-bright);
+      color: #e6f6f3;
+      font-size: 13.5px;
+      margin: 14px 0 20px;
+    }
+    .scope-notice strong { color: var(--mint-bright); }
+
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-analogies { display: flex; flex-direction: column; gap: 14px; }
+
+    .analogy-card {
+      background: var(--hero-panel);
+      border: 1px solid var(--hero-panel-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .analogy-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(16, 44, 57, 0.75);
+      border: 1px solid #85d9cc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .analogy-card h3 { color: #ffffff; font-size: 15.5px; margin: 0 0 4px; }
+    .analogy-card p { color: #cee7e4; font-size: 13px; margin: 0; line-height: 1.55; }
+
+    /* TARJETAS Y BOTONES */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .btn {
+      border: 1px solid var(--teal);
+      background: var(--white);
+      color: var(--btn-text);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover, .btn.active { background: var(--teal); color: #ffffff; }
+    html[data-theme="dark"] .btn:hover, html[data-theme="dark"] .btn.active { color: #05181c; }
+
+    .btn.primary { background: var(--teal); color: #ffffff; }
+    html[data-theme="dark"] .btn.primary { color: #05181c; }
+    .btn.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+
+    .btn.dark { background: #102c39; border-color: #2c5563; color: #ffffff; }
+    .btn.dark:hover { background: #1d4652; border-color: #82e3d2; color: #ffffff; }
+    .btn.small { padding: 7px 12px; font-size: 12.5px; }
+
+    .btn.audio-on {
+      background: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.22);
+    }
+
+    .callout {
+      background: var(--mint);
+      border-left: 5px solid var(--teal);
+      padding: 14px 18px;
+      border-radius: 0 12px 12px 0;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .callout.warning {
+      background: var(--pale);
+      border-left-color: var(--orange);
+      color: var(--callout-warn-text);
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-header-row p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .presets-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    /* PANTALLAS ESTILO OSCILOSCOPIO */
+    .scope-screen-card {
+      background: var(--hero-bg);
+      color: #ffffff;
+      border: 1px solid #2c5563;
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    }
+
+    .osd-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .osd-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+    .osd-ch1 {
+      background: var(--teal);
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    html[data-theme="dark"] .osd-ch1 { color: #05181c; }
+
+    .osd-trig {
+      background: var(--pale);
+      color: var(--orange);
+      border: 1px solid var(--tag-amber-border);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      min-height: 240px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #091d26;
+      border: 2px solid #44717a;
+    }
+
+    .canvas-wrap canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .cursor-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #cee7e4;
+    }
+
+    /* GRIDS */
+    .dual-scope-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .math-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .waves-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .math-box {
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    .math-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .math-formula {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--heading-color);
+    }
+
+    .eq-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--math-box-bg);
+      border: 1px solid var(--line);
+      color: var(--heading-color);
+      text-align: center;
+    }
+
+    /* CONTROLES Y SLIDERS */
+    .ctrl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ctrl-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      margin: 0;
+    }
+
+    .dot-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .slider-block { margin-bottom: 14px; }
+    .slider-block:last-child { margin-bottom: 0; }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .slider-val {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      color: var(--teal);
+    }
+    .slider-val.orange { color: var(--orange); }
+
+    input[type="range"].lab-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--slider-track);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: var(--teal);
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    input[type="range"].lab-slider.amber-slider::-webkit-slider-thumb {
+      background: var(--orange);
+    }
+
+    /* TABLA DE COEFICIENTES */
+    .coeff-table-wrap {
+      max-height: 270px;
+      overflow-y: auto;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-top: 12px;
+    }
+
+    table.coeff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    table.coeff-table th {
+      position: sticky;
+      top: 0;
+      background: var(--math-box-bg);
+      color: var(--heading-color);
+      font-family: "Space Grotesk", sans-serif;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    table.coeff-table td {
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.coeff-table tr:last-child td { border-bottom: none; }
+
+    /* CHECKBOX PERSONALIZADO */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      margin-top: 10px;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--teal);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* WAVE TAGS */
+    .wave-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 30px;
+      background: var(--mint);
+      color: var(--tag-text);
+      border: 1px solid var(--tag-border);
+      display: inline-block;
+    }
+    .wave-tag.amber {
+      background: var(--pale);
+      color: var(--orange);
+      border-color: var(--tag-amber-border);
+    }
+
+    /* BANNER INFERIOR */
+    .banner-osc {
+      background: var(--hero-bg);
+      color: #e6f6f3;
+      border: 1px solid var(--top-border);
+      border-radius: 20px;
+      padding: 22px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+    }
+    .banner-osc h3 { color: #ffffff; margin: 0 0 4px; }
+    .banner-osc p { color: #cee7e4; margin: 0; font-size: 14px; max-width: 720px; }
+
+    /* QUIZ */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .score-pill {
+      font-family: "Space Grotesk", sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 8px 15px;
+      border-radius: 10px;
+      background: var(--pale);
+      color: var(--orange);
+      border: 1px solid var(--tag-amber-border);
+    }
+
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .quiz-item-card {
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .quiz-q-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--heading-color);
+      margin: 0 0 12px;
+    }
+
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--line);
+      background: var(--cream);
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .quiz-opt-btn:hover { border-color: var(--teal); background: var(--mint); }
+    .quiz-opt-btn.correct { background: var(--mint); border-color: var(--teal); color: var(--tag-text); font-weight: 700; }
+    .quiz-opt-btn.wrong { background: var(--callout-danger-bg); border-color: var(--callout-danger-border); color: var(--callout-danger-text); }
+    .quiz-opt-btn.dimmed { opacity: 0.6; }
+
+    .quiz-feedback {
+      font-size: 13px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--math-box-bg);
+      border-left: 4px solid var(--teal);
+      color: var(--text);
+    }
+
+    .section-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 10px;
+    }
+
+    .back-home-bar {
+      padding-top: 22px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .back-home-bar p { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+    /* RESPONSIVO */
+    @media (max-width: 1024px) {
+      .sim-layout { grid-template-columns: 1fr; }
+      .dual-scope-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .mobile-score-badge { display: inline-block; }
+      .hero-box, .waves-grid, .quiz-grid, .math-grid { grid-template-columns: 1fr; }
+      .hero-box { padding: 24px 18px; }
+      main { padding: 20px 16px 48px; }
+      .top { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido del laboratorio</a>
+
+  <!-- ==================== BARRA SUPERIOR FIJA ==================== -->
+  <header class="top">
+    <div class="top-left">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0" />
+            <line x1="12" y1="3" x2="12" y2="21" stroke-dasharray="2 2" stroke-opacity="0.6" />
+          </svg>
+        </div>
+        <div>
+          <p class="brand-title">Transformada de Fourier: Señales Continuas</p>
+          <p class="brand-sub">Laboratorio Interactivo Tiempo (t) ↔ Frecuencia Angular (ω)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="top-right-controls">
+      <div class="mobile-score-badge" id="mobile-score-badge">Quiz: 0/6</div>
+
+      <nav aria-label="Secciones principales" class="tab-nav">
+        <button type="button" onclick="switchSection('fundamentals')" id="tab-fundamentals" class="nav-tab active">
+          <span class="nav-tab-num">01</span>
+          <span>Dualidad Tiempo–ω</span>
+        </button>
+        <button type="button" onclick="switchSection('synthesizer')" id="tab-synthesizer" class="nav-tab">
+          <span class="nav-tab-num">02</span>
+          <span>Reconstrucción y Coeficientes</span>
+        </button>
+        <button type="button" onclick="switchSection('applications')" id="tab-applications" class="nav-tab">
+          <span class="nav-tab-num">03</span>
+          <span>Aplicaciones en Ingeniería</span>
+        </button>
+        <button type="button" onclick="switchSection('exercises')" id="tab-exercises" class="nav-tab">
+          <span class="nav-tab-num">04</span>
+          <span>Ejercicios Prácticos</span>
+        </button>
+      </nav>
+
+      <button type="button" id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Cambiar tema de color">
+        <svg id="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <svg id="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+        <span id="theme-label">Tema oscuro</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENIDO PRINCIPAL ==================== -->
+  <main id="main">
+    <div>
+
+      <!-- =================================================================
+           SECCIÓN 01: CONCEPTOS Y DUALIDAD TIEMPO–FRECUENCIA
+      ================================================================== -->
+      <section id="section-fundamentals" class="section-view space-y-lg">
+        <div class="hero-box">
+          <div>
+            <span class="pill">
+              <span class="pill-dot"></span>
+              Análisis de Fourier • Señales Continuas (ω en rad/s)
+            </span>
+            <h1>
+              Transformada de Fourier: del <span>tiempo</span> a la <span>frecuencia</span>
+            </h1>
+            <p>
+              La <strong>Transformada de Fourier continua</strong> permite descomponer una señal <em>x(t)</em> en sus componentes senoidales elementales, revelando qué <strong>frecuencias angulares ω</strong> (en rad/s) la integran y con qué amplitud.
+            </p>
+
+            <div class="scope-notice">
+              <span>📌</span>
+              <div>
+                <strong>Alcance de este módulo:</strong> Aquí estudiamos exclusivamente la <strong>Transformada y las Series de Fourier para señales continuas</strong> (variable <em>ω</em> continua en rad/s). Existe también una <strong>Transformada de Fourier Discreta (DFT)</strong> para señales muestreadas, que será explicada posteriormente en otro módulo.
+              </div>
+            </div>
+
+            <div class="hero-actions">
+              <a href="#asociador-tf" class="btn primary">Explorar Asociador Tiempo ↔ ω ↓</a>
+              <button type="button" onclick="switchSection('synthesizer')" class="btn">Ir a Reconstrucción de Señales →</button>
+            </div>
+          </div>
+
+          <div class="hero-analogies">
+            <div class="analogy-card">
+              <div class="analogy-icon">⏱️</div>
+              <div>
+                <h3>Dominio del Tiempo vs. Frecuencia (ω)</h3>
+                <p>
+                  En el dominio del <strong>tiempo</strong> vemos <em>cómo varía</em> la amplitud en cada instante <em>t</em>. En el dominio de la <strong>frecuencia</strong> vemos <em>qué ingredientes</em> de frecuencia angular <strong>ω = 2πf</strong> forman la señal.
+                </p>
+              </div>
+            </div>
+
+            <div class="analogy-card">
+              <div class="analogy-icon">📊</div>
+              <div>
+                <h3>Series vs. Transformada de Fourier</h3>
+                <p>
+                  Las <strong>Series de Fourier</strong> se aplican a señales <em>periódicas</em> y producen un espectro discreto en múltiplos de <strong>ω₀</strong> (n·ω₀). La <strong>Transformada de Fourier</strong> generaliza el concepto a señales <em>no periódicas</em>, generando un espectro continuo <strong>X(ω)</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fórmulas clave -->
+        <div class="card space-y-md">
+          <div>
+            <span class="num">Definición Matemática</span>
+            <h2>Ecuaciones Fundamentales <span class="muted-sub">(Frecuencia angular continua ω)</span></h2>
+          </div>
+
+          <div class="math-grid">
+            <div class="math-box">
+              <div class="math-label">Transformada Directa</div>
+              <div class="math-formula">X(ω) = ∫<sub>−∞</sub><sup>∞</sup> x(t) · e<sup>−jωt</sup> dt</div>
+              <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">
+                Proyecta la señal temporal <em>x(t)</em> sobre exponenciales complejas de frecuencia angular <strong>ω</strong>.
+              </p>
+            </div>
+
+            <div class="math-box">
+              <div class="math-label">Transformada Inversa</div>
+              <div class="math-formula">x(t) = (1 / 2π) ∫<sub>−∞</sub><sup>∞</sup> X(ω) · e<sup>jωt</sup> dω</div>
+              <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">
+                Reconstruye exactamente la señal <em>x(t)</em> integrando todas sus contribuciones espectrales en <strong>ω</strong>.
+              </p>
+            </div>
+
+            <div class="math-box">
+              <div class="math-label">Frecuencia Angular Continua</div>
+              <div class="math-formula">ω = 2π · f = 2π / T &nbsp;[rad/s]</div>
+              <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">
+                Siempre usamos <strong>ω minúscula</strong> para frecuencias continuas. La <strong>DFT</strong> para señales discretas se verá posteriormente.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Asociador Interactivo Tiempo <-> Frecuencia -->
+        <div id="asociador-tf" class="space-y-md">
+          <div class="section-header-row">
+            <div>
+              <span class="num">Laboratorio Interactivo</span>
+              <h2>Asociador Tiempo x(t) ↔ Frecuencia |X(ω)|</h2>
+              <p>Selecciona una señal continua y ajusta su parámetro (ω₀ o ancho τ) para observar cómo cambia su espectro en tiempo real.</p>
+            </div>
+          </div>
+
+          <div class="presets-bar">
+            <button type="button" id="assoc-btn-cos" class="btn small active" onclick="selectAssocSignal('cos')">Senoidal pura cos(ω₀t)</button>
+            <button type="button" id="assoc-btn-sum" class="btn small" onclick="selectAssocSignal('sum')">Suma de dos senoidales</button>
+            <button type="button" id="assoc-btn-rect" class="btn small" onclick="selectAssocSignal('rect')">Pulso rectangular (sinc(ω))</button>
+            <button type="button" id="assoc-btn-exp" class="btn small" onclick="selectAssocSignal('exp')">Exponencial e<sup>−at</sup>u(t)</button>
+          </div>
+
+          <div class="card" style="padding:16px 20px">
+            <div class="slider-block" style="margin-bottom:0">
+              <div class="slider-label-row">
+                <span id="assoc-slider-label">Frecuencia angular ω₀</span>
+                <span class="slider-val" id="assoc-slider-val">4.0 rad/s</span>
+              </div>
+              <input type="range" id="assoc-slider" class="lab-slider" min="1" max="10" step="0.5" value="4" oninput="drawAssoc()" />
+            </div>
+          </div>
+
+          <div class="dual-scope-grid">
+            <div class="scope-screen-card">
+              <div class="osd-bar">
+                <div class="osd-group"><span class="osd-ch1">DOMINIO DEL TIEMPO</span><span id="assoc-osd-time">x(t) = cos(4.0·t)</span></div>
+              </div>
+              <div class="canvas-wrap"><canvas id="assoc-time-canvas"></canvas></div>
+              <div class="cursor-footer"><span>Eje horizontal: tiempo t (s)</span><span style="color:var(--mint-bright)">Amplitud instantánea</span></div>
+            </div>
+
+            <div class="scope-screen-card">
+              <div class="osd-bar">
+                <div class="osd-group"><span class="osd-ch1">DOMINIO DE LA FRECUENCIA (ω)</span><span id="assoc-osd-freq">|X(ω)| = π[δ(ω−ω₀)+δ(ω+ω₀)]</span></div>
+              </div>
+              <div class="canvas-wrap"><canvas id="assoc-freq-canvas"></canvas></div>
+              <div class="cursor-footer"><span>Eje horizontal: ω (rad/s)</span><span style="color:#ffd29d">Espectro de magnitud</span></div>
+            </div>
+          </div>
+
+          <div class="callout" id="assoc-explanation">
+            <strong>Interpretación:</strong> Una cosenoidal pura de frecuencia angular <strong>ω₀</strong> concentra toda su energía en dos impulsos espectrales en <strong>−ω₀</strong> y <strong>+ω₀</strong>. Si aumentas <strong>ω₀</strong>, los picos se separan hacia los extremos del eje ω.
+          </div>
+        </div>
+
+        <div class="section-nav-footer" style="justify-content:flex-end">
+          <button type="button" onclick="switchSection('synthesizer')" class="btn primary">
+            Siguiente: Reconstrucción y Coeficientes de Fourier →
+          </button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECCIÓN 02: RECONSTRUCCIÓN Y COEFICIENTES DE FOURIER
+      ================================================================== -->
+      <section id="section-synthesizer" class="section-view hidden space-y-lg">
+        <div class="section-header-row">
+          <div>
+            <span class="num">Síntesis Armónica Interactiva</span>
+            <h2>Laboratorio de Reconstrucción y Coeficientes de Fourier</h2>
+            <p>Elige una señal periódica, varía la cantidad de componentes <strong>N</strong> y observa cómo la suma de senoidales reconstruye la forma de onda en el tiempo.</p>
+          </div>
+        </div>
+
+        <div class="presets-bar">
+          <button type="button" id="syn-btn-sine" class="btn small" onclick="setSynthType('sine')">〰️ Senoidal</button>
+          <button type="button" id="syn-btn-square" class="btn small active" onclick="setSynthType('square')">⬛ Cuadrada</button>
+          <button type="button" id="syn-btn-triangle" class="btn small" onclick="setSynthType('triangle')">🔺 Triangular</button>
+        </div>
+
+        <div class="sim-layout">
+          <!-- Dos canvas sincronizados -->
+          <div class="space-y-md">
+            <div class="scope-screen-card">
+              <div class="osd-bar">
+                <div class="osd-group">
+                  <span class="osd-ch1" id="syn-osd-type">CH1: CUADRADA</span>
+                  <span id="syn-osd-info">N = 5 componentes | ω₀ = 4.0 rad/s</span>
+                </div>
+                <span class="osd-trig" id="syn-osd-rms">Error RMS: 0.00 V</span>
+              </div>
+              <div class="canvas-wrap"><canvas id="syn-time-canvas"></canvas></div>
+              <div class="cursor-footer">
+                <span style="color:#ffd29d">Punteada ámbar: Señal ideal</span>
+                <span style="color:#30FF00">Verde sólida: Reconstrucción Fourier</span>
+              </div>
+            </div>
+
+            <div class="scope-screen-card">
+              <div class="osd-bar">
+                <div class="osd-group">
+                  <span class="osd-ch1">ESPECTRO DE COEFICIENTES</span>
+                  <span>Magnitud |c<sub>n</sub>| en función de ω = n·ω₀</span>
+                </div>
+              </div>
+              <div class="canvas-wrap"><canvas id="syn-freq-canvas"></canvas></div>
+              <div class="cursor-footer">
+                <span>Eje horizontal: ω (rad/s)</span>
+                <span style="color:var(--mint-bright)">Armónicos presentes hasta N</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel de controles y coeficientes -->
+          <div class="card">
+            <div class="ctrl-head">
+              <h3 class="ctrl-title"><span class="dot-indicator"></span><span>Controles de Síntesis</span></h3>
+              <button type="button" id="btn-syn-audio" onclick="toggleSynthAudio()" class="btn small">
+                <span id="syn-audio-icon">🔇</span>
+                <span id="syn-audio-text">Escuchar</span>
+              </button>
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-label-row">
+                <span>Cantidad de componentes (N)</span>
+                <span class="slider-val" id="val-syn-n">5</span>
+              </div>
+              <input type="range" id="ctrl-syn-n" class="lab-slider" min="1" max="25" step="1" value="5" oninput="updateSynth()" />
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-label-row">
+                <span>Amplitud (A)</span>
+                <span class="slider-val" id="val-syn-a">5.0 V</span>
+              </div>
+              <input type="range" id="ctrl-syn-a" class="lab-slider" min="1" max="10" step="0.5" value="5" oninput="updateSynth()" />
+            </div>
+
+            <div class="slider-block">
+              <div class="slider-label-row">
+                <span>Frecuencia angular fundamental (ω₀)</span>
+                <span class="slider-val orange" id="val-syn-w0">4.0 rad/s</span>
+              </div>
+              <input type="range" id="ctrl-syn-w0" class="lab-slider amber-slider" min="1" max="20" step="0.5" value="4" oninput="updateSynth()" />
+            </div>
+
+            <label class="toggle-row">
+              <input type="checkbox" id="ctrl-syn-harmonics" checked onchange="updateSynth()" />
+              <span>Mostrar ondas senoidales individuales superpuestas</span>
+            </label>
+
+            <div class="math-box" style="margin-top:16px">
+              <div class="math-label">Fórmula de Coeficientes</div>
+              <div class="math-formula" id="syn-formula">b<sub>n</sub> = 4A / (nπ) para n impar (a<sub>n</sub> = 0)</div>
+            </div>
+
+            <div class="coeff-table-wrap">
+              <table class="coeff-table">
+                <thead>
+                  <tr>
+                    <th>n</th>
+                    <th>ω = n·ω₀ (rad/s)</th>
+                    <th>Tipo</th>
+                    <th>Coef.</th>
+                  </tr>
+                </thead>
+                <tbody id="syn-coeff-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout warning" id="syn-callout">
+          <strong>Fenómeno de Gibbs:</strong> En la onda cuadrada existen discontinuidades abruptas. Al aumentar <strong>N</strong>, la reconstrucción se acerca cada vez más, pero persiste un pequeño sobrepico (~9%) en los bordes.
+        </div>
+
+        <div class="section-nav-footer">
+          <button type="button" onclick="switchSection('fundamentals')" class="btn">← Anterior: Dualidad Tiempo–ω</button>
+          <button type="button" onclick="switchSection('applications')" class="btn primary">Siguiente: Aplicaciones en Ingeniería →</button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECCIÓN 03: APLICACIONES EN INGENIERÍA
+      ================================================================== -->
+      <section id="section-applications" class="section-view hidden space-y-lg">
+        <div>
+          <span class="num">Ingeniería y Tecnología</span>
+          <h2>Aplicaciones en Ingeniería y Procesamiento de Señales</h2>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+            El análisis en frecuencia angular <strong>ω</strong> es la herramienta central para diseñar filtros, eliminar ruido, comprimir información y diagnosticar sistemas físicos.
+          </p>
+        </div>
+
+        <!-- Énfasis en Procesamiento de Señales -->
+        <div class="card space-y-md">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+            <h3 style="margin:0">Procesamiento de Señales (Énfasis Principal)</h3>
+            <span class="wave-tag">Core de Ingeniería</span>
+          </div>
+          <div class="math-grid">
+            <div class="math-box">
+              <div class="math-label">Filtrado Espectral</div>
+              <div class="math-formula">Pasabajas, Pasaaltas, Pasabandas</div>
+              <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">
+                Permite conservar únicamente las frecuencias angulares <strong>ω</strong> útiles y atenuar bandas no deseadas.
+              </p>
+            </div>
+            <div class="math-box">
+              <div class="math-label">Eliminación de Ruido</div>
+              <div class="math-formula">Separación señal vs. ruido</div>
+              <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">
+                El ruido eléctrico (como interferencia de red a 50/60 Hz) es fácil de identificar y suprimir en el dominio de la frecuencia.
+              </p>
+            </div>
+            <div class="math-box">
+              <div class="math-label">Compresión de Audio y Voz</div>
+              <div class="math-formula">MP3, AAC y análisis espectral</div>
+              <p style="margin:8px 0 0;font-size:13px;color:var(--muted)">
+                Se descartan las componentes de <strong>ω</strong> imperceptibles para el oído humano, reduciendo drásticamente el tamaño de los archivos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Áreas de Ingeniería -->
+        <div class="waves-grid">
+          <article class="card">
+            <span class="wave-tag">1. Telecomunicaciones y RF</span>
+            <h3 style="margin-top:10px">Modulación y Ancho de Banda</h3>
+            <p style="font-size:13.5px;margin:0;color:var(--muted)">
+              Permite analizar cómo la modulación (AM, FM, PM) traslada el espectro a portadoras de alta frecuencia <strong>ω<sub>c</sub></strong>, y hace posible la multiplexación por división de frecuencia (<strong>FDM / OFDM</strong>) en Wi‑Fi, 4G y 5G.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="wave-tag">2. Audio y Acústica</span>
+            <h3 style="margin-top:10px">Ecualización y Síntesis Sonora</h3>
+            <p style="font-size:13.5px;margin:0;color:var(--muted)">
+              Los ecualizadores ajustan la ganancia de bandas específicas de <strong>ω</strong>. También permite sintetizar timbres instrumentales y diseñar sistemas de cancelación activa de eco y ruido.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="wave-tag amber">3. Ingeniería Biomédica</span>
+            <h3 style="margin-top:10px">ECG, EEG y Resonancia Magnética</h3>
+            <p style="font-size:13.5px;margin:0;color:var(--muted)">
+              Ayuda a detectar arritmias en electrocardiogramas (ECG), clasificar ondas cerebrales (alfa, beta, theta) en EEG y reconstruir imágenes médicas en resonancia magnética (<strong>MRI</strong>).
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="wave-tag amber">4. Mecánica y Civil</span>
+            <h3 style="margin-top:10px">Vibraciones y Resonancia Estructural</h3>
+            <p style="font-size:13.5px;margin:0;color:var(--muted)">
+              Identifica frecuencias naturales de vibración en puentes, edificios y maquinaria rotativa para evitar la resonancia destructiva y realizar mantenimiento predictivo.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="wave-tag">5. Imágenes y Óptica</span>
+            <h3 style="margin-top:10px">Filtrado Espacial y Difracción</h3>
+            <p style="font-size:13.5px;margin:0;color:var(--muted)">
+              En 2D permite suavizar imágenes (bajas frecuencias espaciales) o detectar bordes finos (altas frecuencias espaciales), además de modelar fenómenos ópticos de difracción.
+            </p>
+          </article>
+
+          <article class="card">
+            <span class="wave-tag">6. Control y Potencia</span>
+            <h3 style="margin-top:10px">Respuesta en Frecuencia y THD</h3>
+            <p style="font-size:13.5px;margin:0;color:var(--muted)">
+              Evalúa la estabilidad de sistemas de control mediante diagramas de Bode en función de <strong>ω</strong> y mide la distorsión armónica total (<strong>THD</strong>) en inversores y redes eléctricas.
+            </p>
+          </article>
+        </div>
+
+        <div class="banner-osc">
+          <div>
+            <h3>Nota sobre señales discretas y cómputo digital</h3>
+            <p>
+              En computadoras y microcontroladores reales, las señales se muestrean en el tiempo y se procesan mediante la <strong>Transformada de Fourier Discreta (DFT)</strong> y su algoritmo rápido <strong>FFT</strong>. Este tema se estudiará detalladamente en un módulo posterior.
+            </p>
+          </div>
+          <button type="button" onclick="switchSection('exercises')" class="btn primary">Ir a Ejercicios Prácticos →</button>
+        </div>
+
+        <div class="section-nav-footer">
+          <button type="button" onclick="switchSection('synthesizer')" class="btn">← Anterior: Reconstrucción y Coeficientes</button>
+          <button type="button" onclick="switchSection('exercises')" class="btn primary">Siguiente: Ejercicios Prácticos →</button>
+        </div>
+      </section>
+
+      <!-- =================================================================
+           SECCIÓN 04: EJERCICIOS PRÁCTICOS (QUIZ)
+      ================================================================== -->
+      <section id="section-exercises" class="section-view hidden space-y-md">
+        <div class="quiz-topbar">
+          <div>
+            <span class="num">Evaluación de Comprensión</span>
+            <h2>Ejercicios Prácticos: Transformada de Fourier Continua</h2>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
+              Verifica tu dominio sobre la dualidad tiempo–frecuencia (<strong>ω</strong>), los coeficientes de Fourier y sus aplicaciones.
+            </p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="score-pill" id="desktop-score-badge">Puntuación: 0 / 6</div>
+            <button type="button" onclick="resetQuiz()" class="btn small">Reiniciar Quiz</button>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="quiz-grid"></div>
+
+        <div class="section-nav-footer">
+          <button type="button" onclick="switchSection('applications')" class="btn">← Anterior: Aplicaciones en Ingeniería</button>
+          <button type="button" onclick="switchSection('fundamentals')" class="btn">Volver al inicio</button>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="back-home-bar">
+      <p>Laboratorio interactivo de <strong>Transformada de Fourier para Señales Continuas</strong> (frecuencia angular ω en rad/s).</p>
+      <button type="button" class="btn dark" onclick="switchSection('fundamentals')">↑ Subir al inicio</button>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. TEMA CLARO / OSCURO CON PERSISTENCIA EN localStorage
+    // =========================================================================
+    function syncThemeButton(theme) {
+      const label = document.getElementById('theme-label');
+      const moon = document.getElementById('theme-icon-moon');
+      const sun = document.getElementById('theme-icon-sun');
+      if (!label || !moon || !sun) return;
+      if (theme === 'dark') {
+        label.textContent = 'Tema claro';
+        moon.style.display = 'none';
+        sun.style.display = 'inline-block';
+      } else {
+        label.textContent = 'Tema oscuro';
+        moon.style.display = 'inline-block';
+        sun.style.display = 'none';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const nextTheme = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      if (nextTheme === 'dark') root.setAttribute('data-theme', 'dark');
+      else root.removeAttribute('data-theme');
+      try { localStorage.setItem('site-theme', nextTheme); } catch (e) {}
+      syncThemeButton(nextTheme);
+    }
+
+    syncThemeButton(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+    // =========================================================================
+    // 2. NAVEGACIÓN ENTRE PESTAÑAS
+    // =========================================================================
+    function switchSection(sectionId) {
+      ['fundamentals', 'synthesizer', 'applications', 'exercises'].forEach(id => {
+        document.getElementById('section-' + id).classList.toggle('hidden', id !== sectionId);
+        document.getElementById('tab-' + id).classList.toggle('active', id === sectionId);
+      });
+      if (sectionId === 'fundamentals') requestAnimationFrame(drawAssoc);
+      if (sectionId === 'synthesizer') requestAnimationFrame(updateSynth);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 3. UTILIDAD DE CONFIGURACIÓN DE CANVAS (HiDPI)
+    // =========================================================================
+    function setupCanvas(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || !canvas.parentElement) return null;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawGrid(ctx, w, h, padL, padR, padT, padB, xMin, xMax, yMin, yMax, xUnit, yUnit) {
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      ctx.clearRect(0, 0, w, h);
+      ctx.font = '11px "DM Sans", sans-serif';
+
+      // Líneas verticales
+      const xSteps = 6;
+      for (let i = 0; i <= xSteps; i++) {
+        const frac = i / xSteps;
+        const x = padL + frac * plotW;
+        const val = xMin + frac * (xMax - xMin);
+        ctx.strokeStyle = Math.abs(val) < 1e-6 ? 'rgba(216,255,244,0.55)' : 'rgba(130,227,210,0.14)';
+        ctx.lineWidth = Math.abs(val) < 1e-6 ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+        ctx.fillStyle = '#8faab0';
+        ctx.textAlign = 'center';
+        ctx.fillText(val.toFixed(1) + (i === xSteps ? xUnit : ''), x, h - 8);
+      }
+
+      // Líneas horizontales
+      const ySteps = 4;
+      for (let j = 0; j <= ySteps; j++) {
+        const frac = j / ySteps;
+        const y = padT + plotH - frac * plotH;
+        const val = yMin + frac * (yMax - yMin);
+        ctx.strokeStyle = Math.abs(val) < 1e-6 ? 'rgba(216,255,244,0.55)' : 'rgba(130,227,210,0.14)';
+        ctx.lineWidth = Math.abs(val) < 1e-6 ? 1.5 : 1;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+        ctx.fillStyle = '#8faab0';
+        ctx.textAlign = 'right';
+        ctx.fillText(val.toFixed(1) + yUnit, padL - 6, y + 4);
+      }
+      ctx.textAlign = 'left';
+      return {
+        mapX: v => padL + ((v - xMin) / (xMax - xMin)) * plotW,
+        mapY: v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH
+      };
+    }
+
+    // =========================================================================
+    // 4. SECCIÓN 01: ASOCIADOR INTERACTIVO TIEMPO <-> FRECUENCIA
+    // =========================================================================
+    let assocType = 'cos';
+
+    function selectAssocSignal(type) {
+      assocType = type;
+      ['cos', 'sum', 'rect', 'exp'].forEach(t => {
+        document.getElementById('assoc-btn-' + t).classList.toggle('active', t === type);
+      });
+      const slider = document.getElementById('assoc-slider');
+      const label = document.getElementById('assoc-slider-label');
+      if (type === 'cos') {
+        label.textContent = 'Frecuencia angular ω₀';
+        slider.min = 1; slider.max = 10; slider.step = 0.5; slider.value = 4;
+      } else if (type === 'sum') {
+        label.textContent = 'Separación de ω₂ (con ω₁ = 2 rad/s)';
+        slider.min = 3; slider.max = 11; slider.step = 0.5; slider.value = 7;
+      } else if (type === 'rect') {
+        label.textContent = 'Ancho del pulso τ';
+        slider.min = 0.5; slider.max = 4; slider.step = 0.25; slider.value = 1.5;
+      } else {
+        label.textContent = 'Tasa de decaimiento a';
+        slider.min = 0.5; slider.max = 5; slider.step = 0.25; slider.value = 1.5;
+      }
+      drawAssoc();
+    }
+
+    function drawAssoc() {
+      const p = parseFloat(document.getElementById('assoc-slider').value);
+      const valEl = document.getElementById('assoc-slider-val');
+      const osdT = document.getElementById('assoc-osd-time');
+      const osdF = document.getElementById('assoc-osd-freq');
+      const expl = document.getElementById('assoc-explanation');
+
+      const tC = setupCanvas('assoc-time-canvas');
+      const fC = setupCanvas('assoc-freq-canvas');
+      if (!tC || !fC) return;
+
+      const tMap = drawGrid(tC.ctx, tC.w, tC.h, 46, 16, 16, 26, -3, 3, -1.6, 1.6, 's', '');
+      const wMax = 14;
+      let fYMax = 1.5;
+      if (assocType === 'rect') fYMax = Math.max(2, p * 1.2);
+      if (assocType === 'exp') fYMax = Math.max(1.2, (1 / p) * 1.25);
+      const fMap = drawGrid(fC.ctx, fC.w, fC.h, 46, 16, 16, 26, -wMax, wMax, 0, fYMax, '', '');
+
+      // Curva en el tiempo
+      tC.ctx.strokeStyle = '#30FF00';
+      tC.ctx.lineWidth = 2.6;
+      tC.ctx.shadowColor = 'rgba(48,255,0,0.4)';
+      tC.ctx.shadowBlur = 6;
+      tC.ctx.beginPath();
+      for (let i = 0; i <= 320; i++) {
+        const t = -3 + (i / 320) * 6;
+        let x = 0;
+        if (assocType === 'cos') x = Math.cos(p * t);
+        else if (assocType === 'sum') x = 0.7 * Math.cos(2 * t) + 0.6 * Math.cos(p * t);
+        else if (assocType === 'rect') x = Math.abs(t) <= p / 2 ? 1.2 : 0;
+        else x = t >= 0 ? Math.exp(-p * t) * 1.3 : 0;
+        const px = tMap.mapX(t), py = tMap.mapY(x);
+        if (i === 0) tC.ctx.moveTo(px, py); else tC.ctx.lineTo(px, py);
+      }
+      tC.ctx.stroke();
+      tC.ctx.shadowBlur = 0;
+
+      // Espectro en ω
+      if (assocType === 'cos') {
+        valEl.textContent = `${p.toFixed(1)} rad/s`;
+        osdT.textContent = `x(t) = cos(${p.toFixed(1)}·t)`;
+        osdF.textContent = `|X(ω)| = π[δ(ω−${p.toFixed(1)}) + δ(ω+${p.toFixed(1)})]`;
+        expl.innerHTML = `<strong>Interpretación:</strong> Una senoidal pura concentra su energía en dos impulsos en <strong>±ω₀ = ±${p.toFixed(1)} rad/s</strong>. Al aumentar ω₀, los impulsos se alejan del origen.`;
+        drawImpulse(fC.ctx, fMap, -p, 1.1, '#ffd29d');
+        drawImpulse(fC.ctx, fMap, p, 1.1, '#ffd29d');
+      } else if (assocType === 'sum') {
+        valEl.textContent = `ω₂ = ${p.toFixed(1)} rad/s`;
+        osdT.textContent = `x(t) = 0.7cos(2t) + 0.6cos(${p.toFixed(1)}t)`;
+        osdF.textContent = `Picos en ±2.0 y ±${p.toFixed(1)} rad/s`;
+        expl.innerHTML = `<strong>Linealidad de Fourier:</strong> La transformada de una suma de senoidales es la suma de sus espectros: impulsos en <strong>±2 rad/s</strong> y en <strong>±${p.toFixed(1)} rad/s</strong>.`;
+        drawImpulse(fC.ctx, fMap, -2, 0.9, '#82e3d2');
+        drawImpulse(fC.ctx, fMap, 2, 0.9, '#82e3d2');
+        drawImpulse(fC.ctx, fMap, -p, 0.75, '#ffd29d');
+        drawImpulse(fC.ctx, fMap, p, 0.75, '#ffd29d');
+      } else if (assocType === 'rect') {
+        valEl.textContent = `τ = ${p.toFixed(2)} s`;
+        osdT.textContent = `x(t) = rect(t / ${p.toFixed(2)})`;
+        osdF.textContent = `|X(ω)| = τ · |sinc(ωτ / 2)|`;
+        expl.innerHTML = `<strong>Dualidad Tiempo–Frecuencia:</strong> Si comprimes el pulso en el tiempo (τ pequeño), el espectro <strong>sinc(ω)</strong> se ensancha en frecuencia ω. Si lo ensanchas, el espectro se estrecha.`;
+        fC.ctx.strokeStyle = '#ffd29d';
+        fC.ctx.lineWidth = 2.4;
+        fC.ctx.beginPath();
+        for (let i = 0; i <= 360; i++) {
+          const w = -wMax + (i / 360) * (2 * wMax);
+          const arg = w * p / 2;
+          const mag = Math.abs(arg) < 1e-4 ? p : Math.abs(p * Math.sin(arg) / arg);
+          const px = fMap.mapX(w), py = fMap.mapY(mag);
+          if (i === 0) fC.ctx.moveTo(px, py); else fC.ctx.lineTo(px, py);
+        }
+        fC.ctx.stroke();
+      } else {
+        valEl.textContent = `a = ${p.toFixed(2)} s⁻¹`;
+        osdT.textContent = `x(t) = e^(−${p.toFixed(2)}t) · u(t)`;
+        osdF.textContent = `|X(ω)| = 1 / √(a² + ω²)`;
+        expl.innerHTML = `<strong>Exponencial decreciente:</strong> Un decaimiento más rápido (mayor <strong>a</strong>) produce un espectro más ancho en <strong>ω</strong>.`;
+        fC.ctx.strokeStyle = '#82e3d2';
+        fC.ctx.lineWidth = 2.4;
+        fC.ctx.beginPath();
+        for (let i = 0; i <= 360; i++) {
+          const w = -wMax + (i / 360) * (2 * wMax);
+          const mag = 1 / Math.sqrt(p * p + w * w);
+          const px = fMap.mapX(w), py = fMap.mapY(mag);
+          if (i === 0) fC.ctx.moveTo(px, py); else fC.ctx.lineTo(px, py);
+        }
+        fC.ctx.stroke();
+      }
+    }
+
+    function drawImpulse(ctx, map, wVal, height, color) {
+      const x = map.mapX(wVal);
+      const y0 = map.mapY(0);
+      const y1 = map.mapY(height);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, y1, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // =========================================================================
+    // 5. SECCIÓN 02: LABORATORIO DE RECONSTRUCCIÓN Y COEFICIENTES
+    // =========================================================================
+    let synType = 'square';
+    let synAudioCtx = null;
+    let synOscs = [];
+    let synMasterGain = null;
+    let synAudioOn = false;
+
+    function setSynthType(type) {
+      synType = type;
+      ['sine', 'square', 'triangle'].forEach(t => {
+        document.getElementById('syn-btn-' + t).classList.toggle('active', t === type);
+      });
+      const nSlider = document.getElementById('ctrl-syn-n');
+      if (type === 'sine') {
+        nSlider.value = 1;
+        nSlider.disabled = true;
+      } else {
+        nSlider.disabled = false;
+        if (parseInt(nSlider.value, 10) < 3) nSlider.value = 5;
+      }
+      updateSynth();
+    }
+
+    function getHarmonics(type, N, A) {
+      const list = [];
+      if (type === 'sine') {
+        list.push({ n: 1, kind: 'sen', coeff: A });
+      } else if (type === 'square') {
+        for (let k = 0; k < N; k++) {
+          const n = 2 * k + 1;
+          list.push({ n, kind: 'sen', coeff: (4 * A) / (n * Math.PI) });
+        }
+      } else {
+        for (let k = 0; k < N; k++) {
+          const n = 2 * k + 1;
+          const sign = k % 2 === 0 ? 1 : -1;
+          list.push({ n, kind: 'sen', coeff: (8 * A * sign) / (n * n * Math.PI * Math.PI) });
+        }
+      }
+      return list;
+    }
+
+    function idealWave(type, w0, t, A) {
+      const phase = ((w0 * t) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      if (type === 'sine') return A * Math.sin(phase);
+      if (type === 'square') return phase < Math.PI ? A : -A;
+      // Triangular alineada con sin(ω₀t)
+      if (phase < Math.PI / 2) return (2 * A / Math.PI) * phase;
+      if (phase < (3 * Math.PI) / 2) return A - (2 * A / Math.PI) * (phase - Math.PI / 2);
+      return -A + (2 * A / Math.PI) * (phase - (3 * Math.PI) / 2);
+    }
+
+    function updateSynth() {
+      const N = synType === 'sine' ? 1 : parseInt(document.getElementById('ctrl-syn-n').value, 10);
+      const A = parseFloat(document.getElementById('ctrl-syn-a').value);
+      const w0 = parseFloat(document.getElementById('ctrl-syn-w0').value);
+      const showInd = document.getElementById('ctrl-syn-harmonics').checked;
+
+      document.getElementById('val-syn-n').textContent = synType === 'sine' ? '1 (pura)' : `${N}`;
+      document.getElementById('val-syn-a').textContent = `${A.toFixed(1)} V`;
+      document.getElementById('val-syn-w0').textContent = `${w0.toFixed(1)} rad/s`;
+
+      const typeNames = { sine: 'SENOIDAL', square: 'CUADRADA', triangle: 'TRIANGULAR' };
+      document.getElementById('syn-osd-type').textContent = `CH1: ${typeNames[synType]}`;
+      document.getElementById('syn-osd-info').textContent = `N = ${N} | ω₀ = ${w0.toFixed(1)} rad/s`;
+
+      const formulaEl = document.getElementById('syn-formula');
+      const calloutEl = document.getElementById('syn-callout');
+      if (synType === 'sine') {
+        formulaEl.innerHTML = `b<sub>1</sub> = A = ${A.toFixed(1)} V &nbsp;(todos los demás a<sub>n</sub>, b<sub>n</sub> = 0)`;
+        calloutEl.className = 'callout';
+        calloutEl.innerHTML = `<strong>Señal senoidal pura:</strong> No posee armónicos adicionales; basta <strong>1 componente</strong> en ω = ω₀ para reconstruirla con error cero.`;
+      } else if (synType === 'square') {
+        formulaEl.innerHTML = `b<sub>n</sub> = 4A / (nπ) &nbsp;para n impar &nbsp;(a<sub>n</sub> = 0)`;
+        calloutEl.className = 'callout warning';
+        calloutEl.innerHTML = `<strong>Fenómeno de Gibbs:</strong> En las discontinuidades de la onda cuadrada, aunque aumentes <strong>N</strong>, persiste un sobrepico cercano al 9% junto a los flancos.`;
+      } else {
+        formulaEl.innerHTML = `b<sub>n</sub> = (−1)<sup>(n−1)/2</sup> · 8A / (n²π²) &nbsp;para n impar`;
+        calloutEl.className = 'callout';
+        calloutEl.innerHTML = `<strong>Convergencia rápida:</strong> La onda triangular es continua (sin saltos) y sus coeficientes decaen como <strong>1/n²</strong>, por lo que se aproxima muy rápido con pocos armónicos.`;
+      }
+
+      const harmonics = getHarmonics(synType, N, A);
+
+      // Tabla de coeficientes
+      document.getElementById('syn-coeff-body').innerHTML = harmonics.map(h => `
+        <tr>
+          <td>${h.n}</td>
+          <td>${(h.n * w0).toFixed(1)}</td>
+          <td>${h.kind}</td>
+          <td>${h.coeff.toFixed(3)} V</td>
+        </tr>
+      `).join('');
+
+      // Canvas tiempo
+      const tC = setupCanvas('syn-time-canvas');
+      if (tC) {
+        const T = (2 * Math.PI) / w0;
+        const tMax = T * 2;
+        const tMap = drawGrid(tC.ctx, tC.w, tC.h, 46, 16, 16, 26, 0, tMax, -A * 1.4, A * 1.4, 's', 'V');
+
+        // Armónicos individuales
+        if (showInd && harmonics.length > 1) {
+          harmonics.slice(0, 6).forEach((h, idx) => {
+            tC.ctx.strokeStyle = `hsla(${170 + idx * 28}, 70%, 65%, 0.35)`;
+            tC.ctx.lineWidth = 1.3;
+            tC.ctx.beginPath();
+            for (let i = 0; i <= 260; i++) {
+              const t = (i / 260) * tMax;
+              const y = h.coeff * Math.sin(h.n * w0 * t);
+              if (i === 0) tC.ctx.moveTo(tMap.mapX(t), tMap.mapY(y));
+              else tC.ctx.lineTo(tMap.mapX(t), tMap.mapY(y));
+            }
+            tC.ctx.stroke();
+          });
+        }
+
+        // Señal ideal (ámbar punteada)
+        tC.ctx.save();
+        tC.ctx.strokeStyle = 'rgba(255, 210, 157, 0.75)';
+        tC.ctx.setLineDash([6, 4]);
+        tC.ctx.lineWidth = 1.8;
+        tC.ctx.beginPath();
+        for (let i = 0; i <= 320; i++) {
+          const t = (i / 320) * tMax;
+          const y = idealWave(synType, w0, t, A);
+          if (i === 0) tC.ctx.moveTo(tMap.mapX(t), tMap.mapY(y));
+          else tC.ctx.lineTo(tMap.mapX(t), tMap.mapY(y));
+        }
+        tC.ctx.stroke();
+        tC.ctx.restore();
+
+        // Reconstrucción (verde brillante) + Error RMS
+        let sqErr = 0;
+        const samples = 360;
+        tC.ctx.strokeStyle = '#30FF00';
+        tC.ctx.lineWidth = 2.8;
+        tC.ctx.shadowColor = 'rgba(48,255,0,0.45)';
+        tC.ctx.shadowBlur = 7;
+        tC.ctx.beginPath();
+        for (let i = 0; i <= samples; i++) {
+          const t = (i / samples) * tMax;
+          let sum = 0;
+          for (const h of harmonics) sum += h.coeff * Math.sin(h.n * w0 * t);
+          const diff = sum - idealWave(synType, w0, t, A);
+          sqErr += diff * diff;
+          if (i === 0) tC.ctx.moveTo(tMap.mapX(t), tMap.mapY(sum));
+          else tC.ctx.lineTo(tMap.mapX(t), tMap.mapY(sum));
+        }
+        tC.ctx.stroke();
+        tC.ctx.shadowBlur = 0;
+        const rmsErr = Math.sqrt(sqErr / (samples + 1));
+        document.getElementById('syn-osd-rms').textContent = `Error RMS: ${rmsErr.toFixed(3)} V`;
+      }
+
+      // Canvas espectro de coeficientes
+      const fC = setupCanvas('syn-freq-canvas');
+      if (fC) {
+        const maxN = harmonics[harmonics.length - 1].n;
+        const wLimit = Math.max(w0 * (maxN + 2), w0 * 6);
+        const maxCoeff = Math.max(...harmonics.map(h => Math.abs(h.coeff)), A) * 1.15;
+        const fMap = drawGrid(fC.ctx, fC.w, fC.h, 46, 16, 16, 26, 0, wLimit, 0, maxCoeff, '', 'V');
+        harmonics.forEach(h => {
+          const x = fMap.mapX(h.n * w0);
+          const y0 = fMap.mapY(0);
+          const y1 = fMap.mapY(Math.abs(h.coeff));
+          fC.ctx.strokeStyle = '#82e3d2';
+          fC.ctx.fillStyle = '#ffd29d';
+          fC.ctx.lineWidth = Math.max(3, Math.min(10, 140 / harmonics.length));
+          fC.ctx.beginPath(); fC.ctx.moveTo(x, y0); fC.ctx.lineTo(x, y1); fC.ctx.stroke();
+          fC.ctx.beginPath(); fC.ctx.arc(x, y1, 3.5, 0, Math.PI * 2); fC.ctx.fill();
+        });
+      }
+
+      if (synAudioOn) rebuildSynthAudio(harmonics, w0, A);
+    }
+
+    function toggleSynthAudio() {
+      const btn = document.getElementById('btn-syn-audio');
+      const icon = document.getElementById('syn-audio-icon');
+      const text = document.getElementById('syn-audio-text');
+      if (!synAudioOn) {
+        try {
+          if (!synAudioCtx) synAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (synAudioCtx.state === 'suspended') synAudioCtx.resume();
+          synAudioOn = true;
+          btn.classList.add('audio-on');
+          icon.textContent = '🔊';
+          text.textContent = 'Silenciar';
+          const N = synType === 'sine' ? 1 : parseInt(document.getElementById('ctrl-syn-n').value, 10);
+          const A = parseFloat(document.getElementById('ctrl-syn-a').value);
+          const w0 = parseFloat(document.getElementById('ctrl-syn-w0').value);
+          rebuildSynthAudio(getHarmonics(synType, N, A), w0, A);
+        } catch (e) {}
+      } else {
+        stopSynthAudio();
+        synAudioOn = false;
+        btn.classList.remove('audio-on');
+        icon.textContent = '🔇';
+        text.textContent = 'Escuchar';
+      }
+    }
+
+    function stopSynthAudio() {
+      synOscs.forEach(o => { try { o.stop(); o.disconnect(); } catch (e) {} });
+      synOscs = [];
+      if (synMasterGain) { try { synMasterGain.disconnect(); } catch (e) {} synMasterGain = null; }
+    }
+
+    function rebuildSynthAudio(harmonics, w0, A) {
+      if (!synAudioCtx) return;
+      stopSynthAudio();
+      synMasterGain = synAudioCtx.createGain();
+      synMasterGain.gain.setValueAtTime(0.14, synAudioCtx.currentTime);
+      synMasterGain.connect(synAudioCtx.destination);
+      const baseHz = 110 + w0 * 14;
+      harmonics.slice(0, 12).forEach(h => {
+        const osc = synAudioCtx.createOscillator();
+        const g = synAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseHz * h.n, synAudioCtx.currentTime);
+        g.gain.setValueAtTime(Math.abs(h.coeff) / (A * 1.5), synAudioCtx.currentTime);
+        osc.connect(g); g.connect(synMasterGain); osc.start();
+        synOscs.push(osc);
+      });
+    }
+
+    // =========================================================================
+    // 6. SECCIÓN 04: EJERCICIOS PRÁCTICOS (QUIZ DE 6 PREGUNTAS)
+    // =========================================================================
+    const quizQuestions = [
+      {
+        q: '1. ¿Qué representa la variable ω (omega minúscula) en la Transformada de Fourier continua?',
+        options: [
+          'La frecuencia angular continua en radianes por segundo (ω = 2πf)',
+          'El número de muestras discretas por ciclo',
+          'La amplitud máxima en voltios'
+        ],
+        answer: 0,
+        explanation: 'ω = 2πf = 2π/T expresa la frecuencia angular continua en rad/s.'
+      },
+      {
+        q: '2. ¿Qué ocurre en el dominio de la frecuencia ω cuando se comprime un pulso rectangular en el tiempo (menor ancho τ)?',
+        options: [
+          'Su espectro sinc(ω) se vuelve más estrecho',
+          'Su espectro sinc(ω) se ensancha en ω',
+          'Desaparece la componente en ω = 0'
+        ],
+        answer: 1,
+        explanation: 'Por la dualidad tiempo–frecuencia, comprimir una señal en el tiempo ensancha su espectro en frecuencia ω.'
+      },
+      {
+        q: '3. ¿Por qué la reconstrucción de una onda triangular converge mucho más rápido que la de una onda cuadrada?',
+        options: [
+          'Porque sus coeficientes decaen como 1/n² en lugar de 1/n',
+          'Porque la onda triangular solo tiene armónicos pares',
+          'Porque no utiliza funciones senoidales'
+        ],
+        answer: 0,
+        explanation: 'Al ser continua y sin saltos bruscos, la amplitud de sus armónicos decae rápidamente proporcional a 1/n².'
+      },
+      {
+        q: '4. ¿Qué nombre recibe el sobrepico (~9%) que persiste cerca de las discontinuidades de una onda cuadrada reconstruida?',
+        options: [
+          'Efecto Doppler',
+          'Fenómeno de Gibbs',
+          'Modulación FDM'
+        ],
+        answer: 1,
+        explanation: 'El fenómeno de Gibbs aparece en toda discontinuidad de salto al truncar una Serie de Fourier en N términos.'
+      },
+      {
+        q: '5. ¿Cuál de las siguientes es una aplicación directa del análisis de Fourier en procesamiento de señales?',
+        options: [
+          'Filtrado pasabajas, eliminación de ruido y compresión de audio (MP3)',
+          'Sustituir completamente la necesidad de energía eléctrica',
+          'Eliminar el período de una señal continua'
+        ],
+        answer: 0,
+        explanation: 'Separar las frecuencias angulares ω permite filtrar bandas, suprimir ruido y descartar componentes inaudibles.'
+      },
+      {
+        q: '6. ¿Qué versión de la transformada se emplea en computadoras para señales muestreadas discretas?',
+        options: [
+          'La Transformada de Fourier Discreta (DFT) y su algoritmo rápido FFT',
+          'La Serie de Fourier continua infinita',
+          'Ninguna, las computadoras no pueden analizar frecuencias'
+        ],
+        answer: 0,
+        explanation: 'Para señales muestreadas se utiliza la DFT (calculada eficientemente con FFT), que será estudiada en un módulo posterior.'
+      }
+    ];
+
+    const userAnswers = new Array(quizQuestions.length).fill(null);
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = quizQuestions.map((item, qIdx) => {
+        const answered = userAnswers[qIdx] !== null;
+        return `
+          <div class="quiz-item-card">
+            <p class="quiz-q-title">${item.q}</p>
+            <div class="quiz-options">
+              ${item.options.map((opt, oIdx) => {
+                let cls = 'quiz-opt-btn';
+                if (answered) {
+                  if (oIdx === item.answer) cls += ' correct';
+                  else if (oIdx === userAnswers[qIdx]) cls += ' wrong';
+                  else cls += ' dimmed';
+                }
+                return `<button type="button" onclick="answerQuiz(${qIdx}, ${oIdx})" class="${cls}">${opt}</button>`;
+              }).join('')}
+            </div>
+            ${answered ? `<div class="quiz-feedback"><strong>Explicación:</strong> ${item.explanation}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const score = userAnswers.reduce((acc, a, i) => acc + (a === quizQuestions[i].answer ? 1 : 0), 0);
+      document.getElementById('desktop-score-badge').textContent = `Puntuación: ${score} / ${quizQuestions.length}`;
+      document.getElementById('mobile-score-badge').textContent = `Quiz: ${score}/${quizQuestions.length}`;
+    }
+
+    function answerQuiz(qIdx, oIdx) { userAnswers[qIdx] = oIdx; renderQuiz(); }
+    function resetQuiz() { userAnswers.fill(null); renderQuiz(); }
+
+    // =========================================================================
+    // 7. REDIMENSIONAMIENTO E INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('resize', () => { drawAssoc(); updateSynth(); });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => { drawAssoc(); updateSynth(); });
+      ['assoc-time-canvas', 'assoc-freq-canvas', 'syn-time-canvas', 'syn-freq-canvas'].forEach(id => {
+        const p = document.getElementById(id)?.parentElement;
+        if (p) ro.observe(p);
+      });
+    }
+
+    drawAssoc();
+    updateSynth();
+    renderQuiz();
+  </script>
+</body>
+</html>

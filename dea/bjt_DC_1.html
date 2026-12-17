@@ -156,7 +156,7 @@
                 <div>
                   <h3>¿Por qué se llama "Interruptor de Estado Sólido"?</h3>
                   <p>
-                    A diferencia de un interruptor mecánico o un relé electromagnético, el BJT <strong>no posee contactos metálicos ni piezas móviles</strong>. La conmutación ocurre íntegramente dentro de un cristal semiconductor sólido mediante la redistribución de cargas eléctricas.
+                    A diferencia de un interruptor mecánico o un relé electromagnético, el BJT <strong>no posee partes móviles</strong>. La conmutación ocurre dentro de un cristal semiconductor.
                   </p>
                 </div>
               </div>
@@ -166,7 +166,7 @@
                 <div>
                   <h3>Ventajas frente a Interruptores Mecánicos</h3>
                   <p>
-                    Conmuta millones de veces por segundo (alta velocidad), <strong>no produce arcos eléctricos ni rebotes mecánicos (bouncing)</strong>, no sufre desgaste físico por fricción y puede controlarse directamente desde microcontroladores (3.3 V / 5 V).
+                    Conmuta millones de veces por segundo, <strong>no produce arcos eléctricos ni rebotes mecánicos (bouncing)</strong>, no sufre desgaste físico por fricción y puede controlarse directamente desde microcontroladores (3.3 V / 5 V).
                   </p>
                 </div>
               </div>
@@ -181,7 +181,7 @@
                 Construcción Física y Símbolos del BJT <span class="muted-sub">(NPN vs PNP Construction & Symbols)</span>
               </h2>
               <p style="margin:4px 0 0;color:var(--muted);font-size:14px">
-                Un BJT está formado por <strong>tres capas semiconductoras dopadas</strong> que crean dos junturas PN espalda con espalda (Juntura Base-Emisor y Juntura Base-Colector). Si aún no dominas el comportamiento de una unión PN, repasa primero la guía en <a href="lab_diodo_1.html"><strong>lab_diodo_1.html</strong></a>.
+                Un BJT está formado por <strong>tres capas semiconductoras dopadas</strong> que crean dos junturas PN espalda con espalda (Juntura Base-Emisor y Juntura Base-Colector). Si aún no dominas el comportamiento de una unión PN, repasa primero la guía en <a href="lab_diodo_1.html"><strong>El diodo, la válvula unidreccional de la electricidad</strong></a>.
               </p>
             </div>
 
@@ -427,7 +427,7 @@
 
 
           <div class="callout warning">
-            <strong>Regla práctica de diseño para asegurar saturación profunda (Hard Saturation):</strong> En conmutación DC nunca diseñes con el β típico (ej. 200), porque varía con la temperatura y entre lotes. Calcula la corriente máxima de carga <strong>I<sub>C(sat)</sub></strong> y asegura una corriente de base de al menos <strong>I<sub>B</sub> = I<sub>C(sat)</sub> / 10</strong> (o usando β<sub>mín</sub> con un factor de sobremarcha de 2× a 5×).
+            <strong>Regla práctica de diseño para asegurar saturación profunda (Hard Saturation):</strong> En conmutación DC nunca diseñes con el β típico (ej. 200), porque varía con la temperatura y entre lotes. Calcula la corriente máxima de carga <strong>I<sub>C(sat)</sub></strong> y asegura una corriente de base de al menos <strong>I<sub>B</sub> = I<sub>C(sat)</sub> / 10</strong> (o usando β<sub>mín</sub> con un factor multiplicador de 2× a 5×).
           </div>
 
           <!-- GRÁFICA INTERACTIVA DE CURVAS CARACTERÍSTICAS DE SALIDA (IC vs VCE) -->
@@ -1117,7 +1117,7 @@
           <ul style="margin:8px 0 14px;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:8px">
             <li><strong>1. Emisor (Tipo N⁺):</strong> Los <strong>electrones son portadores mayoritarios</strong>. Al polarizar en directa la unión Base-Emisor, el Emisor inyecta millones de electrones hacia la Base.</li>
             <li><strong>2. Base (Tipo P):</strong> Al entrar en la región P, esos electrones se convierten en <strong>portadores minoritarios</strong>. Simultáneamente, unos pocos huecos (mayoritarios en P) pasan al Emisor formando la pequeña corriente I<sub>B</sub>. Como la Base es muy delgada, el 99% de los electrones la cruzan por difusión sin recombinarse.</li>
-            <li><strong>3. Colector (Tipo N):</strong> Al cruzar la juntura Base-Colector, los electrones vuelven a ser <strong>portadores mayoritarios</strong> en el cristal N y son barridos hacia el terminal positivo +V<sub>CC</sub>, formando la gran corriente I<sub>C</sub>.</li>
+            <li><strong>3. Colector (Tipo N):</strong> Al cruzar la juntura Base-Colector, los electrones vuelven a ser <strong>portadores mayoritarios</strong> en el cristal N y son barridos hacia el terminal positivo +V<sub>CC</sub>, formando una gran corriente I<sub>C</sub>.</li>
           </ul>
         </div>
         <div class="callout">

@@ -78,7 +78,7 @@
             num: "5.3",
             title: "Periodicidad y rango de frecuencias en señales discretas",
             path: "dsd/signals_period.html"
-          }
+          },
           {
             num: "5.4",
             title: "Transformada de Fourier: del tiempo a la frecuencia",
